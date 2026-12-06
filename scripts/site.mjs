@@ -486,10 +486,14 @@ for (let n = 1; n <= lines.length; n++) {
 const last = frames.at(-1);
 const palette = quantize(last.data, 64);
 const gif = GIFEncoder();
+// The first frame is the finished run, held: a viewer that shows only the first
+// frame (a paused GIF, reduced motion, a preview) sees the whole run, not an empty
+// terminal. Then it replays line by line.
+gif.writeFrame(applyPalette(last.data, palette), last.w, last.h, { palette, delay: 4000, repeat: 0 });
 lines.forEach(([kind], i) => {
   const f = frames[i];
   const delay = i === lines.length - 1 ? 5000 : kind === 'cmd' ? 900 : kind === 'bad' ? 1100 : kind === 'dim' && !lines[i][1] ? 150 : 380;
-  gif.writeFrame(applyPalette(f.data, palette), f.w, f.h, { palette: i === 0 ? palette : undefined, delay, repeat: 0 });
+  gif.writeFrame(applyPalette(f.data, palette), f.w, f.h, { delay });
 });
 gif.finish();
 writeFileSync(join(root, 'docs/img/run.gif'), gif.bytes());
