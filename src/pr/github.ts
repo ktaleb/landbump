@@ -72,6 +72,30 @@ export function parseBotTitle(title: string): { pkg: string; from?: string; to?:
   return undefined;
 }
 
+type Deps = { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+
+/**
+ * The packages a bot PR bumped, read from package.json on both sides. Titles like
+ * "Bump react and @types/react" or "Bump the react group with 3 updates" carry no
+ * versions, and the file is the truth anyway.
+ */
+export function bumpedDependencies(base: Deps, head: Deps): { pkg: string; from: string; to: string }[] {
+  const out: { pkg: string; from: string; to: string }[] = [];
+  for (const key of ['dependencies', 'devDependencies'] as const) {
+    for (const [pkg, to] of Object.entries(head[key] ?? {})) {
+      const from = base[key]?.[pkg];
+      if (from && from !== to) out.push({ pkg, from, to });
+    }
+  }
+  return out;
+}
+
+/** Which bumped package the upgrade is about: the one the title names first, else the first that is not a type package. */
+export function mainBump<T extends { pkg: string }>(title: string, bumped: T[]): T | undefined {
+  const named = /bump (?:the )?(\S+)/i.exec(title)?.[1];
+  return bumped.find((b) => b.pkg === named) ?? bumped.find((b) => !b.pkg.startsWith('@types/')) ?? bumped[0];
+}
+
 export function dispatchWorkflow(owner: string, repo: string, workflowFile: string, ref: string) {
   return gh<void>('POST', `/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(workflowFile)}/dispatches`, { ref });
 }

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { versionFromTag, sliceChangelog } from '../src/collect/index.ts';
 import { resolveTarget, majorsCrossed, parseRepo } from '../src/collect/npm.ts';
 import { versionFromRange, branchName } from '../src/run.ts';
-import { parseBotTitle, parsePrUrl } from '../src/pr/github.ts';
+import { parseBotTitle, parsePrUrl, bumpedDependencies, mainBump } from '../src/pr/github.ts';
 import { prBody, prTitle } from '../src/pr/write.ts';
 import { validPattern } from '../src/agent/extract.ts';
 import { compareSemver, clip } from '../src/util.ts';
@@ -51,6 +51,17 @@ describe('bot PRs', () => {
     expect(parseBotTitle('chore(deps): bump express from 4.21.2 to 5.1.0 in /api')).toMatchObject({ pkg: 'express', to: '5.1.0' });
     expect(parseBotTitle('Update dependency eslint to v9')).toEqual({ pkg: 'eslint', to: '9' });
     expect(parsePrUrl('https://github.com/a/b/pull/12')).toEqual({ owner: 'a', repo: 'b', number: 12 });
+  });
+  it('reads a multi-package bump from package.json when the title has no versions', () => {
+    const bumped = bumpedDependencies(
+      { dependencies: { react: '^18.3.1', 'react-dom': '^18.3.1' }, devDependencies: { '@types/react': '^18.3.12' } },
+      { dependencies: { react: '^19.2.1', 'react-dom': '^18.3.1' }, devDependencies: { '@types/react': '^19.2.7' } },
+    );
+    expect(bumped.map((b) => b.pkg)).toEqual(['react', '@types/react']);
+    expect(parseBotTitle('Bump react and @types/react')).toBeUndefined();
+    expect(mainBump('Bump react and @types/react', bumped)?.to).toBe('^19.2.1');
+    expect(mainBump('Bump @types/react and react', [...bumped].reverse())?.pkg).toBe('@types/react');
+    expect(mainBump('Bump the frontend group with 2 updates', bumped)?.pkg).toBe('react');
   });
 });
 

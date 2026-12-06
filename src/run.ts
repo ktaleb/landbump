@@ -19,7 +19,7 @@ import { runTestGuard } from './guard/test-guard.js';
 import { git, tryGit, repoRoot, headSha, isClean, createBranch, commitAll, defaultBranch, remoteSlug, filesInCommit } from './git/repo.js';
 import { pushBranch } from './git/push.js';
 import { prBody, prTitle } from './pr/write.js';
-import { getPullRequest, parsePrUrl, parseBotTitle } from './pr/github.js';
+import { getPullRequest, parsePrUrl, parseBotTitle, bumpedDependencies, mainBump } from './pr/github.js';
 import { publish } from './pr/open.js';
 import { advisoryTarget } from './collect/advisory.js';
 import { checkEnv } from './sandbox/env.js';
@@ -66,8 +66,15 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
     if (!config.takeoverAuthors.includes(takeover.user.login)) throw new Error(`Refusing to take over a PR by ${takeover.user.login}; landbump only finishes PRs by ${config.takeoverAuthors.join(', ')}.`);
     if (takeover.head.repo?.full_name !== takeover.base.repo.full_name) throw new Error('Refusing to take over a PR from a fork.');
     if (takeover.state !== 'open') throw new Error('That PR is not open.');
-    const parsed = parseBotTitle(takeover.title);
-    if (!parsed) throw new Error(`Cannot read the package from the PR title: "${takeover.title}"`);
+    let parsed = parseBotTitle(takeover.title);
+    if (!parsed?.to) {
+      // No versions in the title: read what the PR changed in package.json.
+      await git(root, ['fetch', '--quiet', 'origin', takeover.head.ref, takeover.base.ref]);
+      const side = async (ref: string) => JSON.parse((await tryGit(root, ['show', `origin/${ref}:package.json`])) ?? '{}');
+      const main = mainBump(takeover.title, bumpedDependencies(await side(takeover.base.ref), await side(takeover.head.ref)));
+      if (main) parsed = { pkg: main.pkg, to: main.to.replace(/^[\^~>=v\s]+/, '') };
+    }
+    if (!parsed) throw new Error(`Cannot tell which package the PR bumps: "${takeover.title}"`);
     pkg = parsed.pkg;
     wanted = parsed.to;
   } else if (opts.advisory) {

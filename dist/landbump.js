@@ -37149,6 +37149,20 @@ function parseBotTitle(title) {
   if (r) return { pkg: r[1], to: r[2] };
   return void 0;
 }
+function bumpedDependencies(base, head) {
+  const out = [];
+  for (const key of ["dependencies", "devDependencies"]) {
+    for (const [pkg, to] of Object.entries(head[key] ?? {})) {
+      const from = base[key]?.[pkg];
+      if (from && from !== to) out.push({ pkg, from, to });
+    }
+  }
+  return out;
+}
+function mainBump(title, bumped) {
+  const named = /bump (?:the )?(\S+)/i.exec(title)?.[1];
+  return bumped.find((b) => b.pkg === named) ?? bumped.find((b) => !b.pkg.startsWith("@types/")) ?? bumped[0];
+}
 function dispatchWorkflow(owner, repo, workflowFile, ref) {
   return gh("POST", `/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(workflowFile)}/dispatches`, { ref });
 }
@@ -37217,8 +37231,14 @@ async function upgrade(opts) {
     if (!config.takeoverAuthors.includes(takeover.user.login)) throw new Error(`Refusing to take over a PR by ${takeover.user.login}; landbump only finishes PRs by ${config.takeoverAuthors.join(", ")}.`);
     if (takeover.head.repo?.full_name !== takeover.base.repo.full_name) throw new Error("Refusing to take over a PR from a fork.");
     if (takeover.state !== "open") throw new Error("That PR is not open.");
-    const parsed = parseBotTitle(takeover.title);
-    if (!parsed) throw new Error(`Cannot read the package from the PR title: "${takeover.title}"`);
+    let parsed = parseBotTitle(takeover.title);
+    if (!parsed?.to) {
+      await git(root, ["fetch", "--quiet", "origin", takeover.head.ref, takeover.base.ref]);
+      const side = async (ref) => JSON.parse(await tryGit(root, ["show", `origin/${ref}:package.json`]) ?? "{}");
+      const main2 = mainBump(takeover.title, bumpedDependencies(await side(takeover.base.ref), await side(takeover.head.ref)));
+      if (main2) parsed = { pkg: main2.pkg, to: main2.to.replace(/^[\^~>=v\s]+/, "") };
+    }
+    if (!parsed) throw new Error(`Cannot tell which package the PR bumps: "${takeover.title}"`);
     pkg = parsed.pkg;
     wanted = parsed.to;
   } else if (opts.advisory) {

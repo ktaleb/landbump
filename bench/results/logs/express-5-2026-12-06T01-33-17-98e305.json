@@ -1,0 +1,918 @@
+{
+  "id": "2026-12-06T01-33-17-98e305",
+  "version": "0.1.0",
+  "pkg": "express",
+  "from": "4.22.3",
+  "to": "5.3.0",
+  "mode": "upgrade",
+  "repo": "C:/Users/ktale/landbump/bench/.work/express-5-1796520796462",
+  "branch": "landbump/express-5.3.0",
+  "base": "main",
+  "model": "claude-opus-5-5",
+  "budget": {
+    "maxCostUsd": 5,
+    "maxTurns": 60,
+    "maxCheckRuns": 25,
+    "timeoutMinutes": 30
+  },
+  "green": true,
+  "breakingChanges": [
+    {
+      "title": "Path route syntax changed (path-to-regexp 8)",
+      "major": 5,
+      "summary": "Route path strings are parsed differently. A wildcard `*` must now have a name, the optional `?` modifier is gone, regexp characters are not supported inside strings, and the characters ()[]?+! are reserved.",
+      "howToFix": "Name wildcards: `app.get('/*', ...)` becomes `app.get('/*splat', ...)`. Use `/{*splat}` if the root path must match too. Replace optional params with braces: `'/:file.:ext?'` becomes `'/:file{.:ext}'`. Replace regexp-style strings with arrays: `'/[discussion|page]/:slug'` becomes `['/discussion/:slug', '/page/:slug']`. Escape reserved characters with `\\`. The codemod `npx codemod@latest @expressjs/v5-migration-recipe` helps.",
+      "searchPatterns": [
+        "\\.(get|post|put|patch|delete|all|use|options|head)\\(['\"`][^'\"`]*\\*",
+        "\\.(get|post|put|patch|delete|all|use|options|head)\\(['\"`][^'\"`]*:[A-Za-z_$][A-Za-z0-9_$]*\\?",
+        "\\.(get|post|put|patch|delete|all|use|options|head)\\(['\"`]/[^'\"`]*[[(+!]"
+      ],
+      "needsImportOf": "express",
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-1"
+    },
+    {
+      "title": "Node.js 18 or higher required",
+      "major": 5,
+      "summary": "Express 5 drops support for Node.js versions before 18.",
+      "howToFix": "Upgrade the runtime, CI images and the `engines` field to Node.js 18 or later.",
+      "searchPatterns": [
+        "\"node\": *\"[^\"]*(^|[^0-9])(0|4|6|8|10|12|14|16)[^0-9]",
+        "node-version: *['\"]?(10|12|14|16)"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://github.com/expressjs/express/releases/tag/v5.0.0",
+      "id": "BC-2"
+    },
+    {
+      "title": "req.body is undefined when not parsed",
+      "major": 5,
+      "summary": "`req.body` is now `undefined` when no body parser has run. Express 4 initialised it to `{}`.",
+      "howToFix": "Guard accesses with optional chaining or a default, for example `const { name } = req.body ?? {}`. Alternatively, make sure a body parser runs for the route.",
+      "searchPatterns": [
+        "req\\.body\\.[A-Za-z_$]",
+        "req\\.body\\[",
+        "\\{[^}]*\\} *= *req\\.body"
+      ],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-3"
+    },
+    {
+      "title": "express.urlencoded extended defaults to false",
+      "major": 5,
+      "summary": "`express.urlencoded()` now uses the simple querystring parser by default (`extended: false`), so nested objects are no longer parsed.",
+      "howToFix": "If you rely on nested parsing, set the option explicitly: `app.use(express.urlencoded({ extended: true }))`.",
+      "searchPatterns": [
+        "urlencoded\\("
+      ],
+      "needsImportOf": "express",
+      "area": "runtime",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-4"
+    },
+    {
+      "title": "req.query is a read-only getter and uses the simple parser by default",
+      "major": 5,
+      "summary": "`req.query` can no longer be assigned or mutated as a writable property. The default 'query parser' setting changed from 'extended' to 'simple', so nested objects and arrays in brackets are not parsed.",
+      "howToFix": "Do not assign to `req.query`; store derived values elsewhere, for example on `res.locals`. If you need nested query parsing, use `app.set('query parser', 'extended')`.",
+      "searchPatterns": [
+        "req\\.query *= *[^=]",
+        "req\\.query(\\.[A-Za-z_$][A-Za-z0-9_$]*|\\[[^]]*\\]) *= *[^=]",
+        "query parser"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-5"
+    },
+    {
+      "title": "express.static: dotfiles default 'ignore', hidden directories blocked, hidden/from options removed",
+      "major": 5,
+      "summary": "The `dotfiles` option of `express.static()` now defaults to 'ignore' and also applies to hidden directories in the request path, so paths like /.well-known/... return 404. The `hidden` and `from` options were removed.",
+      "howToFix": "Replace `{ hidden: true }` with `{ dotfiles: 'allow' }` and `from` with `root`. Serve needed dot-directories explicitly: `app.use('/.well-known', express.static('public/.well-known', { dotfiles: 'allow' }))`.",
+      "searchPatterns": [
+        "express\\.static\\(",
+        "serveStatic\\("
+      ],
+      "needsImportOf": "express",
+      "area": "runtime",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-6"
+    },
+    {
+      "title": "res.send(status) and res.send(body, status) removed",
+      "major": 5,
+      "summary": "`res.send()` no longer accepts a numeric status as the only argument, and no longer accepts a status as the second argument.",
+      "howToFix": "`res.send(200)` becomes `res.sendStatus(200)`. `res.send({ name: 'Ruben' }, 200)` becomes `res.status(200).send({ name: 'Ruben' })`. To send a number as the body, quote it as a string.",
+      "searchPatterns": [
+        "\\.send\\( *[0-9]+ *\\)",
+        "\\.send\\([^;]*, *[0-9]{3} *\\)"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-7"
+    },
+    {
+      "title": "res.json(obj, status) and res.jsonp(obj, status) removed",
+      "major": 5,
+      "summary": "The status-as-second-argument signatures of `res.json` and `res.jsonp` are no longer supported.",
+      "howToFix": "`res.json({ name: 'Ruben' }, 201)` becomes `res.status(201).json({ name: 'Ruben' })`. Apply the same change to `jsonp`. Codemod: `@expressjs/status-send-order`.",
+      "searchPatterns": [
+        "\\.jsonp?\\([^;]*, *[0-9]{3} *\\)"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-8"
+    },
+    {
+      "title": "res.redirect(url, status) signature removed",
+      "major": 5,
+      "summary": "`res.redirect` no longer accepts the status after the URL.",
+      "howToFix": "`res.redirect('/users', 302)` becomes `res.redirect(302, '/users')`. Codemod: `@expressjs/redirect-arg-order`.",
+      "searchPatterns": [
+        "\\.redirect\\([^;]*, *[0-9]{3} *\\)"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-9"
+    },
+    {
+      "title": "res.redirect('back') / res.location('back') magic string removed",
+      "major": 5,
+      "summary": "The 'back' magic string is no longer supported by `res.redirect()` or `res.location()`.",
+      "howToFix": "`res.redirect('back')` becomes `res.redirect(req.get('Referrer') || '/')`. Do the same for `res.location`.",
+      "searchPatterns": [
+        "\\.(redirect|location)\\( *['\"`]back['\"`]"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-10"
+    },
+    {
+      "title": "req.param(name) removed",
+      "major": 5,
+      "summary": "The `req.param()` helper, which looked up a value in params, body and query, has been removed.",
+      "howToFix": "Read from the specific source instead: `req.params.id`, `req.body.x` or `req.query.x`. Codemod: `@expressjs/explicit-request-params`.",
+      "searchPatterns": [
+        "req\\.param\\("
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-11"
+    },
+    {
+      "title": "res.status() only accepts integers 100-999",
+      "major": 5,
+      "summary": "`res.status()` throws a RangeError for codes outside 100-999 and a TypeError for non-integer input, such as strings.",
+      "howToFix": "Pass integer status codes only: convert strings with `Number()`/`parseInt` and validate dynamic codes before calling `res.status`.",
+      "searchPatterns": [
+        "\\.status\\( *['\"`]",
+        "\\.status\\( *[0-9]{1,2} *\\)",
+        "\\.status\\( *[0-9]{4,} *\\)"
+      ],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://raw.githubusercontent.com/expressjs/express/v5.3.0/History.md",
+      "id": "BC-12"
+    },
+    {
+      "title": "res.sendfile() removed (use res.sendFile)",
+      "major": 5,
+      "summary": "The lowercase `res.sendfile()` has been replaced by `res.sendFile()`.",
+      "howToFix": "Rename `res.sendfile(path)` to `res.sendFile(path)`. Note that `sendFile` requires an absolute path or the `root` option. Codemod: `@expressjs/camelcase-sendfile`.",
+      "searchPatterns": [
+        "\\.sendfile\\("
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-13"
+    },
+    {
+      "title": "app.del() removed",
+      "major": 5,
+      "summary": "`app.del()` throws in Express 5; use `app.delete()`.",
+      "howToFix": "Replace `app.del('/user/:id', ...)` with `app.delete('/user/:id', ...)`. Codemod: `@expressjs/route-del-to-delete`.",
+      "searchPatterns": [
+        "(app|router)\\.del\\("
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-14"
+    },
+    {
+      "title": "req.acceptsCharset/Encoding/Language removed (pluralized)",
+      "major": 5,
+      "summary": "The singular accepts methods were removed in favour of the pluralized names.",
+      "howToFix": "Use `req.acceptsCharsets()`, `req.acceptsEncodings()` and `req.acceptsLanguages()`. Codemod: `@expressjs/pluralize-method-names`.",
+      "searchPatterns": [
+        "\\.accepts(Charset|Encoding|Language)\\("
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-15"
+    },
+    {
+      "title": "res.sendFile hidden/from options removed and hidden directories blocked",
+      "major": 5,
+      "summary": "The `hidden` and `from` options of `res.sendFile()` are no longer supported. The `dotfiles` check now covers hidden directories in the evaluated path, so absolute paths through a dot-directory return 404 by default.",
+      "howToFix": "Replace `{ hidden: true, from: '/uploads' }` with `{ dotfiles: 'allow', root: '/uploads' }`. For absolute paths containing a hidden directory, pass `{ dotfiles: 'allow' }`, or use `root` so the hidden segment is not evaluated.",
+      "searchPatterns": [
+        "\\.sendFile\\("
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-16"
+    },
+    {
+      "title": "req.params changes: null prototype, wildcard arrays, unmatched params omitted",
+      "major": 5,
+      "summary": "With string paths, `req.params` has a null prototype. Named wildcards capture an array of segments, and unmatched optional or wildcard params are omitted instead of being '' or undefined. Positional access such as `req.params[0]` no longer applies to named groups.",
+      "howToFix": "Do not call Object.prototype methods on `req.params` (use `Object.hasOwn`). Join wildcard arrays with `req.params.splat.join('/')`. Handle missing keys instead of empty strings.",
+      "searchPatterns": [
+        "req\\.params\\[ *['\"]?[0-9]",
+        "req\\.params\\.hasOwnProperty",
+        "req\\.params\\.splat"
+      ],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-17"
+    },
+    {
+      "title": "app.param(fn) / router.param(fn) signature removed",
+      "major": 5,
+      "summary": "The single-function `param(fn)` signature, used to customise `param(name, fn)`, is no longer supported.",
+      "howToFix": "Remove `app.param(fn)` / `router.param(fn)` customisations and register explicit `param(name, fn)` handlers instead.",
+      "searchPatterns": [
+        "\\.param\\( *(function|async|\\(|[A-Za-z_$][A-Za-z0-9_$]* *=>)",
+        "\\.param\\( *[A-Za-z_$][A-Za-z0-9_$]* *\\)"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-18"
+    },
+    {
+      "title": "router.param() no longer accepts an array of names",
+      "major": 5,
+      "summary": "`router.param(name, fn)` throws `TypeError: argument name must be a string` when `name` is an array. `app.param` still accepts arrays.",
+      "howToFix": "Register each name separately: `router.param('id', loadParam); router.param('page', loadParam);`.",
+      "searchPatterns": [
+        "\\.param\\( *\\["
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-19"
+    },
+    {
+      "title": "Leading colon in app.param name ignored",
+      "major": 5,
+      "summary": "A leading ':' in the `app.param(name, fn)` name is silently ignored, and the name is used without the colon.",
+      "howToFix": "Remove the leading colon: `app.param(':id', fn)` becomes `app.param('id', fn)`.",
+      "searchPatterns": [
+        "\\.param\\( *['\"`]:"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-20"
+    },
+    {
+      "title": "res.clearCookie ignores maxAge and expires",
+      "major": 5,
+      "summary": "User-provided `maxAge` and `expires` options passed to `res.clearCookie` are ignored.",
+      "howToFix": "Remove `maxAge`/`expires` from `clearCookie` options and keep only options such as `path` and `domain`: `res.clearCookie('session')`.",
+      "searchPatterns": [
+        "clearCookie\\([^)]*(maxAge|expires)"
+      ],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-21"
+    },
+    {
+      "title": "app.listen passes server errors to the callback",
+      "major": 5,
+      "summary": "Errors emitted by the server, such as EADDRINUSE, are passed to the `app.listen` callback instead of being thrown.",
+      "howToFix": "Accept an error argument in the listen callback and handle it: `app.listen(8080, (error) => { if (error) throw error; ... })`.",
+      "searchPatterns": [
+        "\\.listen\\("
+      ],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-22"
+    },
+    {
+      "title": "express.static.mime removed",
+      "major": 5,
+      "summary": "`mime` is no longer exported on `express.static`.",
+      "howToFix": "Use the mime-types package: `const mime = require('mime-types'); mime.lookup('json');`. Codemod: `@expressjs/static-mime`.",
+      "searchPatterns": [
+        "express\\.static\\.mime"
+      ],
+      "needsImportOf": "express",
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-23"
+    },
+    {
+      "title": "req.host keeps the port",
+      "major": 5,
+      "summary": "`req.host` no longer strips the port number.",
+      "howToFix": "Use `req.hostname` when you need the host without the port, or strip the port yourself.",
+      "searchPatterns": [
+        "req\\.host([^A-Za-z0-9_]|$)"
+      ],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-24"
+    },
+    {
+      "title": "res.vary() throws without a field",
+      "major": 5,
+      "summary": "Calling `res.vary()` without the field argument now throws instead of warning.",
+      "howToFix": "Always pass a field: `res.vary('Accept')`.",
+      "searchPatterns": [
+        "\\.vary\\( *\\)"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-25"
+    },
+    {
+      "title": "Invalid body parser limit values now throw",
+      "major": 5,
+      "summary": "Since 5.3.0 (body-parser 2.3), an invalid `limit` option for the body parsers throws at initialisation instead of silently disabling size enforcement.",
+      "howToFix": "Make sure `limit` values passed to `express.json/urlencoded/text/raw` are valid byte counts or strings such as '100kb'.",
+      "searchPatterns": [
+        "express\\.(json|urlencoded|text|raw)\\([^)]*limit"
+      ],
+      "needsImportOf": "express",
+      "area": "runtime",
+      "sourceUrl": "https://github.com/expressjs/express/releases/tag/v5.3.0",
+      "id": "BC-26"
+    },
+    {
+      "title": "Content-Disposition filenames no longer quoted",
+      "major": 5,
+      "summary": "Since 5.3.0, `res.download()`, `res.attachment()` and `res.sendFile()` emit unquoted filenames when they are valid HTTP tokens, for example `attachment; filename=user.html`.",
+      "howToFix": "Update tests or clients that assert on exact header bytes, changing `filename=\"user.html\"` to `filename=user.html`.",
+      "searchPatterns": [
+        "filename=\\\\?\""
+      ],
+      "needsImportOf": null,
+      "area": "tests",
+      "sourceUrl": "https://github.com/expressjs/express/releases/tag/v5.3.0",
+      "id": "BC-27"
+    },
+    {
+      "title": ".js served as text/javascript (MIME type changes)",
+      "major": 5,
+      "summary": "`express.static()` and `res.sendFile()` use newer mime-db data; notably .js files are served as text/javascript instead of application/javascript.",
+      "howToFix": "Update tests and clients that expect `application/javascript` for .js files.",
+      "searchPatterns": [
+        "application/javascript"
+      ],
+      "needsImportOf": null,
+      "area": "tests",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-28"
+    },
+    {
+      "title": "Router debug namespaces moved",
+      "major": 5,
+      "summary": "Router debug logs moved from `express:router*` to the `router` / `router:*` namespaces.",
+      "howToFix": "Change `DEBUG=express:*` to `DEBUG=express:*,router,router:*` to keep router logs.",
+      "searchPatterns": [
+        "express:router"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://expressjs.com/en/guide/migrating-5.html",
+      "id": "BC-29"
+    }
+  ],
+  "plan": [
+    {
+      "bc": "BC-1",
+      "action": "change",
+      "reason": "app.js:13 uses the optional modifier '/users/:id?' and app.js:34 uses an unnamed wildcard '/files/*'; path-to-regexp 8 no longer accepts either.",
+      "approach": "Change app.js:13 to app.get('/users{/:id}', ...) so the param stays optional. Change app.js:34 to app.get('/files/*splat', ...).",
+      "files": [
+        "app.js"
+      ]
+    },
+    {
+      "bc": "BC-17",
+      "action": "change",
+      "reason": "app.js:35 reads req.params[0], which is no longer populated once the wildcard is named, and the named wildcard now captures an array of segments.",
+      "approach": "Replace req.params[0] with req.params.splat.join('/') in the /files/*splat handler. Guard against a missing key if the route is ever changed to {*splat}.",
+      "files": [
+        "app.js"
+      ]
+    },
+    {
+      "bc": "BC-11",
+      "action": "change",
+      "reason": "app.js:14 calls req.param('id'), which was removed.",
+      "approach": "Replace it with const id = req.params.id. With the optional {/:id} route, the key is omitted (undefined) when there is no id, so keep any existing missing-id handling based on a falsy check.",
+      "files": [
+        "app.js"
+      ]
+    },
+    {
+      "bc": "BC-7",
+      "action": "change",
+      "reason": "app.js:30 calls res.send(204) with a numeric status as the only argument.",
+      "approach": "Replace it with res.sendStatus(204).",
+      "files": [
+        "app.js"
+      ]
+    },
+    {
+      "bc": "BC-8",
+      "action": "change",
+      "reason": "app.js:22 calls res.json({ error: ... }, 400) and app.js:25 calls res.json(user, 201), both passing the status as the second argument.",
+      "approach": "Rewrite line 22 as return res.status(400).json({ error: 'name is required' }) and line 25 as res.status(201).json(user).",
+      "files": [
+        "app.js"
+      ]
+    },
+    {
+      "bc": "BC-14",
+      "action": "change",
+      "reason": "app.js:28 registers a route with app.del('/users/:id', ...), which throws in Express 5.",
+      "approach": "Rename the call to app.delete('/users/:id', ...).",
+      "files": [
+        "app.js"
+      ]
+    },
+    {
+      "bc": "BC-2",
+      "action": "not-affected",
+      "reason": "The search found no engines field, .nvmrc or CI Node version pinned below 18.",
+      "approach": "No code change; make sure the deployment runtime is Node.js 18 or later.",
+      "files": []
+    },
+    {
+      "bc": "BC-3",
+      "action": "not-affected",
+      "reason": "app.js:22 already guards with !req.body before line 23 reads req.body.name, so an undefined body returns the 400 response instead of throwing.",
+      "approach": "No change needed; the existing guard handles undefined.",
+      "files": []
+    },
+    {
+      "bc": "BC-4",
+      "action": "not-affected",
+      "reason": "There are no express.urlencoded() calls in the project.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-5",
+      "action": "not-affected",
+      "reason": "There are no assignments to req.query and no reliance on nested query parsing.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-6",
+      "action": "not-affected",
+      "reason": "There is no express.static usage with hidden/from options or dot-directories.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-9",
+      "action": "not-affected",
+      "reason": "There are no res.redirect(url, status) calls.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-10",
+      "action": "not-affected",
+      "reason": "There is no use of the 'back' magic string.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-12",
+      "action": "not-affected",
+      "reason": "There are no res.status calls with non-integer or out-of-range values; the new calls use literal 400 and 201.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-13",
+      "action": "not-affected",
+      "reason": "There are no res.sendfile() calls.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-15",
+      "action": "not-affected",
+      "reason": "The singular req.accepts* methods are not used.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-16",
+      "action": "not-affected",
+      "reason": "There is no res.sendFile usage with hidden/from options.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-18",
+      "action": "not-affected",
+      "reason": "There are no app.param(fn)/router.param(fn) calls.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-19",
+      "action": "not-affected",
+      "reason": "There are no router.param calls with an array of names.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-20",
+      "action": "not-affected",
+      "reason": "There are no app.param names with a leading colon.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-21",
+      "action": "not-affected",
+      "reason": "There are no res.clearCookie calls.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-22",
+      "action": "not-affected",
+      "reason": "The search found no app.listen callback that depends on errors being thrown.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-23",
+      "action": "not-affected",
+      "reason": "express.static.mime is not used.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-24",
+      "action": "not-affected",
+      "reason": "req.host is not used.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-25",
+      "action": "not-affected",
+      "reason": "There are no res.vary() calls.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-26",
+      "action": "not-affected",
+      "reason": "No body parser limit options are configured.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-27",
+      "action": "not-affected",
+      "reason": "There are no tests asserting Content-Disposition headers.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-28",
+      "action": "not-affected",
+      "reason": "There are no tests or clients asserting application/javascript for .js files.",
+      "approach": "No change.",
+      "files": []
+    },
+    {
+      "bc": "BC-29",
+      "action": "not-affected",
+      "reason": "There is no DEBUG=express:* configuration.",
+      "approach": "No change.",
+      "files": []
+    }
+  ],
+  "steps": [
+    {
+      "bc": "BC-1",
+      "title": "Path route syntax changed (path-to-regexp 8)",
+      "status": "done",
+      "summary": "Changed two route paths in app.js to the path-to-regexp 8 syntax: the optional '/users/:id?' is now '/users{/:id}' and the unnamed wildcard '/files/*' is now '/files/*splat'.",
+      "files": [
+        "app.js"
+      ],
+      "commit": "78efb6771c9347ee826d45ad634a1390761c9bfb",
+      "codemods": []
+    },
+    {
+      "bc": "BC-17",
+      "title": "req.params changes: null prototype, wildcard arrays, unmatched params omitted",
+      "status": "done",
+      "summary": "The /files/*splat handler now builds the path from req.params.splat.join('/') instead of req.params[0], and falls back to an empty path if the splat key is missing.",
+      "files": [
+        "app.js"
+      ],
+      "commit": "3dd17f638b03b35de8666c65a589f5baba269831",
+      "codemods": []
+    },
+    {
+      "bc": "BC-11",
+      "title": "req.param(name) removed",
+      "status": "done",
+      "summary": "Replaced the removed req.param('id') with req.params.id in the /users{/:id} handler; the existing falsy check still returns the full list when there is no id.",
+      "files": [
+        "app.js"
+      ],
+      "commit": "98b4c38ecae6f1cbb47d07f22be37344f4b01024",
+      "codemods": []
+    },
+    {
+      "bc": "BC-7",
+      "title": "res.send(status) and res.send(body, status) removed",
+      "status": "done",
+      "summary": "Replaced the removed res.send status signatures: res.send(204) is now res.sendStatus(204), and res.send(404, { error: 'not found' }) on app.js:17 (same breaking change, not in the plan) is now res.status(404).send({ error: 'not found' }).",
+      "files": [
+        "app.js"
+      ],
+      "commit": "e838c76963f6a3a712ce8088763eeae3e035ad4e",
+      "codemods": []
+    },
+    {
+      "bc": "BC-8",
+      "title": "res.json(obj, status) and res.jsonp(obj, status) removed",
+      "status": "done",
+      "summary": "The POST /users handler now sets status first, with res.status(400).json(...) and res.status(201).json(user), instead of passing it as the second res.json argument.",
+      "files": [
+        "app.js"
+      ],
+      "commit": "ba88605b1aa1117380fdfefb00687e53a94359bb",
+      "codemods": []
+    },
+    {
+      "bc": "BC-14",
+      "title": "app.del() removed",
+      "status": "done",
+      "summary": "Renamed the removed app.del('/users/:id', ...) to app.delete('/users/:id', ...).",
+      "files": [
+        "app.js"
+      ],
+      "commit": "91b53606be57090590af4bb6338c01f99707c9bf",
+      "codemods": []
+    }
+  ],
+  "fixes": [],
+  "checks": [
+    {
+      "name": "install",
+      "before": "pass",
+      "after": "pass"
+    },
+    {
+      "name": "test",
+      "before": "pass",
+      "after": "pass",
+      "passedBefore": 7,
+      "passedAfter": 7
+    }
+  ],
+  "preExistingFailures": [],
+  "typeErrorTrend": [],
+  "sources": [
+    {
+      "title": "express 5 migration guide",
+      "url": "https://expressjs.com/en/guide/migrating-5.html",
+      "kind": "guide"
+    },
+    {
+      "title": "express 5.0.0 release notes",
+      "url": "https://github.com/expressjs/express/releases/tag/v5.0.0",
+      "kind": "release"
+    },
+    {
+      "title": "express 5.3.0 release notes",
+      "url": "https://github.com/expressjs/express/releases/tag/v5.3.0",
+      "kind": "release"
+    },
+    {
+      "title": "express 5.2.0 release notes",
+      "url": "https://github.com/expressjs/express/releases/tag/v5.2.0",
+      "kind": "release"
+    },
+    {
+      "title": "express 5.1.0 release notes",
+      "url": "https://github.com/expressjs/express/releases/tag/v5.1.0",
+      "kind": "release"
+    },
+    {
+      "title": "express History.md",
+      "url": "https://raw.githubusercontent.com/expressjs/express/v5.3.0/History.md",
+      "kind": "changelog"
+    }
+  ],
+  "missingGuides": [],
+  "costUsd": 1.2565524000000003,
+  "turns": 21,
+  "checkRuns": 6,
+  "ms": 151430,
+  "draft": false,
+  "events": [
+    {
+      "t": 437,
+      "kind": "cmd",
+      "text": "$ npx landbump upgrade express@5"
+    },
+    {
+      "t": 437,
+      "kind": "dim",
+      "text": ""
+    },
+    {
+      "t": 437,
+      "kind": "head",
+      "text": "◆ landbump 0.1.0 · express 4.22.3 → 5.3.0 · budget $5.00"
+    },
+    {
+      "t": 2280,
+      "kind": "ok",
+      "text": "✓ Collected 5 release notes, 1 migration guide                 1.8s"
+    },
+    {
+      "t": 96413,
+      "kind": "ok",
+      "text": "✓ 29 breaking changes · 6 apply here · 8 call sites            94.1s"
+    },
+    {
+      "t": 96413,
+      "kind": "dim",
+      "text": ""
+    },
+    {
+      "t": 96413,
+      "kind": "head",
+      "text": "● Plan"
+    },
+    {
+      "t": 96413,
+      "kind": "plan",
+      "text": "  1  BC-1     Path route syntax changed (path-to-re… 1 file"
+    },
+    {
+      "t": 96413,
+      "kind": "plan",
+      "text": "  2  BC-17    req.params changes: null prototype, w… 1 file"
+    },
+    {
+      "t": 96413,
+      "kind": "plan",
+      "text": "  3  BC-11    req.param(name) removed                1 file"
+    },
+    {
+      "t": 96413,
+      "kind": "plan",
+      "text": "  4  BC-7     res.send(status) and res.send(body, s… 1 file"
+    },
+    {
+      "t": 96413,
+      "kind": "plan",
+      "text": "  5  BC-8     res.json(obj, status) and res.jsonp(o… 1 file"
+    },
+    {
+      "t": 96413,
+      "kind": "plan",
+      "text": "  6  BC-14    app.del() removed                      1 file"
+    },
+    {
+      "t": 96414,
+      "kind": "dim",
+      "text": ""
+    },
+    {
+      "t": 97418,
+      "kind": "dim",
+      "text": "  baseline on main: ✓ install  ✓ test"
+    },
+    {
+      "t": 112536,
+      "kind": "dim",
+      "text": "    run_check test → fail"
+    },
+    {
+      "t": 115138,
+      "kind": "step",
+      "text": "▸ 1/6 BC-1 .......................................... ✓ done"
+    },
+    {
+      "t": 121497,
+      "kind": "step",
+      "text": "▸ 2/6 BC-17 ......................................... ✓ done"
+    },
+    {
+      "t": 127090,
+      "kind": "step",
+      "text": "▸ 3/6 BC-11 ......................................... ✓ done"
+    },
+    {
+      "t": 138141,
+      "kind": "step",
+      "text": "▸ 4/6 BC-7 .......................................... ✓ done"
+    },
+    {
+      "t": 144561,
+      "kind": "step",
+      "text": "▸ 5/6 BC-8 .......................................... ✓ done"
+    },
+    {
+      "t": 148595,
+      "kind": "dim",
+      "text": "    run_check test → pass"
+    },
+    {
+      "t": 150290,
+      "kind": "step",
+      "text": "▸ 6/6 BC-14 ......................................... ✓ done"
+    },
+    {
+      "t": 151250,
+      "kind": "dim",
+      "text": ""
+    },
+    {
+      "t": 151250,
+      "kind": "ok",
+      "text": "✓ install  ✓ test  7 passed"
+    },
+    {
+      "t": 151393,
+      "kind": "ok",
+      "text": "✓ test guard  0 removed · 0 skipped · 0 assertions loosened"
+    },
+    {
+      "t": 151430,
+      "kind": "land",
+      "text": "✓ Local run: PR text in .landbump/runs/2026-12-06T01-33-17-98e305/PR.md · branch landbump/express-5.3.0"
+    },
+    {
+      "t": 151430,
+      "kind": "dim",
+      "text": "  $1.26 · 21 turns · 2m 31s"
+    }
+  ],
+  "guard": {
+    "ok": true,
+    "failures": [],
+    "notices": [],
+    "before": {
+      "tests": 0,
+      "skipped": 0,
+      "only": 0,
+      "assertions": 0,
+      "strongMatchers": 0,
+      "weakMatchers": 0
+    },
+    "after": {
+      "tests": 0,
+      "skipped": 0,
+      "only": 0,
+      "assertions": 0,
+      "strongMatchers": 0,
+      "weakMatchers": 0
+    },
+    "testFilesChanged": 0,
+    "passedBefore": 7,
+    "passedAfter": 7
+  }
+}
