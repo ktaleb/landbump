@@ -9,7 +9,8 @@ import { inflateSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { GIFEncoder, quantize, applyPalette } from 'gifenc';
+import gifenc from 'gifenc';
+const { GIFEncoder, quantize, applyPalette } = gifenc;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -20,6 +21,10 @@ const demo = json('bench/results/demo.json');
 const pkg = json('package.json');
 const css = read('site/style.css');
 mkdirSync(join(root, 'docs/img'), { recursive: true });
+
+// Point at npm only once the package is really there; until then, run it from GitHub.
+const published = await fetch('https://registry.npmjs.org/landbump').then((r) => r.ok).catch(() => false);
+const NPX = published ? 'npx landbump' : 'npx github:ktaleb/landbump';
 
 // ── formatting ─────────────────────────────────────────────────────────────
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -38,14 +43,14 @@ const t = summary.total;
 const featuredCase = summary.cases.find((c) => c.id === demo.case) ?? summary.cases.find((c) => c.measured);
 const guardCaught = summary.cases.reduce((n, c) => n + (c.testsWeakened ?? 0), 0);
 const facts = [
-  { k: `${featuredCase.title.replace(/ /g, '').replace('→', '→')}, median`, v: dur(featuredCase.medianMs), s: 'to green' },
+  { k: `${featuredCase.title}, median`, v: dur(featuredCase.medianMs), s: 'to green' },
   { k: 'Median cost', v: usd(t.medianCostUsd), s: 'per upgrade' },
   { k: 'Tests weakened', v: '0', s: guardCaught ? `in green runs · ${guardCaught} caught` : 'enforced, not promised' },
   { k: 'Benchmark', v: `${t.passed}/${t.runs}`, s: 'runs green' },
 ];
 const factsHtml = facts.map((f) => `<div class="fact"><div class="k">${esc(f.k)}</div><div class="v">${esc(f.v)}<small>${esc(f.s)}</small></div></div>`).join('');
 const runsPer = [...new Set(summary.cases.filter((c) => c.measured).map((c) => c.runs))];
-const runsText = runsPer.length === 1 ? `${runsPer[0]} runs per case` : `${Math.min(...runsPer)}–${Math.max(...runsPer)} runs per case`;
+const runsText = runsPer.length === 1 ? `${runsPer[0]} run${runsPer[0] === 1 ? "" : "s"} per case` : `${Math.min(...runsPer)}–${Math.max(...runsPer)} runs per case`;
 
 const ciBar = (c) => {
   if (!c.ci) return '';
@@ -224,7 +229,7 @@ footer a{text-decoration:none}
   <div>
     <h1>Dependabot <s>bumps</s> the version.<br><i>landbump lands it.</i></h1>
     <p class="lede">It reads every changelog and migration guide between two versions, maps each breaking change to the lines it touches in your code, fixes them in small verified steps, and opens one pull request that cites its reasons.</p>
-    <div class="cmd"><span class="p">$</span><span>npx landbump upgrade react@19 --dry-run</span><button type="button" data-copy="npx landbump upgrade react@19 --dry-run">copy</button></div>
+    <div class="cmd"><span class="p">$</span><span>${NPX} upgrade react@19 --dry-run</span><button type="button" data-copy="${NPX} upgrade react@19 --dry-run">copy</button></div>
     <div class="facts">${factsHtml}</div>
   </div>
 </div>
@@ -344,7 +349,7 @@ footer a{text-decoration:none}
   <div class="sec"><b>§7</b>Start</div>
   <div>
     <h2>Begin with a dry run. <i>Nothing is touched until you say so.</i></h2>
-    <div class="cmd"><span class="p">$</span><span>npx landbump upgrade &lt;package&gt; --dry-run</span><button type="button" data-copy="npx landbump upgrade <package> --dry-run">copy</button></div>
+    <div class="cmd"><span class="p">$</span><span>${NPX} upgrade &lt;package&gt; --dry-run</span><button type="button" data-copy="${NPX} upgrade &lt;package&gt; --dry-run">copy</button></div>
   </div>
 </div>
 <footer>
@@ -502,11 +507,9 @@ const prTable = [
     return `| \`${s.bc}\` ${s.title.replace(/\|/g, '\\|')}${n} | ${s.summary.replace(/\|/g, '\\|').replace(/\n/g, ' ')} | ${s.files.length} · [${(s.commit ?? '').slice(0, 7)}](${demo.prUrl}/commits/${s.commit}) |`;
   }),
 ].join('\n');
-// Point at npm only once the package is really there; until then, run it from GitHub.
-const published = await fetch('https://registry.npmjs.org/landbump').then((r) => r.ok).catch(() => false);
 const vars = {
   VERSION: pkg.version,
-  NPX: published ? 'npx landbump' : 'npx github:ktaleb/landbump',
+  NPX,
   NPM_URL: published ? 'https://www.npmjs.com/package/landbump' : 'https://github.com/ktaleb/landbump/releases',
   NPM_LABEL: published ? 'npm' : 'version',
   RUNS_TEXT_CAP: runsText.charAt(0).toUpperCase() + runsText.slice(1),

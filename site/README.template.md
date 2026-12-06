@@ -43,14 +43,19 @@ Bots change the lockfile. When the version is a major, CI goes red and the pull 
 
 ## Quick start
 
-About a minute. It runs on your machine with your own Anthropic key; nothing is sent anywhere else.
+About a minute. It runs on your machine with your own Anthropic key, and your code goes to no one but the Anthropic API.
 
 ```sh
-export ANTHROPIC_API_KEY=sk-ant-…              # or: ant auth login
+export ANTHROPIC_API_KEY=sk-ant-…     # or: ant auth login
 
-{{NPX}} upgrade react@19 --dry-run       # the plan; nothing is edited
-{{NPX}} upgrade react@19                 # branch, commits, pull request
-{{NPX}} init                             # optional: finish red bot PRs in CI
+# the plan; nothing is edited
+{{NPX}} upgrade react@19 --dry-run
+
+# branch, commits, pull request
+{{NPX}} upgrade react@19
+
+# optional: finish red Dependabot / Renovate PRs in CI
+{{NPX}} init
 ```
 
 ## Method
