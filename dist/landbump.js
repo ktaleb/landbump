@@ -37350,13 +37350,19 @@ ${bumps.map((b) => b.spec).join("\n")}
 landbump ${VERSION3}`);
     const ctx = { cwd: root, config, meter, log, codemods, checkResults: [], filesTouched: /* @__PURE__ */ new Set(), codemodsRun: [] };
     const session = new EditSession(ctx, modelOpts, systemPrompt(pkg, from, to, bcs, plan, config, bumpOk, bumps.map((b) => b.spec)), toolDefinitions(config, codemods));
+    let lastTypecheck = "";
     const typeErrors = async () => {
       if (!config.checks.typecheck) return void 0;
       const r = await runCheck("typecheck", root, config, meter);
+      lastTypecheck = r.ok ? "" : r.output;
       return r.ok ? 0 : r.typeErrors ?? 1;
     };
     const startErrors = await typeErrors();
     if (startErrors !== void 0) result.typeErrorTrend.push(startErrors);
+    const compilerNote = lastTypecheck ? `
+
+After the version bump, typecheck reports (the whole list, for every step):
+${lastTypecheck.slice(0, 8e3)}` : "";
     if (!bumpOk) {
       const out = await session.runStep("The package manager could not install the new versions (see the bump list above). First make `install` pass \u2014 usually by bumping a companion package that pins the old major \u2014 then call step_done.");
       const sha = await commitAll(root, `fix(deps): make install pass with ${pkg} ${to}`);
@@ -37374,7 +37380,7 @@ How to fix: ${bc.howToFix}
 
 In this project: ${p.reason}
 Approach: ${p.approach}
-Files: ${p.files.join(", ") || "(find them)"}
+Files: ${p.files.join(", ") || "(find them)"}${i === 0 ? compilerNote : ""}
 
 Make this change only. Then call step_done.`;
       const out = await session.runStep(instruction);

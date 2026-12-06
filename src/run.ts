@@ -189,13 +189,17 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
     // ── Edit, one breaking change per commit ───────────────────────────────
     const ctx: ToolContext = { cwd: root, config, meter, log, codemods, checkResults: [], filesTouched: new Set(), codemodsRun: [] };
     const session = new EditSession(ctx, modelOpts, systemPrompt(pkg, from, to, bcs, plan, config, bumpOk, bumps.map((b) => b.spec)), toolDefinitions(config, codemods));
+    let lastTypecheck = '';
     const typeErrors = async () => {
       if (!config.checks.typecheck) return undefined;
       const r = await runCheck('typecheck', root, config, meter);
+      lastTypecheck = r.ok ? '' : r.output;
       return r.ok ? 0 : (r.typeErrors ?? 1);
     };
     const startErrors = await typeErrors();
     if (startErrors !== undefined) result.typeErrorTrend.push(startErrors);
+    // The compiler's view after the bump: the search found the call sites, this confirms them.
+    const compilerNote = lastTypecheck ? `\n\nAfter the version bump, typecheck reports (the whole list, for every step):\n${lastTypecheck.slice(0, 8000)}` : '';
 
     if (!bumpOk) {
       const out = await session.runStep('The package manager could not install the new versions (see the bump list above). First make `install` pass — usually by bumping a companion package that pins the old major — then call step_done.');
@@ -207,7 +211,7 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
       const bc = bcs.find((b) => b.id === p.bc)!;
       ctx.filesTouched = new Set();
       ctx.codemodsRun = [];
-      const instruction = `Step ${i + 1}/${change.length}: ${p.bc} — ${bc.title}\n\n${bc.summary}\n\nHow to fix: ${bc.howToFix}\n\nIn this project: ${p.reason}\nApproach: ${p.approach}\nFiles: ${p.files.join(', ') || '(find them)'}\n\nMake this change only. Then call step_done.`;
+      const instruction = `Step ${i + 1}/${change.length}: ${p.bc} — ${bc.title}\n\n${bc.summary}\n\nHow to fix: ${bc.howToFix}\n\nIn this project: ${p.reason}\nApproach: ${p.approach}\nFiles: ${p.files.join(', ') || '(find them)'}${i === 0 ? compilerNote : ''}\n\nMake this change only. Then call step_done.`;
       const out = await session.runStep(instruction);
       const left = `▸ ${i + 1}/${change.length} ${p.bc}`;
       if (!out.done) {
