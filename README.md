@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/ktaleb/landbump/releases"><img src="https://img.shields.io/badge/version-v0.1.0-3a382f" alt="version 0.1.0"></a>
   <a href="https://github.com/ktaleb/landbump/actions/workflows/ci.yml"><img src="https://github.com/ktaleb/landbump/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
-  <a href="bench/results/summary.json"><img src="https://img.shields.io/badge/benchmark-3/3%20green-1f6f43" alt="benchmark 3/3 runs green"></a>
+  <a href="bench/results/summary.json"><img src="https://img.shields.io/badge/benchmark-10/10%20green-1f6f43" alt="benchmark 10/10 runs green"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3a382f" alt="MIT"></a>
 </p>
 
@@ -70,7 +70,7 @@ npx github:ktaleb/landbump init
 
 ## Benchmark
 
-1 run per case on a pinned sample repo with a real test suite. A run passes only if every check is green, the test guard passes and the test count did not drop. Generated from [bench/results/](bench/results/); reproduce with `npm run bench`.
+3–4 runs per case on a pinned sample repo with a real test suite. A run passes only if every check is green, the test guard passes and the test count did not drop. Generated from [bench/results/](bench/results/); reproduce with `npm run bench`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/benchmark-dark.png">
@@ -85,9 +85,9 @@ An instruction to a model is a hope. Each of these is enforced outside the model
 |---|---|---|
 | `I-1` | push to your default branch, force-push, or merge. | [src/git/push.ts](src/git/push.ts) |
 | `I-2` | run a command you did not write. The model has no shell; it asks for a check by name. | [src/tools/run-check.ts](src/tools/run-check.ts) |
-| `I-3` | weaken a test: a deleted test, `.skip`, `.only`, a loosened matcher, a lower test count. | [src/guard/test-guard.ts](src/guard/test-guard.ts) — also its own CI step |
+| `I-3` | weaken a test: a deleted test, `.skip`, `.only`, a loosened matcher, a lower test count, a changed test script or runner config. | [src/guard/test-guard.ts](src/guard/test-guard.ts) — also its own CI step |
 | `I-4` | spend past its budget of cost, turns, check runs and minutes. | [src/budget.ts](src/budget.ts) |
-| `I-5` | hand your secrets to a check; where Linux allows, checks after install get no network. | [src/sandbox/env.ts](src/sandbox/env.ts) |
+| `I-5` | hand your secrets to a check. Checks get an empty home and no tokens, git never runs a hook they install, and where Linux allows, no network after install. | [src/sandbox/env.ts](src/sandbox/env.ts) |
 | `I-6` | call a red run green. A run that did not pass opens as a draft, failures first. | [src/pr/open.ts](src/pr/open.ts) |
 
 ## What you get

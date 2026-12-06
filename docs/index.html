@@ -160,8 +160,8 @@ footer a{text-decoration:none}
   <div>
     <h1>Dependabot <s>bumps</s> the version.<br><i>landbump lands it.</i></h1>
     <p class="lede">It reads every changelog and migration guide between two versions, maps each breaking change to the lines it touches in your code, fixes them in small verified steps, and opens one pull request that cites its reasons.</p>
-    <div class="cmd"><span class="p">$</span><span>npx landbump upgrade react@19 --dry-run</span><button type="button" data-copy="npx landbump upgrade react@19 --dry-run">copy</button></div>
-    <div class="facts"><div class="fact"><div class="k">React 18 → 19, median</div><div class="v">3m 43s<small>to green</small></div></div><div class="fact"><div class="k">Median cost</div><div class="v">$1.65<small>per upgrade</small></div></div><div class="fact"><div class="k">Tests weakened</div><div class="v">0<small>enforced, not promised</small></div></div><div class="fact"><div class="k">Benchmark</div><div class="v">3/3<small>runs green</small></div></div></div>
+    <div class="cmd"><span class="p">$</span><span>npx github:ktaleb/landbump upgrade react@19 --dry-run</span><button type="button" data-copy="npx github:ktaleb/landbump upgrade react@19 --dry-run">copy</button></div>
+    <div class="facts"><div class="fact"><div class="k">React 18 → 19, median</div><div class="v">3m 08s<small>to green</small></div></div><div class="fact"><div class="k">Median cost</div><div class="v">$1.35<small>per upgrade</small></div></div><div class="fact"><div class="k">Tests weakened</div><div class="v">0<small>enforced, not promised</small></div></div><div class="fact"><div class="k">Benchmark</div><div class="v">10/10<small>runs green</small></div></div></div>
   </div>
 </div>
 
@@ -233,14 +233,14 @@ footer a{text-decoration:none}
     <h2>Measured, <i>never claimed.</i></h2>
     <p class="body">Each upgrade runs several times on a pinned sample repo with a real test suite. A run passes only if every configured check is green, the test guard passes, and the test count did not drop. Bars are 95% Wilson intervals: with this few runs they are wide, and they say so.</p>
     <figure>
-      <table class="bt"><thead><tr><th>Upgrade</th><th>Sample repo</th><th>Pass rate, 95% CI</th><th class="r">Passed</th><th class="r">Median cost</th><th class="r">Median time</th></tr></thead><tbody><tr><td>React 18 → 19</td><td class="m">bench/react-19</td><td><span class="ci"><span class="w" style="left:20.7%;right:0.0%"></span><span class="p" style="left:100.0%"></span></span></td><td class="r m">1/1</td><td class="r m">$2.27</td><td class="r m">3m 43s</td></tr>
-<tr><td>ESLint 8 → 9</td><td class="m">bench/eslint-9</td><td><span class="ci"><span class="w" style="left:20.7%;right:0.0%"></span><span class="p" style="left:100.0%"></span></span></td><td class="r m">1/1</td><td class="r m">$1.65</td><td class="r m">3m 22s</td></tr>
-<tr><td>Express 4 → 5</td><td class="m">bench/express-5</td><td><span class="ci"><span class="w" style="left:20.7%;right:0.0%"></span><span class="p" style="left:100.0%"></span></span></td><td class="r m">1/1</td><td class="r m">$1.26</td><td class="r m">2m 31s</td></tr>
+      <table class="bt"><thead><tr><th>Upgrade</th><th>Sample repo</th><th>Pass rate, 95% CI</th><th class="r">Passed</th><th class="r">Median cost</th><th class="r">Median time</th></tr></thead><tbody><tr><td>React 18 → 19</td><td class="m">bench/react-19</td><td><span class="ci"><span class="w" style="left:43.8%;right:0.0%"></span><span class="p" style="left:100.0%"></span></span></td><td class="r m">3/3</td><td class="r m">$1.74</td><td class="r m">3m 08s</td></tr>
+<tr><td>ESLint 8 → 9</td><td class="m">bench/eslint-9</td><td><span class="ci"><span class="w" style="left:43.8%;right:0.0%"></span><span class="p" style="left:100.0%"></span></span></td><td class="r m">3/3</td><td class="r m">$1.45</td><td class="r m">2m 53s</td></tr>
+<tr><td>Express 4 → 5</td><td class="m">bench/express-5</td><td><span class="ci"><span class="w" style="left:51.0%;right:0.0%"></span><span class="p" style="left:100.0%"></span></span></td><td class="r m">4/4</td><td class="r m">$1.28</td><td class="r m">2m 31s</td></tr>
 <tr class="dimrow"><td>Next.js 14 → 15</td><td class="m">—</td><td class="m">not yet measured</td><td class="r m">—</td><td class="r m">—</td><td class="r m">—</td></tr>
 <tr class="dimrow"><td>Jest → Vitest</td><td class="m">—</td><td class="m">not yet measured</td><td class="r m">—</td><td class="r m">—</td><td class="r m">—</td></tr>
 <tr class="dimrow"><td>TypeScript 4.9 → 5.x</td><td class="m">—</td><td class="m">not yet measured</td><td class="r m">—</td><td class="r m">—</td><td class="r m">—</td></tr>
 <tr class="dimrow"><td>Tailwind CSS 3 → 4</td><td class="m">—</td><td class="m">not yet measured</td><td class="r m">—</td><td class="r m">—</td><td class="r m">—</td></tr></tbody></table>
-      <figcaption><b>Table 1</b> — claude-opus-5-5, 1 run per case, landbump 0.1.0. Generated from <a href="https://github.com/ktaleb/landbump/tree/main/bench/results">bench/results/</a>; reproduce with <span class="mono">npm run bench</span>. A number you cannot re-run is not on this page.</figcaption>
+      <figcaption><b>Table 1</b> — claude-opus-5-5, 3–4 runs per case, landbump 0.1.0. Generated from <a href="https://github.com/ktaleb/landbump/tree/main/bench/results">bench/results/</a>; reproduce with <span class="mono">npm run bench</span>. A number you cannot re-run is not on this page.</figcaption>
     </figure>
   </div>
 </section>
@@ -253,9 +253,9 @@ footer a{text-decoration:none}
     <div class="inv">
       <div class="invr"><span class="i">I-1</span><h3>Push to your default branch.</h3><p>Branches and pull requests only. Never a force-push. Never a merge: there is no merge call in the code, and a test checks that.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/git/push.ts">src/git/push.ts</a><br>refuses before git runs</span></div>
       <div class="invr"><span class="i">I-2</span><h3>Run a command you did not write.</h3><p>The model has no shell. It asks for a check by name; the name maps to your config.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/tools/run-check.ts">src/tools/run-check.ts</a></span></div>
-      <div class="invr"><span class="i">I-3</span><h3>Weaken a test to pass.</h3><p>A deleted test, <code>.skip</code>, <code>.only</code>, a loosened matcher, a lower test count: the run fails.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/guard/test-guard.ts">src/guard/test-guard.ts</a><br>runs as its own CI step</span></div>
+      <div class="invr"><span class="i">I-3</span><h3>Weaken a test to pass.</h3><p>A deleted test, <code>.skip</code>, <code>.only</code>, a loosened matcher, a lower test count, a changed test script or runner config: the run fails.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/guard/test-guard.ts">src/guard/test-guard.ts</a><br>runs as its own CI step</span></div>
       <div class="invr"><span class="i">I-4</span><h3>Spend past its budget.</h3><p>Cost, turns, check runs, minutes. At the limit it stops and opens a draft.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/budget.ts">src/budget.ts</a><br>stops before the call</span></div>
-      <div class="invr"><span class="i">I-5</span><h3>Hand your secrets to a check.</h3><p>Checks run with an environment built from an allowlist; where Linux allows it, every check but install runs with no network.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/sandbox/env.ts">src/sandbox/env.ts</a></span></div>
+      <div class="invr"><span class="i">I-5</span><h3>Hand your secrets to a check.</h3><p>Checks get an empty home and no tokens, git never runs a hook they install, and where Linux allows it, every check but install runs with no network.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/sandbox/env.ts">src/sandbox/env.ts</a></span></div>
       <div class="invr"><span class="i">I-6</span><h3>Call a red run green.</h3><p>A run that did not pass opens as a draft titled <i>needs a person</i>, failures first.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/pr/open.ts">src/pr/open.ts</a></span></div>
     </div>
   </div>
@@ -296,7 +296,7 @@ footer a{text-decoration:none}
   <div class="sec"><b>§7</b>Start</div>
   <div>
     <h2>Begin with a dry run. <i>Nothing is touched until you say so.</i></h2>
-    <div class="cmd"><span class="p">$</span><span>npx landbump upgrade &lt;package&gt; --dry-run</span><button type="button" data-copy="npx landbump upgrade <package> --dry-run">copy</button></div>
+    <div class="cmd"><span class="p">$</span><span>npx github:ktaleb/landbump upgrade &lt;package&gt; --dry-run</span><button type="button" data-copy="npx github:ktaleb/landbump upgrade &lt;package&gt; --dry-run">copy</button></div>
   </div>
 </div>
 <footer>

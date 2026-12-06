@@ -85,9 +85,9 @@ An instruction to a model is a hope. Each of these is enforced outside the model
 |---|---|---|
 | `I-1` | push to your default branch, force-push, or merge. | [src/git/push.ts](src/git/push.ts) |
 | `I-2` | run a command you did not write. The model has no shell; it asks for a check by name. | [src/tools/run-check.ts](src/tools/run-check.ts) |
-| `I-3` | weaken a test: a deleted test, `.skip`, `.only`, a loosened matcher, a lower test count. | [src/guard/test-guard.ts](src/guard/test-guard.ts) — also its own CI step |
+| `I-3` | weaken a test: a deleted test, `.skip`, `.only`, a loosened matcher, a lower test count, a changed test script or runner config. | [src/guard/test-guard.ts](src/guard/test-guard.ts) — also its own CI step |
 | `I-4` | spend past its budget of cost, turns, check runs and minutes. | [src/budget.ts](src/budget.ts) |
-| `I-5` | hand your secrets to a check; where Linux allows, checks after install get no network. | [src/sandbox/env.ts](src/sandbox/env.ts) |
+| `I-5` | hand your secrets to a check. Checks get an empty home and no tokens, git never runs a hook they install, and where Linux allows, no network after install. | [src/sandbox/env.ts](src/sandbox/env.ts) |
 | `I-6` | call a red run green. A run that did not pass opens as a draft, failures first. | [src/pr/open.ts](src/pr/open.ts) |
 
 ## What you get

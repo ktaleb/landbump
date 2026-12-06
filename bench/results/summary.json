@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-06T01:48:11.890Z",
+  "generatedAt": "2026-12-06T02:11:31.639Z",
   "landbump": "0.1.0",
   "model": "claude-opus-5-5",
   "total": {
-    "runs": 3,
-    "passed": 3,
+    "runs": 10,
+    "passed": 10,
     "rate": 1,
     "ci": [
-      0.4384939195509822,
+      0.7224598312333834,
       1
     ],
-    "medianCostUsd": 1.6460339999999998,
-    "medianMs": 202119,
+    "medianCostUsd": 1.3510129000000002,
+    "medianMs": 173053,
     "testsWeakened": 0
   },
   "cases": [
@@ -19,16 +19,16 @@
       "id": "react-19",
       "title": "React 18 → 19",
       "measured": true,
-      "runs": 1,
-      "passed": 1,
+      "runs": 3,
+      "passed": 3,
       "rate": 1,
       "ci": [
-        0.20654329147389294,
+        0.4384939195509822,
         1
       ],
-      "medianCostUsd": 2.2692614,
-      "medianMs": 223108,
-      "medianTurns": 32,
+      "medianCostUsd": 1.7400875999999996,
+      "medianMs": 187746,
+      "medianTurns": 27,
       "testsWeakened": 0,
       "breakingChanges": 29
     },
@@ -36,33 +36,33 @@
       "id": "eslint-9",
       "title": "ESLint 8 → 9",
       "measured": true,
-      "runs": 1,
-      "passed": 1,
+      "runs": 3,
+      "passed": 3,
       "rate": 1,
       "ci": [
-        0.20654329147389294,
+        0.4384939195509822,
         1
       ],
-      "medianCostUsd": 1.6460339999999998,
-      "medianMs": 202119,
+      "medianCostUsd": 1.449747,
+      "medianMs": 173115,
       "medianTurns": 18,
       "testsWeakened": 0,
-      "breakingChanges": 29
+      "breakingChanges": 33
     },
     {
       "id": "express-5",
       "title": "Express 4 → 5",
       "measured": true,
-      "runs": 1,
-      "passed": 1,
+      "runs": 4,
+      "passed": 4,
       "rate": 1,
       "ci": [
-        0.20654329147389294,
+        0.5100999795960008,
         1
       ],
-      "medianCostUsd": 1.2565524000000003,
-      "medianMs": 151430,
-      "medianTurns": 21,
+      "medianCostUsd": 1.2817639000000003,
+      "medianMs": 150934,
+      "medianTurns": 21.5,
       "testsWeakened": 0,
       "breakingChanges": 29
     },
