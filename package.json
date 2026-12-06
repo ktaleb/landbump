@@ -37,7 +37,8 @@
     "test": "vitest run",
     "bench": "node --experimental-strip-types bench/run.ts",
     "bench:render": "node --experimental-strip-types bench/render.ts",
-    "figures": "node scripts/figures.mjs"
+    "figures": "node scripts/figures.mjs",
+    "site": "node scripts/site.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

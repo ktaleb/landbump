@@ -99,7 +99,7 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
 
   const result: RunResult = {
     id, version: VERSION, pkg, from, to, mode: opts.mode ?? (takeover ? 'takeover' : 'upgrade'), repo: (await remoteSlug(root).then((s) => s && `${s.owner}/${s.repo}`)) ?? root,
-    branch: takeover ? takeover.head.ref : branchName(pkg, to), base, model: config.model, green: false,
+    branch: takeover ? takeover.head.ref : branchName(pkg, to), base, model: config.model, budget: config.budget, green: false,
     breakingChanges: [], plan: [], steps: [], fixes: [], checks: [], preExistingFailures: [], typeErrorTrend: [], sources: [], missingGuides: [],
     costUsd: 0, turns: 0, checkRuns: 0, ms: 0, draft: true, events: log.events, advisory,
   };

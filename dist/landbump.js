@@ -37255,6 +37255,7 @@ async function upgrade(opts) {
     branch: takeover ? takeover.head.ref : branchName(pkg, to),
     base,
     model: config.model,
+    budget: config.budget,
     green: false,
     breakingChanges: [],
     plan: [],

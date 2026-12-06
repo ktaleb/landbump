@@ -35,6 +35,7 @@ export interface RunResult {
   branch: string;
   base: string;
   model: string;
+  budget?: { maxCostUsd: number; maxTurns: number; maxCheckRuns: number; timeoutMinutes: number };
   green: boolean;
   stoppedBy?: string;
   breakingChanges: BreakingChange[];
