@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ktaleb/landbump/releases"><img src="https://img.shields.io/badge/version-v0.1.0-3a382f" alt="version 0.1.0"></a>
+  <a href="https://www.npmjs.com/package/landbump"><img src="https://img.shields.io/badge/npm-v0.1.0-3a382f" alt="version 0.1.0"></a>
   <a href="https://github.com/ktaleb/landbump/actions/workflows/ci.yml"><img src="https://github.com/ktaleb/landbump/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <a href="bench/results/summary.json"><img src="https://img.shields.io/badge/benchmark-10/10%20green-1f6f43" alt="benchmark 10/10 runs green"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3a382f" alt="MIT"></a>
@@ -49,13 +49,13 @@ About a minute. It runs on your machine with your own Anthropic key, and your co
 export ANTHROPIC_API_KEY=sk-ant-…     # or: ant auth login
 
 # the plan; nothing is edited
-npx github:ktaleb/landbump upgrade react@19 --dry-run
+npx landbump upgrade react@19 --dry-run
 
 # branch, commits, pull request
-npx github:ktaleb/landbump upgrade react@19
+npx landbump upgrade react@19
 
 # optional: finish red Dependabot / Renovate PRs in CI
-npx github:ktaleb/landbump init
+npx landbump init
 ```
 
 ## Method
@@ -119,7 +119,7 @@ One pull request per upgrade. This is the one from Fig. 1, as opened — [ktaleb
     max-cost-usd: 5
 ```
 
-`npx github:ktaleb/landbump init` writes the whole workflow: a weekly `next` run, takeover of bot PRs, and a manual trigger.
+`npx landbump init` writes the whole workflow: a weekly `next` run, takeover of bot PRs, and a manual trigger.
 
 ## Contributing
 
