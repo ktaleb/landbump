@@ -14,6 +14,7 @@ import { makePlan, type PlanStep } from './agent/plan.js';
 import { EditSession } from './agent/loop.js';
 import { ModelStopped, type ModelOptions } from './agent/model.js';
 import { toolDefinitions, type ToolContext } from './tools/index.js';
+import { applyDependencies } from './tools/deps.js';
 import { runCheck, configuredChecks, type CheckResult } from './tools/run-check.js';
 import { runTestGuard } from './guard/test-guard.js';
 import { git, tryGit, repoRoot, headSha, isClean, createBranch, commitAll, defaultBranch, remoteSlug, filesInCommit } from './git/repo.js';
@@ -186,10 +187,12 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
       await createBranch(root, result.branch);
     }
     const bumps = companionBumps(root, pkg, to, takeover ? undefined : `^${to}`, isDev);
+    // All together, in one install: peer ranges tie these packages to each other.
     let bumpOk = true;
-    for (const b of bumps) {
-      const r = await execShell(addCommand(config.packageManager, b.spec, b.dev), { cwd: root, env: checkEnv(), timeoutMs: 15 * 60_000 });
-      if (r.code !== 0) bumpOk = false;
+    if (bumps.length) {
+      const r = await applyDependencies(root, config, bumps.map(({ name, version, dev }) => ({ name, version, dev })));
+      bumpOk = r.code === 0;
+      log.dim(`    set ${bumps.map((b) => b.spec).join(' ')} → ${bumpOk ? 'ok' : 'failed'}`);
     }
     const bumpSha = await commitAll(root, `chore(deps): upgrade ${pkg} ${from} → ${to}\n\n${bumps.map((b) => b.spec).join('\n')}\n\nlandbump ${VERSION}`);
 
@@ -370,15 +373,16 @@ export function versionFromRange(range: string, info: { versions: string[] }): s
 function companionBumps(root: string, pkg: string, to: string, target: string | undefined, isDev: boolean) {
   const json = readPackageJson(root);
   const deps = { ...json.dependencies, ...json.devDependencies } as Record<string, string>;
-  const bumps: { spec: string; dev: boolean }[] = [];
-  if (target) bumps.push({ spec: `${pkg}@${target}`, dev: isDev });
+  const bumps: { name: string; version: string; spec: string; dev: boolean }[] = [];
+  const add = (name: string, version: string, dev: boolean) => bumps.push({ name, version, spec: `${name}@${version}`, dev });
+  if (target) add(pkg, target, isDev);
   for (const m of majorsCrossed('0.0.0', to).slice(-1)) {
     for (const [name, range] of Object.entries(guideFor(pkg, m)?.companions ?? {})) {
       if (!deps[name]) continue; // only packages the project already uses
       const have = /(\d+)/.exec(deps[name]!)?.[1];
       const want = /(\d+)/.exec(range)?.[1];
       if (have && want && Number(have) >= Number(want)) continue;
-      bumps.push({ spec: `${name}@${range}`, dev: !!json.devDependencies?.[name] });
+      add(name, range, !!json.devDependencies?.[name]);
     }
   }
   return bumps;
@@ -416,7 +420,7 @@ Rules — a test guard and the checks verify these after you finish:
 - Never delete, skip (.skip, xit, .todo) or loosen a test or assertion to make it pass. Tests change only where the upgrade changed the API they call, and then keep asserting the same behaviour.
 - Never add @ts-nocheck; avoid @ts-ignore, @ts-expect-error, eslint-disable and "as any" (each one is listed in the PR).
 - Do not change package.json scripts or test-runner configuration to exclude anything.
-- You cannot run arbitrary commands. Run the project's own checks with run_check (${configuredChecks(config).join(', ')}). Change dependencies only with set_dependency / remove_dependency.
+- You cannot run arbitrary commands. Run the project's own checks with run_check (${configuredChecks(config).join(', ')}). Change dependencies only with set_dependencies / remove_dependency; packages tied by peer ranges go in one set_dependencies call.
 - .github/, lockfiles and landbump.config.json are protected; secrets files are unreadable.
 - Read a file before editing it. Keep the project's existing style.
 - When the step is done, call step_done with one sentence for the PR. If it cannot be done safely, call cannot_do with the reason — that is better than a risky change.

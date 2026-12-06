@@ -30,7 +30,7 @@ export interface Config {
   protectedPaths: string[];
 }
 
-export const DEFAULT_BUDGET: Budget = { maxCostUsd: 5, maxTurns: 60, maxCheckRuns: 25, timeoutMinutes: 30 };
+export const DEFAULT_BUDGET: Budget = { maxCostUsd: 5, maxTurns: 60, maxCheckRuns: 60, timeoutMinutes: 30 };
 
 export const DEFAULT_TEST_GLOBS = [
   '**/*.test.{js,jsx,ts,tsx,mjs,cjs,mts,cts}',
@@ -99,6 +99,26 @@ export function addCommand(pm: PackageManager, spec: string, dev: boolean): stri
   if (pm === 'pnpm') return `pnpm add ${dev ? '-D ' : ''}${spec}`;
   if (pm === 'yarn') return `yarn add ${dev ? '-D ' : ''}${spec}`;
   return `npm install --no-audit --no-fund ${dev ? '--save-dev ' : ''}${spec}`;
+}
+
+export interface DependencyChange { name: string; version: string; dev: boolean }
+
+/**
+ * Write several dependency versions into package.json at once, each in the section it
+ * already lives in (a new one goes where `dev` says). Then one plain install settles
+ * the lockfile. Packages whose peer ranges tie them together (react, react-dom and
+ * their type packages) cannot be moved one install at a time: each single change is
+ * refused while the others are still on the old major.
+ */
+export function writeDependencies(pkgJson: Record<string, any>, changes: DependencyChange[]): Record<string, any> {
+  const out = structuredClone(pkgJson);
+  for (const c of changes) {
+    if (!/^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*$/i.test(c.name)) throw new Error(`Refusing odd package name: ${c.name}`);
+    if (!/^[\w.^~<>=*| -]+$/.test(c.version) || c.version.length > 60) throw new Error(`Refusing odd version: ${c.version}`);
+    const section = out.dependencies?.[c.name] !== undefined ? 'dependencies' : out.devDependencies?.[c.name] !== undefined ? 'devDependencies' : c.dev ? 'devDependencies' : 'dependencies';
+    out[section] = { ...out[section], [c.name]: c.version };
+  }
+  return out;
 }
 
 export function removeCommand(pm: PackageManager, name: string): string {

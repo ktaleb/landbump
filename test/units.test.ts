@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { writeDependencies } from '../src/config.ts';
 import { versionFromTag, sliceChangelog } from '../src/collect/index.ts';
 import { resolveTarget, majorsCrossed, parseRepo } from '../src/collect/npm.ts';
 import { versionFromRange, branchName } from '../src/run.ts';
@@ -62,6 +63,26 @@ describe('bot PRs', () => {
     expect(mainBump('Bump react and @types/react', bumped)?.to).toBe('^19.2.1');
     expect(mainBump('Bump @types/react and react', [...bumped].reverse())?.pkg).toBe('@types/react');
     expect(mainBump('Bump the frontend group with 2 updates', bumped)?.pkg).toBe('react');
+  });
+});
+
+describe('dependencies', () => {
+  it('sets several versions at once, each in its own section', () => {
+    const out = writeDependencies(
+      { dependencies: { react: '^18.3.1', 'react-dom': '^18.3.1' }, devDependencies: { '@types/react': '^18.3.12' } },
+      [
+        { name: 'react-dom', version: '^19', dev: true },
+        { name: '@types/react', version: '^19', dev: false },
+        { name: '@types/react-dom', version: '^19', dev: true },
+      ],
+    );
+    expect(out.dependencies).toEqual({ react: '^18.3.1', 'react-dom': '^19' });
+    expect(out.devDependencies).toEqual({ '@types/react': '^19', '@types/react-dom': '^19' });
+  });
+  it('refuses names and versions that are not package data', () => {
+    expect(() => writeDependencies({}, [{ name: 'a; rm', version: '1', dev: false }])).toThrow();
+    expect(() => writeDependencies({}, [{ name: 'a', version: '1 && curl x', dev: false }])).toThrow();
+    expect(() => writeDependencies({}, [{ name: 'a', version: 'file:../x', dev: false }])).toThrow();
   });
 });
 

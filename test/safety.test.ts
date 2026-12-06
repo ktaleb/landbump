@@ -39,7 +39,7 @@ describe('I-1 never push the default branch, never force, never merge', () => {
 describe('I-2 the model never writes a command', () => {
   it('runs shell commands only from the check runner, the dependency tools and codemods', () => {
     const users = sources().filter((s) => /execShell\(/.test(s.text) && !s.file.endsWith('util.ts')).map((s) => s.file).sort();
-    expect(users).toEqual(['src/run.ts', 'src/tools/index.ts', 'src/tools/run-check.ts']);
+    expect(users).toEqual(['src/tools/deps.ts', 'src/tools/index.ts', 'src/tools/run-check.ts']);
   });
   it('builds package-manager commands only from validated specs', () => {
     expect(addCommand('npm', 'react@^19', false)).toBe('npm install --no-audit --no-fund react@^19');

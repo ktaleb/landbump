@@ -35698,15 +35698,15 @@ var require_picomatch2 = __commonJS({
 import { parseArgs } from "node:util";
 
 // src/run.ts
-import { existsSync as existsSync6, mkdirSync as mkdirSync3, readFileSync as readFileSync6, writeFileSync as writeFileSync3 } from "node:fs";
-import { join as join6 } from "node:path";
+import { existsSync as existsSync6, mkdirSync as mkdirSync3, readFileSync as readFileSync7, writeFileSync as writeFileSync4 } from "node:fs";
+import { join as join7 } from "node:path";
 import { randomBytes } from "node:crypto";
 
 // src/config.ts
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 var CHECK_ORDER = ["install", "typecheck", "lint", "test", "build"];
-var DEFAULT_BUDGET = { maxCostUsd: 5, maxTurns: 60, maxCheckRuns: 25, timeoutMinutes: 30 };
+var DEFAULT_BUDGET = { maxCostUsd: 5, maxTurns: 60, maxCheckRuns: 60, timeoutMinutes: 30 };
 var DEFAULT_TEST_GLOBS = [
   "**/*.test.{js,jsx,ts,tsx,mjs,cjs,mts,cts}",
   "**/*.spec.{js,jsx,ts,tsx,mjs,cjs,mts,cts}",
@@ -35761,11 +35761,15 @@ function loadConfig(root, overrides = {}) {
     checks: { ...config.checks, ...overrides.checks ?? {} }
   };
 }
-function addCommand(pm, spec, dev) {
-  if (!/^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*@[\w.^~<>=*|-]+$/i.test(spec)) throw new Error(`Refusing odd package spec: ${spec}`);
-  if (pm === "pnpm") return `pnpm add ${dev ? "-D " : ""}${spec}`;
-  if (pm === "yarn") return `yarn add ${dev ? "-D " : ""}${spec}`;
-  return `npm install --no-audit --no-fund ${dev ? "--save-dev " : ""}${spec}`;
+function writeDependencies(pkgJson, changes) {
+  const out = structuredClone(pkgJson);
+  for (const c2 of changes) {
+    if (!/^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*$/i.test(c2.name)) throw new Error(`Refusing odd package name: ${c2.name}`);
+    if (!/^[\w.^~<>=*| -]+$/.test(c2.version) || c2.version.length > 60) throw new Error(`Refusing odd version: ${c2.version}`);
+    const section = out.dependencies?.[c2.name] !== void 0 ? "dependencies" : out.devDependencies?.[c2.name] !== void 0 ? "devDependencies" : c2.dev ? "devDependencies" : "dependencies";
+    out[section] = { ...out[section], [c2.name]: c2.version };
+  }
+  return out;
 }
 function removeCommand(pm, name) {
   if (!/^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*$/i.test(name)) throw new Error(`Refusing odd package name: ${name}`);
@@ -36413,7 +36417,7 @@ Write the plan.`;
 }
 
 // src/tools/index.ts
-import { existsSync as existsSync5, readFileSync as readFileSync5, writeFileSync as writeFileSync2, mkdirSync as mkdirSync2, rmSync } from "node:fs";
+import { existsSync as existsSync5, readFileSync as readFileSync6, writeFileSync as writeFileSync3, mkdirSync as mkdirSync2, rmSync } from "node:fs";
 import { dirname as dirname3 } from "node:path";
 
 // src/tools/files.ts
@@ -36756,6 +36760,24 @@ function configuredChecks(config) {
   return CHECK_ORDER.filter((c2) => config.checks[c2]);
 }
 
+// src/tools/deps.ts
+import { readFileSync as readFileSync5, writeFileSync as writeFileSync2 } from "node:fs";
+import { join as join6 } from "node:path";
+async function applyDependencies(cwd, config, changes) {
+  const file = join6(cwd, "package.json");
+  const text = readFileSync5(file, "utf8");
+  const indent = /^\{\r?\n([ \t]+)"/.exec(text)?.[1] ?? "  ";
+  const next = writeDependencies(JSON.parse(text), changes);
+  writeFileSync2(file, JSON.stringify(next, null, indent) + (text.endsWith("\n") ? "\n" : ""));
+  const command = config.checks.install ?? (config.packageManager === "npm" ? "npm install --no-audit --no-fund" : `${config.packageManager} install`);
+  const r = await execShell(command, { cwd, env: checkEnv(), timeoutMs: 15 * 6e4 });
+  if (r.code !== 0) writeFileSync2(file, text);
+  return { code: r.code, output: r.stdout + "\n" + r.stderr, command };
+}
+function describeChanges(changes) {
+  return changes.map((c2) => `${c2.name}@${c2.version}`).join(" ");
+}
+
 // src/tools/index.ts
 var str = { type: "string" };
 var nullableInt = { type: ["integer", "null"] };
@@ -36778,7 +36800,11 @@ function toolDefinitions(config, codemods) {
     tool("write_file", "Create a file, or replace a whole file. Prefer edit_file for changes to existing files.", { path: str, content: str }),
     tool("delete_file", "Delete a file (for example a config file replaced by a new format).", { path: str }),
     tool("run_check", `Run one of the project's checks, as configured by a person, and get its output. Available: ${checks.join(", ")}.`, { name: { type: "string", enum: checks } }),
-    tool("set_dependency", "Add or change a dependency with the package manager (this also updates the lockfile).", { name: str, version: str, dev: { type: "boolean" } }),
+    tool(
+      "set_dependencies",
+      "Set the versions of one or more dependencies together, then install once (this also updates the lockfile). Change packages whose peer ranges tie them together (for example react, react-dom and their @types) in ONE call: one at a time, the package manager refuses each change while the others are still on the old version. Each keeps its section; dev applies only to a package not yet listed.",
+      { packages: { type: "array", items: { type: "object", additionalProperties: false, required: ["name", "version", "dev"], properties: { name: str, version: str, dev: { type: "boolean" } } } } }
+    ),
     tool("remove_dependency", "Remove a dependency with the package manager.", { name: str }),
     tool("step_done", "Call when the current step is finished. Give a one-sentence summary of what changed, for the PR.", { summary: str }),
     tool("cannot_do", "Call when the current step cannot be completed safely. Give the reason, for the PR. Do not weaken tests or skip checks to avoid calling this.", { reason: str })
@@ -36808,7 +36834,7 @@ async function runTool(ctx, name, raw) {
         const { abs, rel } = confine(ctx.cwd, need(input, "path", "string"));
         guards.assertReadable(rel);
         if (!existsSync5(abs)) return { kind: "result", content: `No such file: ${rel}`, isError: true };
-        const lines = readFileSync5(abs, "utf8").split("\n");
+        const lines = readFileSync6(abs, "utf8").split("\n");
         const start = Math.max(1, need(input, "startLine", "int?") ?? 1);
         const end = Math.min(lines.length, need(input, "endLine", "int?") ?? lines.length);
         const body = lines.slice(start - 1, end).map((l, i) => `${String(start + i).padStart(5)}  ${l}`).join("\n");
@@ -36839,7 +36865,7 @@ ${body}`, 6e4) };
         const oldText = need(input, "oldText", "string");
         const newText = need(input, "newText", "string");
         if (!existsSync5(abs)) return { kind: "result", content: `No such file: ${rel}`, isError: true };
-        const text = readFileSync5(abs, "utf8");
+        const text = readFileSync6(abs, "utf8");
         const crlf = text.includes("\r\n");
         const norm = crlf ? text.replace(/\r\n/g, "\n") : text;
         const n = norm.split(oldText).length - 1;
@@ -36847,7 +36873,7 @@ ${body}`, 6e4) };
         if (n > 1) return { kind: "result", content: `oldText occurs ${n} times in ${rel}; include more context so it is unique.`, isError: true };
         let next = norm.replace(oldText, () => newText);
         if (crlf) next = next.replace(/\n/g, "\r\n");
-        writeFileSync2(abs, next);
+        writeFileSync3(abs, next);
         ctx.filesTouched.add(rel);
         return { kind: "result", content: `Edited ${rel}.` };
       }
@@ -36855,7 +36881,7 @@ ${body}`, 6e4) };
         const { abs, rel } = confine(ctx.cwd, need(input, "path", "string"));
         guards.assertWritable(rel);
         mkdirSync2(dirname3(abs), { recursive: true });
-        writeFileSync2(abs, need(input, "content", "string"));
+        writeFileSync3(abs, need(input, "content", "string"));
         ctx.filesTouched.add(rel);
         return { kind: "result", content: `Wrote ${rel}.` };
       }
@@ -36876,18 +36902,25 @@ ${body}`, 6e4) };
         return { kind: "result", content: `${check}: ${res.ok ? "PASSED" : `FAILED (exit ${res.code})`}
 ${res.output}` };
       }
-      case "set_dependency": {
-        const pkg = need(input, "name", "string");
-        const version = need(input, "version", "string");
-        const dev = need(input, "dev", "boolean");
-        const cmd = addCommand(ctx.config.packageManager, `${pkg}@${version}`, dev);
+      case "set_dependencies": {
+        const list = input.packages;
+        if (!Array.isArray(list) || !list.length || list.length > 20) throw new BadInput('"packages" must be a list of 1 to 20 packages');
+        const changes = list.map((p) => {
+          if (!p || typeof p !== "object") throw new BadInput("each package must be an object");
+          return { name: need(p, "name", "string"), version: need(p, "version", "string"), dev: need(p, "dev", "boolean") };
+        });
         ctx.meter.assert("check");
         ctx.meter.addCheckRun();
-        const r = await execShell(cmd, { cwd: ctx.cwd, env: checkEnv(), timeoutMs: 15 * 6e4 });
-        ctx.log.dim(`    ${cmd} \u2192 ${r.code === 0 ? "ok" : "failed"}`);
-        return { kind: "result", content: `${cmd}
-exit ${r.code}
-${clip(r.stdout + "\n" + r.stderr, 8e3)}`, isError: r.code !== 0 };
+        let r;
+        try {
+          r = await applyDependencies(ctx.cwd, ctx.config, changes);
+        } catch (e) {
+          throw new BadInput(e.message);
+        }
+        ctx.log.dim(`    set ${describeChanges(changes)} \u2192 ${r.code === 0 ? "ok" : "failed"}`);
+        return { kind: "result", content: `set ${describeChanges(changes)} in package.json, then ${r.command}
+exit ${r.code}${r.code ? " (package.json put back)" : ""}
+${clip(r.output, 8e3)}`, isError: r.code !== 0 };
       }
       case "remove_dependency": {
         const pkg = need(input, "name", "string");
@@ -37214,10 +37247,10 @@ async function upgrade(opts) {
   const log = new RunLog(opts.quiet);
   const meter = new BudgetMeter(config.budget);
   const id = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-").slice(0, 19) + "-" + randomBytes(3).toString("hex");
-  const runDir = join6(root, ".landbump", "runs", id);
+  const runDir = join7(root, ".landbump", "runs", id);
   mkdirSync3(runDir, { recursive: true });
   ensureIgnored(root);
-  setCacheDir(join6(root, ".landbump", "cache"));
+  setCacheDir(join7(root, ".landbump", "cache"));
   allowHosts(registryHosts());
   const modelOpts = { model: config.model, effort: config.effort, meter };
   let pkg;
@@ -37299,7 +37332,7 @@ async function upgrade(opts) {
     result.turns = meter.turns;
     result.checkRuns = meter.checkRuns;
     result.ms = meter.elapsedMs();
-    writeFileSync3(join6(runDir, "run.json"), JSON.stringify(result, null, 2));
+    writeFileSync4(join7(runDir, "run.json"), JSON.stringify(result, null, 2));
     return result;
   };
   let t = Date.now();
@@ -37335,7 +37368,7 @@ async function upgrade(opts) {
       log.plan(`  ${String(i + 1).padEnd(2)} ${p.bc.padEnd(8)} ${trim(bc.title, 38).padEnd(38)} ${p.files.length} file${p.files.length === 1 ? "" : "s"}`);
     });
     if (change.length === 0) log.plan("  (nothing in this project is affected)");
-    writeFileSync3(join6(runDir, "plan.json"), JSON.stringify({ breakingChanges: bcs, plan, hits: Object.fromEntries(hits) }, null, 2));
+    writeFileSync4(join7(runDir, "plan.json"), JSON.stringify({ breakingChanges: bcs, plan, hits: Object.fromEntries(hits) }, null, 2));
     if (opts.dryRun) {
       log.blank();
       log.dim(`  dry run: nothing changed. Plan saved to .landbump/runs/${id}/plan.json \xB7 ${formatUsd(meter.costUsd)}`);
@@ -37360,9 +37393,10 @@ async function upgrade(opts) {
     }
     const bumps = companionBumps(root, pkg, to, takeover ? void 0 : `^${to}`, isDev);
     let bumpOk = true;
-    for (const b of bumps) {
-      const r = await execShell(addCommand(config.packageManager, b.spec, b.dev), { cwd: root, env: checkEnv(), timeoutMs: 15 * 6e4 });
-      if (r.code !== 0) bumpOk = false;
+    if (bumps.length) {
+      const r = await applyDependencies(root, config, bumps.map(({ name, version, dev }) => ({ name, version, dev })));
+      bumpOk = r.code === 0;
+      log.dim(`    set ${bumps.map((b) => b.spec).join(" ")} \u2192 ${bumpOk ? "ok" : "failed"}`);
     }
     const bumpSha = await commitAll(root, `chore(deps): upgrade ${pkg} ${from} \u2192 ${to}
 
@@ -37486,7 +37520,7 @@ landbump ${VERSION3}`);
   result.ms = meter.elapsedMs();
   const title = prTitle(result);
   const body = prBody(result);
-  writeFileSync3(join6(runDir, "PR.md"), `# ${title}
+  writeFileSync4(join7(runDir, "PR.md"), `# ${title}
 
 ${body}
 `);
@@ -37522,8 +37556,8 @@ async function discardChanges(root) {
   await git(root, ["clean", "-fdq"]);
 }
 function currentVersion(root, pkg, info) {
-  const installed = join6(root, "node_modules", pkg, "package.json");
-  if (existsSync6(installed)) return JSON.parse(readFileSync6(installed, "utf8")).version;
+  const installed = join7(root, "node_modules", pkg, "package.json");
+  if (existsSync6(installed)) return JSON.parse(readFileSync7(installed, "utf8")).version;
   const json = readPackageJson(root);
   const range = json.dependencies?.[pkg] ?? json.devDependencies?.[pkg];
   if (!range) throw new Error(`${pkg} is not a dependency of this project.`);
@@ -37551,14 +37585,15 @@ function companionBumps(root, pkg, to, target, isDev) {
   const json = readPackageJson(root);
   const deps = { ...json.dependencies, ...json.devDependencies };
   const bumps = [];
-  if (target) bumps.push({ spec: `${pkg}@${target}`, dev: isDev });
+  const add2 = (name, version, dev) => bumps.push({ name, version, spec: `${name}@${version}`, dev });
+  if (target) add2(pkg, target, isDev);
   for (const m of majorsCrossed("0.0.0", to).slice(-1)) {
     for (const [name, range] of Object.entries(guideFor(pkg, m)?.companions ?? {})) {
       if (!deps[name]) continue;
       const have = /(\d+)/.exec(deps[name])?.[1];
       const want = /(\d+)/.exec(range)?.[1];
       if (have && want && Number(have) >= Number(want)) continue;
-      bumps.push({ spec: `${name}@${range}`, dev: !!json.devDependencies?.[name] });
+      add2(name, range, !!json.devDependencies?.[name]);
     }
   }
   return bumps;
@@ -37567,14 +37602,14 @@ function branchName(pkg, to) {
   return `landbump/${pkg.replace(/^@/, "").replace(/\//g, "-")}-${to}`;
 }
 function ensureIgnored(root) {
-  const gi = join6(root, ".gitignore");
-  const text = existsSync6(gi) ? readFileSync6(gi, "utf8") : "";
+  const gi = join7(root, ".gitignore");
+  const text = existsSync6(gi) ? readFileSync7(gi, "utf8") : "";
   if (/^\/?\.landbump\/?$/m.test(text)) return;
-  const exclude = join6(root, ".git", "info", "exclude");
-  if (existsSync6(join6(root, ".git"))) {
-    mkdirSync3(join6(root, ".git", "info"), { recursive: true });
-    const ex = existsSync6(exclude) ? readFileSync6(exclude, "utf8") : "";
-    if (!/^\.landbump\/?$/m.test(ex)) writeFileSync3(exclude, ex + (ex.endsWith("\n") || !ex ? "" : "\n") + ".landbump/\n");
+  const exclude = join7(root, ".git", "info", "exclude");
+  if (existsSync6(join7(root, ".git"))) {
+    mkdirSync3(join7(root, ".git", "info"), { recursive: true });
+    const ex = existsSync6(exclude) ? readFileSync7(exclude, "utf8") : "";
+    if (!/^\.landbump\/?$/m.test(ex)) writeFileSync4(exclude, ex + (ex.endsWith("\n") || !ex ? "" : "\n") + ".landbump/\n");
   }
 }
 var secs = (t) => `${((Date.now() - t) / 1e3).toFixed(1)}s`;
@@ -37591,7 +37626,7 @@ Rules \u2014 a test guard and the checks verify these after you finish:
 - Never delete, skip (.skip, xit, .todo) or loosen a test or assertion to make it pass. Tests change only where the upgrade changed the API they call, and then keep asserting the same behaviour.
 - Never add @ts-nocheck; avoid @ts-ignore, @ts-expect-error, eslint-disable and "as any" (each one is listed in the PR).
 - Do not change package.json scripts or test-runner configuration to exclude anything.
-- You cannot run arbitrary commands. Run the project's own checks with run_check (${configuredChecks(config).join(", ")}). Change dependencies only with set_dependency / remove_dependency.
+- You cannot run arbitrary commands. Run the project's own checks with run_check (${configuredChecks(config).join(", ")}). Change dependencies only with set_dependencies / remove_dependency; packages tied by peer ranges go in one set_dependencies call.
 - .github/, lockfiles and landbump.config.json are protected; secrets files are unreadable.
 - Read a file before editing it. Keep the project's existing style.
 - When the step is done, call step_done with one sentence for the PR. If it cannot be done safely, call cannot_do with the reason \u2014 that is better than a risky change.
@@ -37604,10 +37639,10 @@ ${steps || "(no code changes planned)"}`;
 }
 
 // src/next.ts
-import { join as join7 } from "node:path";
-import { existsSync as existsSync7, readFileSync as readFileSync7 } from "node:fs";
+import { join as join8 } from "node:path";
+import { existsSync as existsSync7, readFileSync as readFileSync8 } from "node:fs";
 async function nextUpgrades(root, limit2 = 60) {
-  setCacheDir(join7(root, ".landbump", "cache"));
+  setCacheDir(join8(root, ".landbump", "cache"));
   const json = readPackageJson(root);
   const deps = [
     ...Object.entries(json.dependencies ?? {}).map(([k, v]) => [k, v, false]),
@@ -37615,8 +37650,8 @@ async function nextUpgrades(root, limit2 = 60) {
   ].filter(([, v]) => /^[\^~]?\d/.test(v));
   const out = [];
   for (const [pkg, range, dev] of deps.slice(0, limit2)) {
-    const installed = join7(root, "node_modules", pkg, "package.json");
-    const current = existsSync7(installed) ? JSON.parse(readFileSync7(installed, "utf8")).version : range.replace(/^[\^~]/, "");
+    const installed = join8(root, "node_modules", pkg, "package.json");
+    const current = existsSync7(installed) ? JSON.parse(readFileSync8(installed, "utf8")).version : range.replace(/^[\^~]/, "");
     let latest;
     try {
       latest = (await packageInfo(pkg)).latest;
@@ -37631,8 +37666,8 @@ async function nextUpgrades(root, limit2 = 60) {
 }
 
 // src/init.ts
-import { existsSync as existsSync8, mkdirSync as mkdirSync4, writeFileSync as writeFileSync4 } from "node:fs";
-import { join as join8 } from "node:path";
+import { existsSync as existsSync8, mkdirSync as mkdirSync4, writeFileSync as writeFileSync5 } from "node:fs";
+import { join as join9 } from "node:path";
 var WORKFLOW = `name: landbump
 on:
   schedule:
@@ -37673,16 +37708,16 @@ jobs:
 `;
 function init(root) {
   const written = [];
-  const configPath = join8(root, CONFIG_FILE);
+  const configPath = join9(root, CONFIG_FILE);
   if (!existsSync8(configPath)) {
     const pm = detectPackageManager(root);
-    writeFileSync4(configPath, JSON.stringify({ checks: detectChecks(root, pm), budget: DEFAULT_BUDGET }, null, 2) + "\n");
+    writeFileSync5(configPath, JSON.stringify({ checks: detectChecks(root, pm), budget: DEFAULT_BUDGET }, null, 2) + "\n");
     written.push(CONFIG_FILE);
   }
-  const wf = join8(root, ".github", "workflows", "landbump.yml");
+  const wf = join9(root, ".github", "workflows", "landbump.yml");
   if (!existsSync8(wf)) {
-    mkdirSync4(join8(root, ".github", "workflows"), { recursive: true });
-    writeFileSync4(wf, WORKFLOW);
+    mkdirSync4(join9(root, ".github", "workflows"), { recursive: true });
+    writeFileSync5(wf, WORKFLOW);
     written.push(".github/workflows/landbump.yml");
   }
   return written;

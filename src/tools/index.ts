@@ -6,6 +6,7 @@ import { confine, makeGuards } from './files.js';
 import { runCheck, configuredChecks, type CheckResult } from './run-check.js';
 import { checkEnv } from '../sandbox/env.js';
 import { clip, execFile, execShell } from '../util.js';
+import { applyDependencies, describeChanges } from './deps.js';
 import type { Codemod } from '../collect/registry.js';
 import { BudgetExceeded, type BudgetMeter } from '../budget.js';
 import type { RunLog } from '../log.js';
@@ -49,7 +50,11 @@ export function toolDefinitions(config: Config, codemods: Codemod[]): Tool[] {
     tool('write_file', 'Create a file, or replace a whole file. Prefer edit_file for changes to existing files.', { path: str, content: str }),
     tool('delete_file', 'Delete a file (for example a config file replaced by a new format).', { path: str }),
     tool('run_check', `Run one of the project's checks, as configured by a person, and get its output. Available: ${checks.join(', ')}.`, { name: { type: 'string', enum: checks } }),
-    tool('set_dependency', 'Add or change a dependency with the package manager (this also updates the lockfile).', { name: str, version: str, dev: { type: 'boolean' } }),
+    tool(
+      'set_dependencies',
+      'Set the versions of one or more dependencies together, then install once (this also updates the lockfile). Change packages whose peer ranges tie them together (for example react, react-dom and their @types) in ONE call: one at a time, the package manager refuses each change while the others are still on the old version. Each keeps its section; dev applies only to a package not yet listed.',
+      { packages: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'version', 'dev'], properties: { name: str, version: str, dev: { type: 'boolean' } } } } },
+    ),
     tool('remove_dependency', 'Remove a dependency with the package manager.', { name: str }),
     tool('step_done', 'Call when the current step is finished. Give a one-sentence summary of what changed, for the PR.', { summary: str }),
     tool('cannot_do', 'Call when the current step cannot be completed safely. Give the reason, for the PR. Do not weaken tests or skip checks to avoid calling this.', { reason: str }),
@@ -145,16 +150,23 @@ export async function runTool(ctx: ToolContext, name: string, raw: unknown): Pro
         ctx.log.dim(`    run_check ${check} → ${res.ok ? 'pass' : 'fail'}${res.typeErrors !== undefined ? ` (${res.typeErrors} type errors)` : ''}`);
         return { kind: 'result', content: `${check}: ${res.ok ? 'PASSED' : `FAILED (exit ${res.code})`}\n${res.output}` };
       }
-      case 'set_dependency': {
-        const pkg = need(input, 'name', 'string');
-        const version = need(input, 'version', 'string');
-        const dev = need(input, 'dev', 'boolean');
-        const cmd = addCommand(ctx.config.packageManager, `${pkg}@${version}`, dev);
+      case 'set_dependencies': {
+        const list = input.packages;
+        if (!Array.isArray(list) || !list.length || list.length > 20) throw new BadInput('"packages" must be a list of 1 to 20 packages');
+        const changes = list.map((p) => {
+          if (!p || typeof p !== 'object') throw new BadInput('each package must be an object');
+          return { name: need(p, 'name', 'string'), version: need(p, 'version', 'string'), dev: need(p, 'dev', 'boolean') };
+        });
         ctx.meter.assert('check');
         ctx.meter.addCheckRun();
-        const r = await execShell(cmd, { cwd: ctx.cwd, env: checkEnv(), timeoutMs: 15 * 60_000 });
-        ctx.log.dim(`    ${cmd} → ${r.code === 0 ? 'ok' : 'failed'}`);
-        return { kind: 'result', content: `${cmd}\nexit ${r.code}\n${clip(r.stdout + '\n' + r.stderr, 8000)}`, isError: r.code !== 0 };
+        let r;
+        try {
+          r = await applyDependencies(ctx.cwd, ctx.config, changes);
+        } catch (e) {
+          throw new BadInput((e as Error).message);
+        }
+        ctx.log.dim(`    set ${describeChanges(changes)} → ${r.code === 0 ? 'ok' : 'failed'}`);
+        return { kind: 'result', content: `set ${describeChanges(changes)} in package.json, then ${r.command}\nexit ${r.code}${r.code ? ' (package.json put back)' : ''}\n${clip(r.output, 8000)}`, isError: r.code !== 0 };
       }
       case 'remove_dependency': {
         const pkg = need(input, 'name', 'string');
