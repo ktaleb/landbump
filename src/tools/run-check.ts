@@ -1,6 +1,6 @@
 import { CHECK_ORDER, type CheckName, type Config } from '../config.js';
-import { checkEnv, canIsolateNetwork, withoutNetwork } from '../sandbox/env.js';
-import { clip, execShell } from '../util.js';
+import { runSandboxed } from '../sandbox/env.js';
+import { clip } from '../util.js';
 import { parsePassedCount } from '../guard/test-guard.js';
 import type { BudgetMeter } from '../budget.js';
 
@@ -26,15 +26,13 @@ export async function runCheck(name: CheckName, cwd: string, config: Config, met
   if (!command) throw new Error(`No "${name}" check is configured.`);
   meter?.assert('check');
   meter?.addCheckRun();
-  const isolate = name !== 'install' && config.isolateNetwork !== 'off' && (config.isolateNetwork === 'on' || (await canIsolateNetwork()));
-  if (config.isolateNetwork === 'on' && !(await canIsolateNetwork())) {
-    throw new Error('isolateNetwork is "on" but this machine cannot create a network namespace (unshare -rn).');
-  }
-  const r = await execShell(isolate ? withoutNetwork(command) : command, {
+  const r = await runSandboxed(command, {
     cwd,
-    env: checkEnv(),
+    network: name === 'install' || config.isolateNetwork === 'off',
+    requireNoNetwork: name !== 'install' && config.isolateNetwork === 'on',
     timeoutMs: name === 'install' ? 15 * 60_000 : 10 * 60_000,
   });
+  const isolate = r.isolatedNetwork;
   const output = (r.stdout + (r.stderr ? '\n' + r.stderr : '')).replace(/\x1b\[[0-9;]*m/g, '');
   return {
     name,

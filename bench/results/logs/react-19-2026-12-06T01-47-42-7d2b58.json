@@ -1,0 +1,961 @@
+{
+  "id": "2026-12-06T01-47-42-7d2b58",
+  "version": "0.1.0",
+  "pkg": "react",
+  "from": "18.3.1",
+  "to": "19.3.1",
+  "mode": "upgrade",
+  "repo": "C:/Users/ktale/landbump/bench/.work/react-19-1796521659883",
+  "branch": "landbump/react-19.3.1",
+  "base": "main",
+  "model": "claude-opus-5-5",
+  "budget": {
+    "maxCostUsd": 5,
+    "maxTurns": 60,
+    "maxCheckRuns": 60,
+    "timeoutMinutes": 30
+  },
+  "green": true,
+  "breakingChanges": [
+    {
+      "title": "ReactDOM.render removed",
+      "major": 19,
+      "summary": "ReactDOM.render was removed. Legacy mode is gone. Use createRoot from react-dom/client instead.",
+      "howToFix": "Before: import {render} from 'react-dom'; render(<App />, document.getElementById('root'));\nAfter: import {createRoot} from 'react-dom/client'; const root = createRoot(document.getElementById('root')); root.render(<App />);\nCodemod: npx codemod@latest react/19/replace-reactdom-render",
+      "searchPatterns": [
+        "ReactDOM\\.render\\(",
+        "import[^;]*\\{[^}]*render[^}]*\\}[^;]*from ['\"]react-dom['\"]"
+      ],
+      "needsImportOf": "react-dom",
+      "area": "code",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-1"
+    },
+    {
+      "title": "propTypes checks removed",
+      "major": 19,
+      "summary": "React no longer runs propTypes checks. Any propTypes you define are silently ignored.",
+      "howToFix": "Remove propTypes and move to TypeScript or another type checker. Before: Heading.propTypes = { text: PropTypes.string }; After: interface Props { text?: string } function Heading({text}: Props) {...}\nCodemod: npx codemod@latest react/prop-types-typescript",
+      "searchPatterns": [
+        "\\.propTypes[[:space:]]*=",
+        "static propTypes"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-2"
+    },
+    {
+      "title": "defaultProps removed for function components",
+      "major": 19,
+      "summary": "Function components no longer support defaultProps. Class components still do.",
+      "howToFix": "Use ES6 default parameters instead. Before: Heading.defaultProps = { text: 'Hello, world!' }; After: function Heading({text = 'Hello, world!'}) {...}",
+      "searchPatterns": [
+        "\\.defaultProps[[:space:]]*="
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-3"
+    },
+    {
+      "title": "react-dom/test-utils removed; act moved to react",
+      "major": 19,
+      "summary": "act moved from react-dom/test-utils to the react package. All other test-utils functions (Simulate, renderIntoDocument, etc.) were removed and throw when called.",
+      "howToFix": "Change `import {act} from 'react-dom/test-utils'` to `import {act} from 'react'`. Replace other test-utils helpers with @testing-library/react. Codemod: npx codemod@latest react/19/replace-act-import",
+      "searchPatterns": [
+        "react-dom/test-utils"
+      ],
+      "needsImportOf": null,
+      "area": "tests",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-4"
+    },
+    {
+      "title": "useRef requires an argument (TypeScript)",
+      "major": 19,
+      "summary": "In @types/react 19, useRef() and createContext() must be called with an argument. All refs are now mutable RefObject, and MutableRefObject is deprecated.",
+      "howToFix": "Pass an initial value: useRef() becomes useRef(undefined) or useRef<T>(null). Codemod: npx types-react-codemod@latest preset-19 (refobject-defaults).",
+      "searchPatterns": [
+        "useRef(<[^>]*>)?\\(\\)",
+        "createContext(<[^>]*>)?\\(\\)"
+      ],
+      "needsImportOf": "react",
+      "area": "types",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-5"
+    },
+    {
+      "title": "Global JSX namespace removed (TypeScript)",
+      "major": 19,
+      "summary": "The global JSX namespace was removed from the types. It is now available as React.JSX or via import { JSX } from 'react'.",
+      "howToFix": "Replace global JSX.Element and similar with React.JSX.Element, or add `import type { JSX } from 'react'`. Wrap JSX module augmentations in `declare module \"react\" { namespace JSX { ... } }`. Use react/jsx-runtime for jsx: react-jsx and react/jsx-dev-runtime for react-jsxdev. Codemod: types-react-codemod scoped-jsx.",
+      "searchPatterns": [
+        "(^|[^.A-Za-z0-9_])JSX\\.[A-Z][A-Za-z]*",
+        "namespace JSX"
+      ],
+      "needsImportOf": null,
+      "area": "types",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-6"
+    },
+    {
+      "title": "Implicit returns from ref callbacks rejected (TypeScript)",
+      "major": 19,
+      "summary": "Ref callbacks can now return cleanup functions. TypeScript therefore rejects ref callbacks that return anything other than a function.",
+      "howToFix": "Use a block body: `<div ref={current => (instance = current)} />` becomes `<div ref={current => {instance = current}} />`. Codemod: no-implicit-ref-callback-return in types-react-codemod preset-19.",
+      "searchPatterns": [
+        "ref=\\{[A-Za-z_(), :]*=>[[:space:]]*[^{[:space:]]"
+      ],
+      "needsImportOf": null,
+      "area": "types",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-7"
+    },
+    {
+      "title": "Deprecated TypeScript types removed",
+      "major": 19,
+      "summary": "Several deprecated types were removed from @types/react: ReactChild, ReactFragment, ReactNodeArray, ReactText, VoidFunctionComponent, VFC. PropTypes-related types moved to prop-types, and createClass-related types moved to create-react-class.",
+      "howToFix": "Make these replacements:\n- ReactChild → React.ReactElement | number | string\n- ReactFragment → Iterable<React.ReactNode>\n- ReactNodeArray → ReadonlyArray<React.ReactNode>\n- ReactText → number | string\n- VoidFunctionComponent → FunctionComponent\n- VFC → FC\nImport Requireable, ValidationMap, Validator and WeakValidationMap from prop-types. Import ClassicComponent* and the other createClass types from create-react-class. Run npx types-react-codemod@latest preset-19.",
+      "searchPatterns": [
+        "(^|[^A-Za-z0-9_])(ReactChild|ReactFragment|ReactNodeArray|ReactText|VoidFunctionComponent|VFC)([^A-Za-z0-9_]|$)",
+        "(^|[^A-Za-z0-9_])(Requireable|WeakValidationMap|ValidationMap|ClassicComponentClass|ClassicComponent|ClassicElement|ComponentSpec|SFCFactory|ReactHTML|ReactSVG)([^A-Za-z0-9_]|$)"
+      ],
+      "needsImportOf": "react",
+      "area": "types",
+      "sourceUrl": "https://github.com/react/react/releases/tag/v19.0.0",
+      "id": "BC-8"
+    },
+    {
+      "title": "New JSX transform required",
+      "major": 19,
+      "summary": "React 19 requires the modern JSX transform introduced in 2020. The classic transform triggers a warning, and ref-as-prop and other features need the new one.",
+      "howToFix": "Enable the automatic runtime in your toolchain: tsconfig \"jsx\": \"react-jsx\", or Babel @babel/preset-react with runtime: 'automatic'. Remove classic @jsx pragmas.",
+      "searchPatterns": [
+        "\"jsx\"[[:space:]]*:[[:space:]]*\"react\"",
+        "runtime['\"]?[[:space:]]*:[[:space:]]*['\"]classic['\"]",
+        "@jsx[[:space:]]+React\\.createElement"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-9"
+    },
+    {
+      "title": "ReactDOM.hydrate removed",
+      "major": 19,
+      "summary": "ReactDOM.hydrate was removed in favour of hydrateRoot from react-dom/client.",
+      "howToFix": "Before: import {hydrate} from 'react-dom'; hydrate(<App />, document.getElementById('root'));\nAfter: import {hydrateRoot} from 'react-dom/client'; hydrateRoot(document.getElementById('root'), <App />);\nNote the argument order is swapped.",
+      "searchPatterns": [
+        "ReactDOM\\.hydrate\\(",
+        "import[^;]*\\{[^}]*hydrate[^A-Za-z}][^}]*\\}[^;]*from ['\"]react-dom['\"]",
+        "import[^;]*\\{[^}]*hydrate[[:space:]]*\\}[^;]*from ['\"]react-dom['\"]"
+      ],
+      "needsImportOf": "react-dom",
+      "area": "code",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-10"
+    },
+    {
+      "title": "unmountComponentAtNode removed",
+      "major": 19,
+      "summary": "ReactDOM.unmountComponentAtNode was removed. Call root.unmount() instead.",
+      "howToFix": "Keep the root returned by createRoot or hydrateRoot. Replace unmountComponentAtNode(container) with root.unmount().",
+      "searchPatterns": [
+        "unmountComponentAtNode"
+      ],
+      "needsImportOf": "react-dom",
+      "area": "code",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-11"
+    },
+    {
+      "title": "ReactDOM.findDOMNode removed",
+      "major": 19,
+      "summary": "findDOMNode was removed.",
+      "howToFix": "Replace findDOMNode(this) with a DOM ref: const ref = useRef(null); <input ref={ref} />; then use ref.current.",
+      "searchPatterns": [
+        "findDOMNode"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-12"
+    },
+    {
+      "title": "ReactElement props default to unknown (TypeScript)",
+      "major": 19,
+      "summary": "When an element is typed as ReactElement with no type argument, its props are now unknown instead of any.",
+      "howToFix": "Pass a props type argument, for example ReactElement<{ id: string }>, or use an explicit any where the access is intentionally unsound. Codemod: npx types-react-codemod@latest react-element-default-any-props.",
+      "searchPatterns": [
+        "ReactElement([^<A-Za-z0-9_]|$)"
+      ],
+      "needsImportOf": "react",
+      "area": "types",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-13"
+    },
+    {
+      "title": "useReducer type parameters changed (TypeScript)",
+      "major": 19,
+      "summary": "useReducer no longer accepts the full reducer type as a type parameter. It takes either no type arguments or <State, [Action]>.",
+      "howToFix": "Replace useReducer<React.Reducer<State, Action>>(reducer) with useReducer(reducer) or useReducer<State, [Action]>(reducer). For inline reducers, annotate the parameters instead: useReducer((state: State, action: Action) => state).",
+      "searchPatterns": [
+        "useReducer<[^>]*Reducer<"
+      ],
+      "needsImportOf": "react",
+      "area": "types",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-14"
+    },
+    {
+      "title": "Render errors are no longer re-thrown",
+      "major": 19,
+      "summary": "Errors not caught by an Error Boundary now go to window.reportError instead of being re-thrown. Errors caught by a boundary are logged with console.error.",
+      "howToFix": "If your error reporting relied on re-thrown errors, pass onUncaughtError and onCaughtError to createRoot or hydrateRoot: createRoot(container, { onUncaughtError: (error, errorInfo) => {...}, onCaughtError: (error, errorInfo) => {...} }).",
+      "searchPatterns": [],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-15"
+    },
+    {
+      "title": "String refs removed",
+      "major": 19,
+      "summary": "String refs in class components (ref='input' with this.refs) were removed.",
+      "howToFix": "Use ref callbacks or createRef. Before: <input ref='input' /> with this.refs.input.focus(). After: <input ref={input => this.input = input} /> with this.input.focus(). Codemod: npx codemod@latest react/19/replace-string-ref",
+      "searchPatterns": [
+        "ref=['\"][A-Za-z_]",
+        "ref=\\{['\"`]",
+        "this\\.refs\\."
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-16"
+    },
+    {
+      "title": "Legacy Context (contextTypes/getChildContext) removed",
+      "major": 19,
+      "summary": "Legacy context via childContextTypes, getChildContext and contextTypes was removed.",
+      "howToFix": "Use React.createContext. Render <FooContext value='bar'> in the parent, and read it with static contextType = FooContext and this.context in the child.",
+      "searchPatterns": [
+        "childContextTypes",
+        "getChildContext",
+        "contextTypes"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-17"
+    },
+    {
+      "title": "react-test-renderer/shallow removed",
+      "major": 19,
+      "summary": "The react-test-renderer/shallow re-export was removed.",
+      "howToFix": "Run npm install react-shallow-renderer --save-dev, then import ShallowRenderer from 'react-shallow-renderer'. Migrating to @testing-library/react is recommended.",
+      "searchPatterns": [
+        "react-test-renderer/shallow"
+      ],
+      "needsImportOf": null,
+      "area": "tests",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-18"
+    },
+    {
+      "title": "React.createFactory removed",
+      "major": 19,
+      "summary": "createFactory was removed.",
+      "howToFix": "Use JSX instead. Before: const button = createFactory('button'); After: const button = <button />;",
+      "searchPatterns": [
+        "createFactory\\("
+      ],
+      "needsImportOf": "react",
+      "area": "code",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-19"
+    },
+    {
+      "title": "useId output format changed",
+      "major": 19,
+      "summary": "IDs generated by useId changed format twice. In 19.1 they went from :r123: to «r123». In 19.2 the format switched to underscores instead of colons.",
+      "howToFix": "Do not hard-code or parse useId values. Update snapshots and any CSS or querySelector code that depended on the old format.",
+      "searchPatterns": [
+        "useId\\("
+      ],
+      "needsImportOf": "react",
+      "area": "runtime",
+      "sourceUrl": "https://github.com/react/react/releases/tag/v19.2.0",
+      "id": "BC-20"
+    },
+    {
+      "title": "react and react-dom versions must match",
+      "major": 19,
+      "summary": "React DOM now throws an error if the react and react-dom versions do not match.",
+      "howToFix": "Install identical versions of react and react-dom, and of @types/react and @types/react-dom. Check lockfiles for duplicate copies.",
+      "searchPatterns": [],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://github.com/react/react/releases/tag/v19.0.0",
+      "id": "BC-21"
+    },
+    {
+      "title": "UMD builds removed",
+      "major": 19,
+      "summary": "React no longer ships UMD builds.",
+      "howToFix": "Load React through an ESM CDN instead, for example <script type=\"module\">import React from \"https://esm.sh/react@19/?dev\"</script>, or use a bundler.",
+      "searchPatterns": [
+        "react(-dom)?/umd/",
+        "unpkg\\.com/react"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-22"
+    },
+    {
+      "title": "Module pattern factories removed",
+      "major": 19,
+      "summary": "Function components that return an object with a render method are no longer supported.",
+      "howToFix": "Return JSX directly. Before: function FactoryComponent() { return { render() { return <div />; } } } After: function FactoryComponent() { return <div />; }",
+      "searchPatterns": [
+        "return[[:space:]]*\\{[[:space:]]*render[[:space:]]*\\("
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-23"
+    },
+    {
+      "title": "Unstable react-dom APIs removed",
+      "major": 19,
+      "summary": "Four unstable react-dom APIs were removed: unstable_renderSubtreeIntoContainer, unstable_createEventHandle, unstable_runWithPriority and unstable_flushControlled.",
+      "howToFix": "Remove calls to these APIs. Use portals or createRoot in place of renderSubtreeIntoContainer, and flushSync or regular updates in place of the priority and flush helpers.",
+      "searchPatterns": [
+        "unstable_(renderSubtreeIntoContainer|createEventHandle|runWithPriority|flushControlled)"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-24"
+    },
+    {
+      "title": "renderToStaticNodeStream removed",
+      "major": 19,
+      "summary": "react-dom/server no longer exports renderToStaticNodeStream.",
+      "howToFix": "Use renderToPipeableStream or prerenderToNodeStream, or renderToStaticMarkup for static HTML.",
+      "searchPatterns": [
+        "renderToStaticNodeStream"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://github.com/react/react/releases/tag/v19.0.0",
+      "id": "BC-25"
+    },
+    {
+      "title": "react-is isConcurrentMode/isAsyncMode removed",
+      "major": 19,
+      "summary": "react-is no longer exports the deprecated isConcurrentMode and isAsyncMode methods.",
+      "howToFix": "Remove calls to these methods.",
+      "searchPatterns": [
+        "isConcurrentMode",
+        "isAsyncMode"
+      ],
+      "needsImportOf": "react-is",
+      "area": "code",
+      "sourceUrl": "https://github.com/react/react/releases/tag/v19.0.0",
+      "id": "BC-26"
+    },
+    {
+      "title": "errorInfo.digest removed from onRecoverableError",
+      "major": 19,
+      "summary": "The onRecoverableError callback no longer receives errorInfo.digest.",
+      "howToFix": "Read the digest from the error object (error.digest) instead of errorInfo.digest.",
+      "searchPatterns": [
+        "onRecoverableError"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "id": "BC-27"
+    },
+    {
+      "title": "javascript: URLs in src/href error",
+      "major": 19,
+      "summary": "React DOM now replaces javascript: URLs in src and href with functions that throw errors.",
+      "howToFix": "Replace javascript: URLs with onClick handlers or real URLs.",
+      "searchPatterns": [
+        "(href|src|action|formAction)=[{'\"`]*javascript:"
+      ],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://github.com/react/react/releases/tag/v19.0.0",
+      "id": "BC-28"
+    },
+    {
+      "title": "HTML comments no longer supported as DOM container",
+      "major": 19,
+      "summary": "Since 19.1, an HTML comment node (<!-- -->) can no longer be used as a root container.",
+      "howToFix": "Pass an element node, not a comment node, to createRoot or hydrateRoot.",
+      "searchPatterns": [
+        "createComment\\("
+      ],
+      "needsImportOf": "react-dom",
+      "area": "runtime",
+      "sourceUrl": "https://github.com/react/react/releases/tag/v19.1.0",
+      "id": "BC-29"
+    }
+  ],
+  "plan": [
+    {
+      "bc": "BC-5",
+      "action": "change",
+      "reason": "src/SearchBox.tsx:6 calls useRef<HTMLInputElement>() with no argument, which @types/react 19 rejects.",
+      "approach": "Change it to useRef<HTMLInputElement>(null) so it compiles under @types/react 19. Accesses to inputRef.current may need a null check.",
+      "files": [
+        "src/SearchBox.tsx"
+      ]
+    },
+    {
+      "bc": "BC-6",
+      "action": "change",
+      "reason": "src/App.tsx:5 and src/SearchBox.tsx:5 use the removed global JSX.Element as a return type.",
+      "approach": "Add `import type { JSX } from 'react'` to both files, or change the return types to React.JSX.Element. Running types-react-codemod scoped-jsx also does this.",
+      "files": [
+        "src/App.tsx",
+        "src/SearchBox.tsx"
+      ]
+    },
+    {
+      "bc": "BC-3",
+      "action": "change",
+      "reason": "src/Badge.tsx:7 sets Badge.defaultProps = { tone: 'info' } on what appears to be a function component, and React 19 ignores this.",
+      "approach": "Delete the defaultProps assignment and destructure the prop with a default parameter (`{ tone = 'info', ... }`). Keep tone optional in the Props type. First confirm Badge is not a class component, because class components still support defaultProps.",
+      "files": [
+        "src/Badge.tsx"
+      ]
+    },
+    {
+      "bc": "BC-16",
+      "action": "change",
+      "reason": "src/LegacyInput.tsx uses a string ref (line 14 `<input ref=\"field\" />`) and reads it through this.refs.field (line 7).",
+      "approach": "Add a class field `field = React.createRef<HTMLInputElement>()` and render `<input ref={this.field} />`. Replace `(this.refs.field as HTMLInputElement).focus()` with `this.field.current?.focus()`.",
+      "files": [
+        "src/LegacyInput.tsx"
+      ]
+    },
+    {
+      "bc": "BC-1",
+      "action": "change",
+      "reason": "src/main.tsx:7 calls ReactDOM.render(<App />, container), which was removed.",
+      "approach": "Import createRoot from 'react-dom/client' and create `const root = createRoot(container)` (with a non-null assertion if needed). Call root.render(<App />) and keep the root in scope so the unmount step can use it.",
+      "files": [
+        "src/main.tsx"
+      ]
+    },
+    {
+      "bc": "BC-11",
+      "action": "change",
+      "reason": "src/main.tsx:11 calls ReactDOM.unmountComponentAtNode(container), which was removed.",
+      "approach": "Replace the call with root.unmount(), using the root created in the BC-1 step. Then remove the now-unused default ReactDOM import from 'react-dom'.",
+      "files": [
+        "src/main.tsx"
+      ]
+    },
+    {
+      "bc": "BC-2",
+      "action": "not-affected",
+      "reason": "The search found no propTypes definitions.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-4",
+      "action": "not-affected",
+      "reason": "The search found no imports from react-dom/test-utils.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-7",
+      "action": "not-affected",
+      "reason": "The search found no ref callbacks with implicit returns.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-8",
+      "action": "not-affected",
+      "reason": "The search found no uses of ReactChild, ReactFragment, ReactNodeArray, ReactText, VFC, VoidFunctionComponent or the moved PropTypes/createClass types.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-9",
+      "action": "not-affected",
+      "reason": "The search found no classic JSX transform configuration or @jsx pragmas.",
+      "approach": "None; optionally check during the upgrade that tsconfig has jsx: react-jsx.",
+      "files": []
+    },
+    {
+      "bc": "BC-10",
+      "action": "not-affected",
+      "reason": "The search found no ReactDOM.hydrate calls.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-12",
+      "action": "not-affected",
+      "reason": "The search found no findDOMNode usage.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-13",
+      "action": "not-affected",
+      "reason": "The search found no untyped ReactElement whose props are accessed.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-14",
+      "action": "not-affected",
+      "reason": "The search found no useReducer calls that pass a full reducer type parameter.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-15",
+      "action": "not-affected",
+      "reason": "The search found no error reporting that depends on render errors being re-thrown.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-17",
+      "action": "not-affected",
+      "reason": "The search found no contextTypes, childContextTypes or getChildContext usage.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-18",
+      "action": "not-affected",
+      "reason": "The search found no imports of react-test-renderer/shallow.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-19",
+      "action": "not-affected",
+      "reason": "The search found no createFactory calls.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-20",
+      "action": "not-affected",
+      "reason": "The search found no code or snapshots that depend on the useId format.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-21",
+      "action": "not-affected",
+      "reason": "The search found no mismatched pins; react and react-dom are bumped together as part of the upgrade.",
+      "approach": "None beyond bumping react, react-dom, @types/react and @types/react-dom to matching versions.",
+      "files": []
+    },
+    {
+      "bc": "BC-22",
+      "action": "not-affected",
+      "reason": "The search found no UMD script usage.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-23",
+      "action": "not-affected",
+      "reason": "The search found no module pattern factory components.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-24",
+      "action": "not-affected",
+      "reason": "The search found no calls to the removed unstable react-dom APIs.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-25",
+      "action": "not-affected",
+      "reason": "The search found no renderToStaticNodeStream usage.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-26",
+      "action": "not-affected",
+      "reason": "The search found no calls to react-is isConcurrentMode or isAsyncMode.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-27",
+      "action": "not-affected",
+      "reason": "The search found no onRecoverableError callback that reads errorInfo.digest.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-28",
+      "action": "not-affected",
+      "reason": "The search found no javascript: URLs in src or href.",
+      "approach": "None.",
+      "files": []
+    },
+    {
+      "bc": "BC-29",
+      "action": "not-affected",
+      "reason": "The search found no comment node used as a root container; main.tsx passes an element container.",
+      "approach": "None.",
+      "files": []
+    }
+  ],
+  "steps": [
+    {
+      "bc": "BC-5",
+      "title": "useRef requires an argument (TypeScript)",
+      "status": "done",
+      "summary": "SearchBox now creates its ref with useRef<HTMLInputElement>(null) as @types/react 19 requires, and passes it to the input directly instead of casting it to the deprecated MutableRefObject.",
+      "files": [
+        "src/SearchBox.tsx"
+      ],
+      "commit": "008e0a007197b953ee4f2e8cfa2b61168cc44fae",
+      "typeErrorsAfter": 6,
+      "codemods": []
+    },
+    {
+      "bc": "BC-6",
+      "title": "Global JSX namespace removed (TypeScript)",
+      "status": "done",
+      "summary": "Added `import type { JSX } from 'react'` to App.tsx and SearchBox.tsx because @types/react 19 no longer has a global JSX namespace.",
+      "files": [
+        "src/App.tsx",
+        "src/SearchBox.tsx"
+      ],
+      "commit": "601fd455ba867536595af40362b58482996df557",
+      "typeErrorsAfter": 4,
+      "codemods": []
+    },
+    {
+      "bc": "BC-3",
+      "title": "defaultProps removed for function components",
+      "status": "done",
+      "summary": "Replaced Badge.defaultProps with a default parameter (`tone = 'info'`), because React 19 ignores defaultProps on function components; tone stays optional.",
+      "files": [
+        "src/Badge.tsx"
+      ],
+      "commit": "429bc325cbb5fc963e9f597dc77efe719ffa4cc5",
+      "typeErrorsAfter": 4,
+      "codemods": []
+    },
+    {
+      "bc": "BC-16",
+      "title": "String refs removed",
+      "status": "done",
+      "summary": "LegacyInput now uses a `createRef<HTMLInputElement>()` class field instead of the removed string ref and this.refs, and focuses the input with `this.field.current?.focus()`.",
+      "files": [
+        "src/LegacyInput.tsx"
+      ],
+      "commit": "1b4c2df3626b5a9aa13c343dfbf5e2c972d9e2ec",
+      "typeErrorsAfter": 2,
+      "codemods": []
+    },
+    {
+      "bc": "BC-1",
+      "title": "ReactDOM.render removed",
+      "status": "done",
+      "summary": "mount() now creates a React 19 root with createRoot from react-dom/client (stored at module level and reused) and calls root.render(<App />) instead of the removed ReactDOM.render.",
+      "files": [
+        "src/main.tsx"
+      ],
+      "commit": "eeb6c89b720f01312fb60f9c9aac476bd5536711",
+      "typeErrorsAfter": 1,
+      "codemods": []
+    },
+    {
+      "bc": "BC-11",
+      "title": "unmountComponentAtNode removed",
+      "status": "done",
+      "summary": "unmount() now calls root.unmount() on the stored root and resets it, replacing the removed ReactDOM.unmountComponentAtNode, and the unused default ReactDOM import is removed.",
+      "files": [
+        "src/main.tsx"
+      ],
+      "commit": "faa17127fd7dbb96da663a67ad4e180e821af503",
+      "typeErrorsAfter": 0,
+      "codemods": []
+    }
+  ],
+  "fixes": [],
+  "checks": [
+    {
+      "name": "install",
+      "before": "pass",
+      "after": "pass"
+    },
+    {
+      "name": "typecheck",
+      "before": "pass",
+      "after": "pass"
+    },
+    {
+      "name": "test",
+      "before": "pass",
+      "after": "pass",
+      "passedBefore": 6,
+      "passedAfter": 6
+    }
+  ],
+  "preExistingFailures": [],
+  "typeErrorTrend": [
+    7,
+    6,
+    4,
+    4,
+    2,
+    1,
+    0
+  ],
+  "sources": [
+    {
+      "title": "react 19 migration guide",
+      "url": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "kind": "guide"
+    },
+    {
+      "title": "react 19.0.0 release notes",
+      "url": "https://github.com/react/react/releases/tag/v19.0.0",
+      "kind": "release"
+    },
+    {
+      "title": "react 19.3.0 release notes",
+      "url": "https://github.com/react/react/releases/tag/v19.3.0",
+      "kind": "release"
+    },
+    {
+      "title": "react 19.2.0 release notes",
+      "url": "https://github.com/react/react/releases/tag/v19.2.0",
+      "kind": "release"
+    },
+    {
+      "title": "react 19.1.0 release notes",
+      "url": "https://github.com/react/react/releases/tag/v19.1.0",
+      "kind": "release"
+    }
+  ],
+  "missingGuides": [],
+  "costUsd": 1.1295587999999999,
+  "turns": 21,
+  "checkRuns": 20,
+  "ms": 187746,
+  "draft": false,
+  "events": [
+    {
+      "t": 567,
+      "kind": "cmd",
+      "text": "$ npx landbump upgrade react@19"
+    },
+    {
+      "t": 568,
+      "kind": "dim",
+      "text": ""
+    },
+    {
+      "t": 568,
+      "kind": "head",
+      "text": "◆ landbump 0.1.0 · react 18.3.1 → 19.3.1 · budget $5.00"
+    },
+    {
+      "t": 3428,
+      "kind": "ok",
+      "text": "✓ Collected 4 release notes, 1 migration guide                 2.8s"
+    },
+    {
+      "t": 109391,
+      "kind": "ok",
+      "text": "✓ 29 breaking changes · 6 apply here · 8 call sites            106.0s"
+    },
+    {
+      "t": 109391,
+      "kind": "dim",
+      "text": ""
+    },
+    {
+      "t": 109391,
+      "kind": "head",
+      "text": "● Plan"
+    },
+    {
+      "t": 109391,
+      "kind": "plan",
+      "text": "  1  BC-5     useRef requires an argument (TypeScri… 1 file"
+    },
+    {
+      "t": 109391,
+      "kind": "plan",
+      "text": "  2  BC-6     Global JSX namespace removed (TypeScr… 2 files"
+    },
+    {
+      "t": 109391,
+      "kind": "plan",
+      "text": "  3  BC-3     defaultProps removed for function com… 1 file"
+    },
+    {
+      "t": 109391,
+      "kind": "plan",
+      "text": "  4  BC-16    String refs removed                    1 file"
+    },
+    {
+      "t": 109391,
+      "kind": "plan",
+      "text": "  5  BC-1     ReactDOM.render removed                1 file"
+    },
+    {
+      "t": 109391,
+      "kind": "plan",
+      "text": "  6  BC-11    unmountComponentAtNode removed         1 file"
+    },
+    {
+      "t": 109391,
+      "kind": "dim",
+      "text": ""
+    },
+    {
+      "t": 112462,
+      "kind": "dim",
+      "text": "  baseline on main: ✓ install  ✓ typecheck  ✓ test"
+    },
+    {
+      "t": 113356,
+      "kind": "dim",
+      "text": "    set react@^19.3.1 react-dom@^19 @types/react@^19 @types/react-dom@^19 → ok"
+    },
+    {
+      "t": 123581,
+      "kind": "dim",
+      "text": "    run_check typecheck → fail (6 type errors)"
+    },
+    {
+      "t": 127099,
+      "kind": "step",
+      "text": "▸ 1/6 BC-5 .......................................... ✓ typecheck  7 → 6 errors left"
+    },
+    {
+      "t": 134394,
+      "kind": "dim",
+      "text": "    run_check typecheck → fail (4 type errors)"
+    },
+    {
+      "t": 137812,
+      "kind": "step",
+      "text": "▸ 2/6 BC-6 .......................................... ✓ typecheck  6 → 4 errors left"
+    },
+    {
+      "t": 143507,
+      "kind": "dim",
+      "text": "    run_check typecheck → fail (4 type errors)"
+    },
+    {
+      "t": 146710,
+      "kind": "step",
+      "text": "▸ 3/6 BC-3 .......................................... · typecheck  4 errors left"
+    },
+    {
+      "t": 154310,
+      "kind": "dim",
+      "text": "    run_check typecheck → fail (2 type errors)"
+    },
+    {
+      "t": 157669,
+      "kind": "step",
+      "text": "▸ 4/6 BC-16 ......................................... ✓ typecheck  4 → 2 errors left"
+    },
+    {
+      "t": 168770,
+      "kind": "dim",
+      "text": "    run_check typecheck → fail (1 type errors)"
+    },
+    {
+      "t": 172453,
+      "kind": "step",
+      "text": "▸ 5/6 BC-1 .......................................... ✓ typecheck  2 → 1 error left"
+    },
+    {
+      "t": 180031,
+      "kind": "dim",
+      "text": "    run_check typecheck → pass (0 type errors)"
+    },
+    {
+      "t": 181452,
+      "kind": "dim",
+      "text": "    run_check test → pass"
+    },
+    {
+      "t": 184658,
+      "kind": "step",
+      "text": "▸ 6/6 BC-11 ......................................... ✓ typecheck"
+    },
+    {
+      "t": 187425,
+      "kind": "dim",
+      "text": ""
+    },
+    {
+      "t": 187426,
+      "kind": "ok",
+      "text": "✓ install  ✓ typecheck  ✓ test  6 passed"
+    },
+    {
+      "t": 187710,
+      "kind": "ok",
+      "text": "✓ test guard  0 removed · 0 skipped · 0 assertions loosened"
+    },
+    {
+      "t": 187746,
+      "kind": "land",
+      "text": "✓ Local run: PR text in .landbump/runs/2026-12-06T01-47-42-7d2b58/PR.md · branch landbump/react-19.3.1"
+    },
+    {
+      "t": 187746,
+      "kind": "dim",
+      "text": "  $1.13 · 21 turns · 3m 08s"
+    }
+  ],
+  "guard": {
+    "ok": true,
+    "failures": [],
+    "notices": [],
+    "before": {
+      "tests": 0,
+      "skipped": 0,
+      "only": 0,
+      "assertions": 0,
+      "strongMatchers": 0,
+      "weakMatchers": 0
+    },
+    "after": {
+      "tests": 0,
+      "skipped": 0,
+      "only": 0,
+      "assertions": 0,
+      "strongMatchers": 0,
+      "weakMatchers": 0
+    },
+    "testFilesChanged": 0,
+    "passedBefore": 6,
+    "passedAfter": 6
+  }
+}

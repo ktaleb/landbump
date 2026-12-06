@@ -46,18 +46,14 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Use the given token for git
-      shell: bash
-      env:
-        TOKEN: ${{ inputs.github-token }}
-      run: |
-        git config --local --unset-all http.https://github.com/.extraheader || true
-        git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
     - name: Run landbump
       id: run
       shell: bash
       env:
         ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        # Kept out of .git/config: landbump passes it to its one push. A credential
+        # actions/checkout left there is taken out before the project's code runs.
+        LANDBUMP_GITHUB_TOKEN: ${{ inputs.github-token }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
         MODE: ${{ inputs.mode }}
         PACKAGE: ${{ inputs.package }}
@@ -68,22 +64,28 @@ runs:
         CI_WORKFLOW: ${{ inputs.ci-workflow }}
       run: |
         set +e
-        LB="node $GITHUB_ACTION_PATH/dist/landbump.js"
-        EXTRA=()
-        [ -n "$CI_WORKFLOW" ] && EXTRA+=(--ci-workflow "$CI_WORKFLOW")
-        [ -n "$ADVISORY" ] && EXTRA+=(--fix-advisory "$ADVISORY")
+        RESULT="$(mktemp -d)/result.json"
+        ARGS=(--max-cost "$MAX_COST" --model "$MODEL" --result-file "$RESULT")
+        [ -n "$CI_WORKFLOW" ] && ARGS+=(--ci-workflow "$CI_WORKFLOW")
+        [ -n "$ADVISORY" ] && ARGS+=(--fix-advisory "$ADVISORY")
+        LB=(node "$GITHUB_ACTION_PATH/dist/landbump.js")
         case "$MODE" in
-          upgrade)  $LB upgrade $PACKAGE "${EXTRA[@]}" --max-cost "$MAX_COST" --model "$MODEL" ;;
-          takeover) $LB takeover "$PR_URL" "${EXTRA[@]}" --max-cost "$MAX_COST" --model "$MODEL" ;;
-          next)     $LB next --run "${EXTRA[@]}" --max-cost "$MAX_COST" --model "$MODEL" ;;
+          upgrade)  "${LB[@]}" upgrade "$PACKAGE" "${ARGS[@]}" ;;
+          takeover) "${LB[@]}" takeover "$PR_URL" "${ARGS[@]}" ;;
+          next)     "${LB[@]}" next --run "${ARGS[@]}" ;;
           *) echo "Unknown mode: $MODE"; exit 1 ;;
         esac
         code=$?
-        run=$(ls -td .landbump/runs/*/ 2>/dev/null | head -1)
-        if [ -n "$run" ] && [ -f "$run/run.json" ]; then
-          echo "pr-url=$(node -e "console.log(require('./$run/run.json').prUrl ?? '')")" >> "$GITHUB_OUTPUT"
-          echo "green=$(node -e "console.log(require('./$run/run.json').green)")" >> "$GITHUB_OUTPUT"
-          [ -f "$run/PR.md" ] && cat "$run/PR.md" >> "$GITHUB_STEP_SUMMARY"
+        # Outputs come from the file landbump wrote, checked for shape: never from a
+        # directory the project's own code could have written into.
+        if [ -f "$RESULT" ]; then
+          node -e '
+            const fs = require("fs");
+            const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const url = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/.test(r.prUrl) ? r.prUrl : "";
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `pr-url=${url}\ngreen=${r.green === true}\n`);
+            if (typeof r.prText === "string") fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, r.prText);
+          ' "$RESULT"
         fi
         # 2 = a draft PR was opened (not green). That is a result, not a failure of the job.
         if [ $code -eq 2 ]; then exit 0; fi

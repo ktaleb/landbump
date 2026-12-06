@@ -2,9 +2,9 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node
 import { dirname } from 'node:path';
 import type { Tool } from '../agent/model.js';
 import { addCommand, removeCommand, readPackageJson, type CheckName, type Config } from '../config.js';
-import { confine, makeGuards } from './files.js';
+import { confine, makeGuards, assertPackageJsonEdit } from './files.js';
 import { runCheck, configuredChecks, type CheckResult } from './run-check.js';
-import { checkEnv } from '../sandbox/env.js';
+import { runSandboxed } from '../sandbox/env.js';
 import { clip, execFile, execShell } from '../util.js';
 import { applyDependencies, describeChanges } from './deps.js';
 import type { Codemod } from '../collect/registry.js';
@@ -20,6 +20,8 @@ export interface ToolContext {
   checkResults: CheckResult[];
   filesTouched: Set<string>;
   codemodsRun: string[];
+  /** The upgrade is of the test runner itself: its config files may change (the guard still reports them). */
+  upgradingTestRunner?: boolean;
 }
 
 export type ToolOutcome =
@@ -79,7 +81,7 @@ function need(input: Record<string, unknown>, key: string, type: 'string' | 'boo
 export async function runTool(ctx: ToolContext, name: string, raw: unknown): Promise<ToolOutcome> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { kind: 'result', content: 'INVALID_JSON: tool input must be an object', isError: true };
   const input = raw as Record<string, unknown>;
-  const guards = makeGuards(ctx.config.protectedPaths);
+  const guards = makeGuards(ctx.config.protectedPaths, ctx.upgradingTestRunner);
   try {
     switch (name) {
       case 'read_file': {
@@ -122,6 +124,7 @@ export async function runTool(ctx: ToolContext, name: string, raw: unknown): Pro
         if (n > 1) return { kind: 'result', content: `oldText occurs ${n} times in ${rel}; include more context so it is unique.`, isError: true };
         let next = norm.replace(oldText, () => newText);
         if (crlf) next = next.replace(/\n/g, '\r\n');
+        if (/(^|\/)package\.json$/i.test(rel)) assertPackageJsonEdit(text, next, ctx.upgradingTestRunner);
         writeFileSync(abs, next);
         ctx.filesTouched.add(rel);
         return { kind: 'result', content: `Edited ${rel}.` };
@@ -129,8 +132,10 @@ export async function runTool(ctx: ToolContext, name: string, raw: unknown): Pro
       case 'write_file': {
         const { abs, rel } = confine(ctx.cwd, need(input, 'path', 'string'));
         guards.assertWritable(rel);
+        const content = need(input, 'content', 'string');
+        if (/(^|\/)package\.json$/i.test(rel)) assertPackageJsonEdit(existsSync(abs) ? readFileSync(abs, 'utf8') : '{}', content, ctx.upgradingTestRunner);
         mkdirSync(dirname(abs), { recursive: true });
-        writeFileSync(abs, need(input, 'content', 'string'));
+        writeFileSync(abs, content);
         ctx.filesTouched.add(rel);
         return { kind: 'result', content: `Wrote ${rel}.` };
       }
@@ -173,7 +178,9 @@ export async function runTool(ctx: ToolContext, name: string, raw: unknown): Pro
         const deps = readPackageJson(ctx.cwd);
         if (!deps.dependencies?.[pkg] && !deps.devDependencies?.[pkg]) return { kind: 'result', content: `${pkg} is not a dependency.`, isError: true };
         const cmd = removeCommand(ctx.config.packageManager, pkg);
-        const r = await execShell(cmd, { cwd: ctx.cwd, env: checkEnv(), timeoutMs: 15 * 60_000 });
+        ctx.meter.assert('check');
+        ctx.meter.addCheckRun();
+        const r = await runSandboxed(cmd, { cwd: ctx.cwd, network: true, timeoutMs: 15 * 60_000 });
         return { kind: 'result', content: `${cmd}\nexit ${r.code}\n${clip(r.stdout + '\n' + r.stderr, 4000)}`, isError: r.code !== 0 };
       }
       case 'run_codemod': {
@@ -181,7 +188,9 @@ export async function runTool(ctx: ToolContext, name: string, raw: unknown): Pro
         const mod = ctx.codemods.find((c) => c.id === id);
         if (!mod) throw new BadInput(`Unknown codemod "${id}"`);
         if (mod.needsFile && !existsSync(confine(ctx.cwd, mod.needsFile).abs)) return { kind: 'result', content: `${id} needs ${mod.needsFile}, which this project does not have.`, isError: true };
-        const r = await execShell(mod.command, { cwd: ctx.cwd, env: checkEnv(), timeoutMs: 10 * 60_000 });
+        ctx.meter.assert('check');
+        ctx.meter.addCheckRun();
+        const r = await runSandboxed(mod.command, { cwd: ctx.cwd, network: true, timeoutMs: 10 * 60_000 });
         ctx.log.dim(`    codemod ${id} → ${r.code === 0 ? 'ok' : 'failed'}`);
         if (r.code === 0) ctx.codemodsRun.push(id);
         return { kind: 'result', content: `${mod.command}\nexit ${r.code}\n${clip(r.stdout + '\n' + r.stderr, 8000)}`, isError: r.code !== 0 };

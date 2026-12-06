@@ -17,7 +17,8 @@ import { toolDefinitions, type ToolContext } from './tools/index.js';
 import { applyDependencies } from './tools/deps.js';
 import { runCheck, configuredChecks, type CheckResult } from './tools/run-check.js';
 import { runTestGuard } from './guard/test-guard.js';
-import { git, tryGit, repoRoot, headSha, isClean, createBranch, commitAll, defaultBranch, remoteSlug, filesInCommit } from './git/repo.js';
+import { git, tryGit, repoRoot, headSha, isClean, createBranch, commitAll, defaultBranch, remoteSlug, filesInCommit, gitFingerprint, assertGitUnchanged, takePushCredentials, pushConfig } from './git/repo.js';
+import { makeGuards, TEST_RUNNERS } from './tools/files.js';
 import { pushBranch } from './git/push.js';
 import { prBody, prTitle } from './pr/write.js';
 import { getPullRequest, parsePrUrl, parseBotTitle, bumpedDependencies, mainBump } from './pr/github.js';
@@ -44,6 +45,22 @@ export interface RunOptions {
 
 export async function upgrade(opts: RunOptions): Promise<RunResult> {
   const root = await repoRoot(opts.cwd);
+  // The push token comes out of .git/config before any of the project's code runs.
+  const restoreCredentials = await takePushCredentials(root);
+  try {
+    return await runUpgrade(opts, root, await gitFingerprint(root));
+  } finally {
+    await restoreCredentials();
+  }
+}
+
+async function runUpgrade(opts: RunOptions, root: string, gitPrint: string): Promise<RunResult> {
+  /** Every commit checks git's config first, and refuses files nobody may change (CI, secrets, VCS). */
+  const guards = makeGuards(loadConfig(root, opts.config ?? {}).protectedPaths);
+  const commit = async (message: string) => {
+    await assertGitUnchanged(root, gitPrint);
+    return commitAll(root, message, (p) => guards.committable(p));
+  };
   const config = loadConfig(root, opts.config ?? {});
   const log = new RunLog(opts.quiet);
   const meter = new BudgetMeter(config.budget);
@@ -70,7 +87,7 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
     let parsed = parseBotTitle(takeover.title);
     if (!parsed?.to) {
       // No versions in the title: read what the PR changed in package.json.
-      await git(root, ['fetch', '--quiet', 'origin', takeover.head.ref, takeover.base.ref]);
+      await git(root, ['fetch', '--quiet', 'origin', takeover.head.ref, takeover.base.ref], undefined, pushConfig());
       const side = async (ref: string) => JSON.parse((await tryGit(root, ['show', `origin/${ref}:package.json`])) ?? '{}');
       const main = mainBump(takeover.title, bumpedDependencies(await side(takeover.base.ref), await side(takeover.head.ref)));
       if (main) parsed = { pkg: main.pkg, to: main.to.replace(/^[\^~>=v\s]+/, '') };
@@ -170,7 +187,7 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
     // ── Baseline ───────────────────────────────────────────────────────────
     log.blank();
     if (takeover) {
-      await git(root, ['fetch', '--quiet', 'origin', takeover.head.ref, base]);
+      await git(root, ['fetch', '--quiet', 'origin', takeover.head.ref, base], undefined, pushConfig());
       await git(root, ['switch', '--quiet', '--detach', `origin/${base}`]);
     }
     const baseline = new Map<CheckName, CheckResult>();
@@ -181,7 +198,7 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
 
     // ── Branch + bump ──────────────────────────────────────────────────────
     if (takeover) {
-      await git(root, ['switch', '--quiet', '-C', takeover.head.ref, `origin/${takeover.head.ref}`]);
+      await git(root, ['switch', '--quiet', '--no-track', '-C', takeover.head.ref, `origin/${takeover.head.ref}`]);
       if (config.checks.install) await runCheck('install', root, config, meter);
     } else {
       await createBranch(root, result.branch);
@@ -194,10 +211,10 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
       bumpOk = r.code === 0;
       log.dim(`    set ${bumps.map((b) => b.spec).join(' ')} → ${bumpOk ? 'ok' : 'failed'}`);
     }
-    const bumpSha = await commitAll(root, `chore(deps): upgrade ${pkg} ${from} → ${to}\n\n${bumps.map((b) => b.spec).join('\n')}\n\nlandbump ${VERSION}`);
+    const bumpSha = await commit(`chore(deps): upgrade ${pkg} ${from} → ${to}\n\n${bumps.map((b) => b.spec).join('\n')}\n\nlandbump ${VERSION}`);
 
     // ── Edit, one breaking change per commit ───────────────────────────────
-    const ctx: ToolContext = { cwd: root, config, meter, log, codemods, checkResults: [], filesTouched: new Set(), codemodsRun: [] };
+    const ctx: ToolContext = { cwd: root, config, meter, log, codemods, checkResults: [], filesTouched: new Set(), codemodsRun: [], upgradingTestRunner: TEST_RUNNERS.includes(pkg) };
     const session = new EditSession(ctx, modelOpts, systemPrompt(pkg, from, to, bcs, plan, config, bumpOk, bumps.map((b) => b.spec)), toolDefinitions(config, codemods));
     let lastTypecheck = '';
     const typeErrors = async () => {
@@ -213,7 +230,7 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
 
     if (!bumpOk) {
       const out = await session.runStep('The package manager could not install the new versions (see the bump list above). First make `install` pass — usually by bumping a companion package that pins the old major — then call step_done.');
-      const sha = await commitAll(root, `fix(deps): make install pass with ${pkg} ${to}`);
+      const sha = await commit(`fix(deps): make install pass with ${pkg} ${to}`);
       result.fixes.push({ summary: out.done ? out.summary : `Install still failing: ${out.reason}`, commit: sha });
     }
 
@@ -230,7 +247,7 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
         result.steps.push({ bc: p.bc, title: bc.title, status: 'failed', summary: out.reason, files: [] });
         continue;
       }
-      const sha = await commitAll(root, `fix(${p.bc}): ${bc.title}\n\n${out.summary}\n\nSource: ${bc.sourceUrl}\nlandbump ${VERSION}`);
+      const sha = await commit(`fix(${p.bc}): ${bc.title}\n\n${out.summary}\n\nSource: ${bc.sourceUrl}\nlandbump ${VERSION}`);
       const files = sha ? await filesInCommit(root, sha) : [];
       const errs = await typeErrors();
       if (errs !== undefined) result.typeErrorTrend.push(errs);
@@ -252,7 +269,7 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
       const report = failing.map((c) => `### ${c.name} (exit ${c.code})\n${c.output}`).join('\n\n');
       log.step(`        fixing ${failing.map((c) => c.name).join(', ')} (round ${round}) …`);
       const out = await session.runStep(`All planned steps are done. These checks fail now but passed before the upgrade:\n\n${report}\n\nFix the code so they pass. Do not delete, skip or loosen tests, and do not change check scripts. Use run_check to confirm, then call step_done.`);
-      const sha = await commitAll(root, `fix: make ${failing.map((c) => c.name).join(', ')} pass on ${pkg} ${to}\n\n${out.done ? out.summary : out.reason}\n\nlandbump ${VERSION}`);
+      const sha = await commit(`fix: make ${failing.map((c) => c.name).join(', ')} pass on ${pkg} ${to}\n\n${out.done ? out.summary : out.reason}\n\nlandbump ${VERSION}`);
       if (sha) result.fixes.push({ summary: out.done ? out.summary : out.reason, commit: sha });
       final = await runAll(checks, root, config, meter);
       const errs = final.get('typecheck');
@@ -272,7 +289,7 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
     emitChecks(log, result.checks);
 
     // ── Guard ──────────────────────────────────────────────────────────────
-    const guard = await runTestGuard({ cwd: root, base: baseSha, testGlobs: config.testFiles, passedBefore: testLine?.passedBefore, passedAfter: testLine?.passedAfter });
+    const guard = await runTestGuard({ cwd: root, base: baseSha, testGlobs: config.testFiles, passedBefore: testLine?.passedBefore, passedAfter: testLine?.passedAfter, upgradingTestRunner: TEST_RUNNERS.includes(pkg) });
     result.guard = guard;
     if (guard.ok) log.ok(`test guard  ${guard.before.tests - Math.min(guard.before.tests, guard.after.tests)} removed · ${Math.max(0, guard.after.skipped - guard.before.skipped)} skipped · 0 assertions loosened`);
     else for (const f of guard.failures) log.bad(`test guard  ${f}`);
@@ -308,6 +325,7 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
   } else {
     const slug = await remoteSlug(root);
     if (!slug) throw new Error('No GitHub remote named origin; use --local.');
+    await assertGitUnchanged(root, gitPrint);
     await pushBranch(root, result.branch, base);
     const pr = await publish(slug, result, takeover ? { number: takeover.number, title: takeover.title, html_url: takeover.html_url } : undefined, opts.ciWorkflow);
     result.prUrl = pr.url;

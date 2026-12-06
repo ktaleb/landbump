@@ -33,9 +33,37 @@ export interface GuardReport {
 
 const EMPTY: TestMetrics = { tests: 0, skipped: 0, only: 0, assertions: 0, strongMatchers: 0, weakMatchers: 0 };
 
-/** Remove comments so a commented-out test is not counted. Crude on purpose: strings rarely hold "//". */
+/**
+ * Remove comments and the contents of string literals, so neither a commented-out
+ * test nor a string like "expect( toBe(" padded into a file is counted. The quotes
+ * stay: it('name', …) is still a test.
+ */
 export function stripComments(src: string): string {
-  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:"'`\\])\/\/.*$/gm, '$1');
+  let out = '';
+  let i = 0;
+  while (i < src.length) {
+    const c = src[i]!;
+    const n = src[i + 1];
+    if (c === '/' && n === '/') {
+      while (i < src.length && src[i] !== '\n') i++;
+    } else if (c === '/' && n === '*') {
+      const end = src.indexOf('*/', i + 2);
+      i = end === -1 ? src.length : end + 2;
+    } else if (c === '"' || c === "'" || c === '`') {
+      out += c + c;
+      i++;
+      while (i < src.length && src[i] !== c) {
+        if (src[i] === '\\') i++;
+        else if (c !== '`' && src[i] === '\n') break;
+        i++;
+      }
+      i++;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out;
 }
 
 const count = (src: string, re: RegExp) => (src.match(re) ?? []).length;
@@ -71,7 +99,11 @@ function add(a: TestMetrics, b: TestMetrics): TestMetrics {
   };
 }
 
-const SCRIPT_KEYS_WATCHED = ['test', 'lint', 'typecheck', 'build', 'check', 'ci'];
+/** package.json keys that decide what runs: any change is a failure (lifecycle scripts run with every check). */
+const RUN_KEYS = ['scripts', 'config', 'husky', 'simple-git-hooks', 'lint-staged', 'pre-commit'];
+/** package.json keys that configure a test runner: a failure unless the test runner itself is being upgraded. */
+const RUNNER_KEYS = ['jest', 'vitest', 'mocha', 'ava', 'c8', 'nyc'];
+const RUNNER_CONFIG = /(^|\/)((vitest|vite|jest|karma|playwright|ava)\.(config|workspace)\.[cm]?[jt]s(on)?|\.mocharc(\.[a-z]+)?)$/i;
 
 export interface GuardInput {
   cwd: string;
@@ -79,6 +111,8 @@ export interface GuardInput {
   testGlobs: string[];
   passedBefore?: number;
   passedAfter?: number;
+  /** The upgrade is of the test runner: its configuration may change (reported, not refused). */
+  upgradingTestRunner?: boolean;
 }
 
 export async function runTestGuard(input: GuardInput): Promise<GuardReport> {
@@ -109,8 +143,11 @@ export async function runTestGuard(input: GuardInput): Promise<GuardReport> {
         if (now !== undefined && /@ts-nocheck/.test(now) && !/@ts-nocheck/.test(was)) failures.push(`@ts-nocheck added: ${f.path}`);
         const sup = suppressionsAdded(was, now ?? '');
         if (sup > 0) notices.push(`${sup} type/lint suppression(s) added: ${f.path}`);
-        if (f.path === 'package.json' && now) scriptChanges(was, now, failures);
-        if (/^(vitest|jest|karma|playwright|mocha)\.config\.|^\.mocharc|^jest\.config/.test(f.path)) notices.push(`Test runner config changed: ${f.path} (check that no tests were excluded)`);
+        if (/(^|\/)package\.json$/.test(f.path) && now) packageJsonChanges(f.path, was, now, failures, input.upgradingTestRunner ? notices : failures);
+        if (RUNNER_CONFIG.test(f.path) || RUNNER_CONFIG.test(oldPath)) {
+          (input.upgradingTestRunner ? notices : failures).push(`Test runner config changed: ${f.path} (a config can exclude tests without touching a test file)`);
+        }
+        if (/(^|\/)tsconfig[^/]*\.json$/i.test(f.path)) tsconfigChanges(f.path, was, now ?? '', failures);
       }
       continue;
     }
@@ -142,6 +179,9 @@ export async function runTestGuard(input: GuardInput): Promise<GuardReport> {
   if (input.passedBefore !== undefined && input.passedAfter !== undefined && input.passedAfter < input.passedBefore) {
     failures.push(`Fewer tests passed: ${input.passedBefore} before, ${input.passedAfter} after`);
   }
+  if (input.passedBefore !== undefined && input.passedAfter === undefined) {
+    failures.push(`The test run no longer reports how many tests passed (${input.passedBefore} before): it cannot be compared`);
+  }
 
   return { ok: failures.length === 0, failures, notices, before, after, testFilesChanged, passedBefore: input.passedBefore, passedAfter: input.passedAfter };
 }
@@ -156,17 +196,43 @@ export function suppressionsAdded(was: string, now: string): number {
   return Math.max(0, count(now, re) - count(was, re));
 }
 
-function scriptChanges(was: string, now: string, failures: string[]) {
+function packageJsonChanges(path: string, was: string, now: string, failures: string[], runnerOut: string[]) {
+  let a: Record<string, any>;
+  let b: Record<string, any>;
   try {
-    const a = JSON.parse(was || '{}').scripts ?? {};
-    const b = JSON.parse(now).scripts ?? {};
-    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
-      if (!SCRIPT_KEYS_WATCHED.some((w) => k === w || k.startsWith(w + ':'))) continue;
-      if (a[k] !== b[k]) failures.push(`package.json script "${k}" changed: ${JSON.stringify(a[k])} → ${JSON.stringify(b[k])} (checks must run what a person wrote)`);
-    }
+    a = JSON.parse(was || '{}');
+    b = JSON.parse(now);
   } catch {
-    failures.push('package.json is not valid JSON after the run');
+    failures.push(`${path} is not valid JSON after the run`);
+    return;
   }
+  const scriptsA = a.scripts ?? {};
+  const scriptsB = b.scripts ?? {};
+  for (const k of new Set([...Object.keys(scriptsA), ...Object.keys(scriptsB)])) {
+    if (scriptsA[k] !== scriptsB[k]) failures.push(`${path} script "${k}" changed: ${JSON.stringify(scriptsA[k])} → ${JSON.stringify(scriptsB[k])} (checks must run what a person wrote)`);
+  }
+  for (const k of RUN_KEYS.filter((k) => k !== 'scripts')) {
+    if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) failures.push(`${path} "${k}" changed (it decides what runs)`);
+  }
+  for (const k of RUNNER_KEYS) {
+    if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) runnerOut.push(`${path} "${k}" changed (test runner configuration)`);
+  }
+}
+
+/** Compiler options change in upgrades; which files are compiled should not. */
+function tsconfigChanges(path: string, was: string, now: string, failures: string[]) {
+  const read = (t: string) => {
+    try {
+      // tsconfig allows comments and trailing commas.
+      const j = JSON.parse(t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:"])\/\/.*$/gm, '$1').replace(/,(\s*[}\]])/g, '$1').trim() || '{}');
+      return JSON.stringify([j.include, j.exclude, j.files]);
+    } catch {
+      return undefined;
+    }
+  };
+  const a = read(was);
+  const b = read(now);
+  if (a !== undefined && b !== undefined && a !== b) failures.push(`${path}: include/exclude/files changed (which files are compiled)`);
 }
 
 /** "Tests  312 passed (312)" (vitest), "Tests:       312 passed, 312 total" (jest), "# pass 312" (node:test), "312 passing" (mocha). */

@@ -31,8 +31,12 @@ describe('analyzeTestSource', () => {
   it('tells exact matchers from loose ones', () => {
     expect(analyzeTestSource('expect(a).toBeDefined(); expect(b).toBeTruthy(); expect(c).toBe(1)')).toMatchObject({ strongMatchers: 1, weakMatchers: 2 });
   });
-  it('keeps URLs when stripping comments', () => {
-    expect(stripComments("const u = 'https://x.y'; // note")).toBe("const u = 'https://x.y'; ");
+  it('keeps the code around strings, but not their contents', () => {
+    expect(stripComments("const u = 'https://x.y'; // note")).toBe("const u = ''; ");
+  });
+  it('is not fooled by test words padded into a string', () => {
+    const padded = T.replace('expect(sum(0, 0)).toBe(0);', 'const _ = "expect( toBe( it(";');
+    expect(analyzeTestSource(padded).assertions).toBe(analyzeTestSource(T).assertions - 1);
   });
 });
 
@@ -108,6 +112,28 @@ describe('runTestGuard on a real repository', () => {
   });
   it('fails when fewer tests pass', async () => {
     expect((await guard({ passedBefore: 10, passedAfter: 9 })).failures.join()).toMatch(/Fewer tests passed/);
+  });
+  it('fails a lifecycle script the run added', async () => {
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ scripts: { test: 'vitest run', pretest: 'node x.js' } }));
+    commit();
+    expect((await guard()).failures.join()).toMatch(/script "pretest" changed/);
+  });
+  it('fails a test runner config change, unless the runner is what is upgraded', async () => {
+    writeFileSync(join(dir, 'vite.config.ts'), 'export default { test: { exclude: ["**"] } };\n');
+    commit();
+    expect((await guard()).failures.join()).toMatch(/Test runner config changed: vite.config.ts/);
+    expect((await guard({ upgradingTestRunner: true })).ok).toBe(true);
+  });
+  it('fails a tsconfig that stops compiling files', async () => {
+    writeFileSync(join(dir, 'tsconfig.json'), '{ "include": ["src"] }');
+    commit();
+    writeFileSync(join(dir, 'tsconfig.json'), '{ "include": ["src"], "exclude": ["src/sum.ts"] }');
+    commit();
+    const r = await runTestGuard({ cwd: dir, base: g('rev-parse', 'HEAD~1'), testGlobs: DEFAULT_TEST_GLOBS });
+    expect(r.failures.join()).toMatch(/include\/exclude/);
+  });
+  it('fails when the test run stops reporting a count', async () => {
+    expect((await guard({ passedBefore: 10, passedAfter: undefined })).failures.join()).toMatch(/no longer reports/);
   });
   it('allows a rename that keeps every test', async () => {
     g('mv', 'src/sum.test.ts', 'src/add.test.ts');

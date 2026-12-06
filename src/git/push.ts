@@ -1,4 +1,4 @@
-import { git } from './repo.js';
+import { git, pushConfig } from './repo.js';
 
 export class PushRefused extends Error {}
 
@@ -11,7 +11,7 @@ export class PushRefused extends Error {}
 export async function pushBranch(cwd: string, branch: string, defaultBranch: string): Promise<void> {
   assertPushable(branch, defaultBranch);
   // No "+" refspec and no forcing: a branch that moved under us is refused by git itself.
-  await git(cwd, ['push', '--porcelain', 'origin', `HEAD:refs/heads/${branch}`]);
+  await git(cwd, ['push', '--porcelain', '--no-verify', 'origin', `HEAD:refs/heads/${branch}`], undefined, pushConfig());
 }
 
 const NEVER = new Set(['main', 'master', 'trunk', 'develop', 'production', 'release']);

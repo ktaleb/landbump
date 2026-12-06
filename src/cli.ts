@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util';
+import { writeFileSync } from 'node:fs';
 import { upgrade } from './run.js';
 import { nextUpgrades } from './next.js';
 import { init } from './init.js';
@@ -7,6 +8,8 @@ import { loadConfig } from './config.js';
 import { repoRoot, defaultBranch, tryGit } from './git/repo.js';
 import { color } from './log.js';
 import { VERSION } from './version.js';
+import { prBody, prTitle } from './pr/write.js';
+import type { RunResult } from './types.js';
 
 const HELP = `landbump ${VERSION} — Dependabot bumps the version. landbump lands it.
 
@@ -40,6 +43,7 @@ async function main(argv: string[]): Promise<number> {
       run: { type: 'boolean' },
       base: { type: 'string' },
       json: { type: 'boolean' },
+      'result-file': { type: 'string' },
       help: { type: 'boolean', short: 'h' },
       version: { type: 'boolean', short: 'v' },
     },
@@ -49,7 +53,16 @@ async function main(argv: string[]): Promise<number> {
   if (values.help || !cmd) return void console.log(HELP), 0;
 
   const cwd = process.cwd();
-  const budget = values['max-cost'] ? { maxCostUsd: Number(values['max-cost']) } : undefined;
+  const maxCost = values['max-cost'] === undefined ? undefined : Number(values['max-cost']);
+  if (maxCost !== undefined && !(Number.isFinite(maxCost) && maxCost > 0)) throw new Error(`--max-cost must be a positive number of dollars, like 5 (got "${values['max-cost']}").`);
+  const budget = maxCost !== undefined ? { maxCostUsd: maxCost } : undefined;
+  // For the GitHub Action: the outcome, written by landbump itself to a path the project's code is never told.
+  const report = (r: RunResult) => {
+    if (values['result-file']) writeFileSync(values['result-file'], JSON.stringify({ green: r.green === true, prUrl: r.prUrl ?? '', prText: `# ${prTitle(r)}
+
+${prBody(r)}
+` }));
+  };
   const overrides = { ...(budget ? { budget: budget as any } : {}), ...(values.model ? { model: values.model } : {}) };
 
   switch (cmd) {
@@ -57,11 +70,13 @@ async function main(argv: string[]): Promise<number> {
       if (!arg && !values['fix-advisory']) throw new Error('Name a package: landbump upgrade react@19');
       const r = await upgrade({ cwd, spec: arg, advisory: values['fix-advisory'], dryRun: values['dry-run'], local: values.local, config: overrides, ciWorkflow: values['ci-workflow'] });
       if (values.json) console.log(JSON.stringify(r, null, 2));
+      report(r);
       return r.green || values['dry-run'] ? 0 : 2;
     }
     case 'takeover': {
       if (!arg) throw new Error('Give the PR URL: landbump takeover https://github.com/o/r/pull/12');
       const r = await upgrade({ cwd, takeoverUrl: arg, local: values.local, config: overrides, ciWorkflow: values['ci-workflow'] });
+      report(r);
       return r.green ? 0 : 2;
     }
     case 'next': {
@@ -75,6 +90,7 @@ async function main(argv: string[]): Promise<number> {
       }
       if (values.run && list[0]) {
         const r = await upgrade({ cwd, spec: `${list[0].pkg}@${list[0].latest}`, local: values.local, config: overrides, mode: 'next', ciWorkflow: values['ci-workflow'] });
+        report(r);
         return r.green ? 0 : 2;
       }
       return 0;

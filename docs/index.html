@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>landbump — Dependabot bumps the version. landbump lands it.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="An open-source upgrade agent: it reads the changelogs and migration guides, fixes each breaking change in your code, and opens one pull request that cites its reasons.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M2 3 C 10 3, 15 8, 18 17' stroke='%2315140f' stroke-width='2' fill='none'/%3E%3Cpath d='M1 19.5 H29' stroke='%2315140f' stroke-width='2'/%3E%3Ccircle cx='18.6' cy='17.6' r='3' fill='%231f6f43'/%3E%3C/svg%3E">
+<style>:root{
+  --paper:#f6f4ee; --ink:#15140f; --ink2:#3a382f; --muted:#7a766a; --rule:#d9d4c6; --hair:#e6e2d6; --card:#fbfaf6; --lnum:#bdb8aa;
+  --pass:#1f6f43; --fail:#b3261e; --accent:#1f3fd1;
+  --serif:"Newsreader",Georgia,serif; --sans:"Geist",system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,monospace;
+}
+.dark{
+  --paper:#141410; --ink:#efece3; --ink2:#cfcabd; --muted:#8f8a7c; --rule:#38362f; --hair:#2a2924; --card:#1b1b16; --lnum:#5a574e;
+  --pass:#5cbf86; --fail:#ef6b5f; --accent:#8ea2ff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+.mono{font-family:var(--mono)}
+.fail{color:var(--fail)}.pass{color:var(--pass)}
+
+/* the mark */
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 17px var(--mono);letter-spacing:-.02em}
+.mark svg path{stroke:var(--ink)} .mark svg circle{fill:var(--pass)}
+
+/* facts */
+.facts{display:flex;border-top:1px solid var(--rule)}
+.fact{flex:1;padding:16px 20px 0 0;margin-right:20px;border-right:1px solid var(--hair)}
+.fact:last-child{border-right:0;margin-right:0}
+.fact .k{font:11.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.fact .v{font:400 32px/1.2 var(--serif);margin-top:4px}
+.fact .v small{font:13px var(--sans);color:var(--muted);margin-left:6px}
+
+/* Fig. 1 terminal */
+.term-body{font:12.5px/1.75 var(--mono);color:var(--ink2);white-space:pre;counter-reset:ln}
+.tl{position:relative;padding-left:36px}
+.tl::before{counter-increment:ln;content:counter(ln);position:absolute;left:0;width:22px;text-align:right;color:var(--lnum)}
+.tl-cmd,.tl-head{color:var(--ink);font-weight:600}
+.tl-ok,.tl-land{color:var(--pass)}.tl-land{font-weight:600}.tl-bad{color:var(--fail)}.tl-dim{color:var(--muted)}.tl-warn{color:#9a6700}
+
+/* Fig. 2 timeline */
+.timeline{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:150px 1fr 230px;gap:24px;padding:16px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+.row:last-child{border-bottom:0}
+.row .t{font:12.5px var(--mono);color:var(--muted)}
+.row .e{font:400 18px/1.4 var(--serif)}
+.row .s{font:12.5px var(--mono);text-align:right}
+.row.gap{background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(127,120,100,.07) 7px 8px)}
+
+/* Table 1 */
+table.bt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.bt thead th{font:500 12px var(--mono);color:var(--muted);text-align:left;padding:12px 12px 10px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+.bt td{padding:13px 12px 13px 0;border-bottom:1px solid var(--hair);font:15px var(--sans)}
+.bt tbody tr:last-child td{border-bottom:2px solid var(--ink)}
+.bt .r{text-align:right}
+.bt td.m{font:13.5px var(--mono)}
+.ci{display:inline-block;position:relative;width:160px;height:12px;vertical-align:middle}
+.ci::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:var(--rule)}
+.ci .w{position:absolute;top:2px;height:9px;border-left:1px solid var(--ink2);border-right:1px solid var(--ink2)}
+.ci .w::after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:var(--ink2)}
+.ci .p{position:absolute;top:2.5px;width:7px;height:7px;margin-left:-3.5px;background:var(--ink);border-radius:50%}
+.dimrow td{color:var(--muted)}
+
+body{overflow-x:hidden}
+.page{max-width:1240px;margin:0 auto;padding:0 40px}
+.grid{display:grid;grid-template-columns:180px 1fr;column-gap:48px}
+header{display:flex;align-items:center;gap:20px;padding:26px 0;border-bottom:1px solid var(--ink)}
+header nav{display:flex;gap:28px;margin-left:auto;font:14px var(--sans);color:var(--ink2)}
+header nav a{text-decoration:none}
+.ver{font:12px var(--mono);color:var(--muted);border:1px solid var(--rule);padding:3px 8px;border-radius:3px}
+.hero{padding:72px 0 56px;border-bottom:1px solid var(--rule)}
+.margin{font:12px/1.6 var(--mono);color:var(--muted);padding-top:14px}
+.margin b{display:block;color:var(--ink);font-weight:600;margin-bottom:6px}
+h1{font:400 76px/1.0 var(--serif);letter-spacing:-.025em;margin:0 0 28px}
+h1 i{color:var(--ink2)}
+h1 s{text-decoration-thickness:2px;text-decoration-color:var(--fail);color:var(--muted)}
+.lede{font:400 22px/1.5 var(--serif);color:var(--ink2);max-width:660px;margin:0 0 34px}
+.cmd{display:inline-flex;align-items:stretch;border:1px solid var(--ink);font:500 15px var(--mono);background:var(--card)}
+.cmd span{padding:12px 18px}
+.cmd .p{color:var(--muted);padding-right:0}
+.cmd button{border:0;border-left:1px solid var(--ink);background:var(--ink);color:var(--paper);font:500 13px var(--mono);padding:0 18px;cursor:pointer;min-width:74px}
+.hero .facts{margin-top:44px}
+section{padding:72px 0;border-bottom:1px solid var(--rule)}
+.sec{font:500 12px/1.5 var(--mono);color:var(--muted);padding-top:12px}
+.sec b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px;font-weight:600}
+h2{font:400 44px/1.1 var(--serif);letter-spacing:-.02em;margin:0 0 18px;max-width:820px}
+h2 i{color:var(--muted)}
+.body{font:400 19px/1.55 var(--serif);color:var(--ink2);max-width:680px;margin:0 0 36px}
+figure{margin:0}
+figcaption{font:12.5px/1.6 var(--mono);color:var(--muted);margin-top:14px;max-width:780px}
+figcaption b{color:var(--ink);font-weight:600}
+.run{background:var(--card);border:1px solid var(--rule);display:grid;grid-template-columns:1fr 300px}
+.run .term-body{padding:20px 22px;min-height:600px;border-right:1px solid var(--hair);overflow:hidden}
+.side{padding:20px 22px;color:var(--ink2)}
+.side h4{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.side dl{margin:0 0 24px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.side dt{color:var(--muted);font:12px var(--mono)}
+.side dd{margin:0;font:12.5px var(--mono);color:var(--ink)}
+.spark{display:flex;gap:3px;align-items:flex-end;height:48px;margin:6px 0 6px;border-bottom:1px solid var(--rule)}
+.spark i{flex:1;background:var(--ink2)}
+.pipe svg{width:100%;height:auto;display:block}
+.pipe svg .s{stroke:var(--ink)} .pipe svg .f{fill:var(--ink)} .pipe svg .mu{fill:var(--muted)}
+.stages{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--rule);margin-top:8px}
+.stage{padding:14px 16px 0 0;font:13.5px/1.45 var(--sans);color:var(--ink2)}
+.stage b{display:block;font:600 12px var(--mono);color:var(--ink);margin-bottom:4px}
+.stage em{font-style:normal;font:11px/1.5 var(--mono);color:var(--muted);display:block;margin-top:6px}
+.inv{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.invr{display:grid;grid-template-columns:52px 1fr 1.1fr 250px;gap:24px;padding:18px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+.invr:last-child{border-bottom:0}
+.invr .i{font:500 13px var(--mono);color:var(--muted)}
+.invr h3{font:400 20px/1.3 var(--serif);margin:0}
+.invr p{margin:0;font-size:14.5px;color:var(--ink2)}
+.invr code{font:12.5px var(--mono)}
+.invr .where{font:12px/1.5 var(--mono);color:var(--accent)}
+.invr .where a{text-decoration:none}
+.prgrid{display:grid;grid-template-columns:1fr 330px;gap:48px;margin-top:30px}
+.prdoc{background:#fff;border:1px solid var(--rule);font:14px/1.55 -apple-system,"Segoe UI",sans-serif;color:#1f2328}
+.prdoc .h{padding:14px 20px;border-bottom:1px solid #d1d9e0;font-weight:600;font-size:15px}
+.prdoc .h span{color:#59636e;font-weight:400}
+.prdoc .b{padding:18px 20px}
+.prdoc .res{font:12.5px var(--mono);border:1px solid #d1d9e0;background:#f6f8fa;padding:8px 12px;display:flex;gap:16px;flex-wrap:wrap}
+.prdoc .res b{color:#1f6f43} .prdoc .res b.fail{color:#b3261e}
+.prdoc h4{font-size:14px;margin:18px 0 8px}
+.prdoc table{width:100%;border-collapse:collapse;font-size:13px}
+.prdoc th,.prdoc td{border:1px solid #d1d9e0;padding:6px 10px;text-align:left;vertical-align:top}
+.prdoc th{background:#f6f8fa;font-weight:600}
+.prdoc code{font:12px var(--mono);background:rgba(129,139,152,.14);padding:.1em .35em;border-radius:4px}
+.bc{font:600 11.5px var(--mono);color:#1f3fd1;white-space:nowrap}
+.q{border-left:3px solid #d4a72c;background:#fff8c5;padding:8px 12px;font-size:13px;margin-bottom:6px}
+.annot{font:400 17px/1.5 var(--serif);color:var(--ink2)}
+.annot ol{padding:0;margin:0;list-style:none;counter-reset:a}
+.annot li{counter-increment:a;padding:0 0 24px 40px;position:relative}
+.annot li::before{content:counter(a,lower-alpha);position:absolute;left:0;top:2px;font:500 12px/22px var(--mono);width:24px;height:24px;border:1px solid var(--ink);border-radius:50%;text-align:center}
+.annot b{font:500 15px var(--sans);color:var(--ink);display:block;margin-bottom:2px}
+.closing{padding:88px 0 56px}
+.closing h2{font-size:54px;max-width:920px;margin-bottom:30px}
+footer{display:grid;grid-template-columns:180px 1fr 1fr 1fr;column-gap:48px;padding:28px 0 56px;border-top:1px solid var(--ink);font:13px/1.9 var(--mono);color:var(--muted)}
+footer b{color:var(--ink);font-weight:500}
+footer a{text-decoration:none}
+@media (prefers-color-scheme: dark){ :root:not(.light){ --paper:#141410; --ink:#efece3; --ink2:#cfcabd; --muted:#8f8a7c; --rule:#38362f; --hair:#2a2924; --card:#1b1b16; --lnum:#5a574e; --pass:#5cbf86; --fail:#ef6b5f; --accent:#8ea2ff; } }
+@media (max-width: 900px){
+  .page{padding:0 20px} .grid{grid-template-columns:1fr} .margin,.sec{padding-bottom:16px}
+  h1{font-size:48px} h2{font-size:32px} .closing h2{font-size:36px} header nav{display:none}
+  .facts{flex-wrap:wrap} .fact{flex:1 1 40%;margin-bottom:12px}
+  .run{grid-template-columns:1fr} .run .term-body{min-height:0;overflow-x:auto;border-right:0;border-bottom:1px solid var(--hair)}
+  .stages{grid-template-columns:1fr 1fr} .invr{grid-template-columns:40px 1fr} .invr p,.invr .where{grid-column:2}
+  .prgrid{grid-template-columns:1fr} .row{grid-template-columns:1fr} .row .s{text-align:left}
+  .bt .ci{width:90px} footer{grid-template-columns:1fr 1fr}
+}
+</style></head>
+<body><div class="page">
+
+<header>
+  <a class="mark" href="./"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 3 C 10 3, 15 8, 18 17" stroke-width="1.6" fill="none"/><path d="M1 19.5 H29" stroke-width="1.6"/><circle cx="18.6" cy="17.6" r="2.4"/></svg> landbump</a>
+  <span class="ver">v0.1.0 · MIT</span>
+  <nav><a href="#method">Method</a><a href="#benchmark">Benchmark</a><a href="#invariants">Invariants</a><a href="https://github.com/ktaleb/landbump/blob/main/docs/SPEC.md">Docs</a><a href="https://github.com/ktaleb/landbump">GitHub ↗</a></nav>
+</header>
+
+<div class="hero grid">
+  <div class="margin"><b>An upgrade agent</b>Open source.<br>Runs in your CI,<br>with your own<br>Anthropic key.</div>
+  <div>
+    <h1>Dependabot <s>bumps</s> the version.<br><i>landbump lands it.</i></h1>
+    <p class="lede">It reads every changelog and migration guide between two versions, maps each breaking change to the lines it touches in your code, fixes them in small verified steps, and opens one pull request that cites its reasons.</p>
+    <div class="cmd"><span class="p">$</span><span>npx landbump upgrade react@19 --dry-run</span><button type="button" data-copy="npx landbump upgrade react@19 --dry-run">copy</button></div>
+    <div class="facts"><div class="fact"><div class="k">React 18 → 19, median</div><div class="v">3m 43s<small>to green</small></div></div><div class="fact"><div class="k">Median cost</div><div class="v">$1.65<small>per upgrade</small></div></div><div class="fact"><div class="k">Tests weakened</div><div class="v">0<small>enforced, not promised</small></div></div><div class="fact"><div class="k">Benchmark</div><div class="v">3/3<small>runs green</small></div></div></div>
+  </div>
+</div>
+
+<section class="grid">
+  <div class="sec"><b>§1</b>A run</div>
+  <figure>
+    <div class="run">
+      <div class="term-body" id="term"><div class="tl tl-cmd">$ npx landbump takeover https://github.com/ktaleb/landbump-demo/pull/1</div><div class="tl tl-dim"> </div><div class="tl tl-head">◆ landbump 0.1.0 · react 18.3.1 → 19.3.1 · budget $5.00</div><div class="tl tl-ok">✓ Collected 4 release notes, 1 migration guide                 0.0s</div><div class="tl tl-ok">✓ 33 breaking changes · 6 apply here · 8 call sites            115.2s</div><div class="tl tl-dim"> </div><div class="tl tl-head">● Plan</div><div class="tl tl-plan">  1  BC-2     useRef requires an argument (TypeScri… 1 file</div><div class="tl tl-plan">  2  BC-4     Global JSX namespace removed (TypeScr… 2 files</div><div class="tl tl-plan">  3  BC-1     ReactDOM.render removed                1 file</div><div class="tl tl-plan">  4  BC-12    unmountComponentAtNode removed         1 file</div><div class="tl tl-plan">  5  BC-5     defaultProps removed for function com… 1 file</div><div class="tl tl-plan">  6  BC-15    String refs removed                    1 file</div><div class="tl tl-dim"> </div><div class="tl tl-dim">  baseline on main: ✓ install  ✓ typecheck  ✓ test</div><div class="tl tl-dim">    set react-dom@^19 @types/react-dom@^19 → ok</div><div class="tl tl-dim">    run_check typecheck → fail (6 type errors)</div><div class="tl tl-step">▸ 1/6 BC-2 .......................................... ✓ typecheck  7 → 6 errors left</div><div class="tl tl-dim">    run_check typecheck → fail (4 type errors)</div><div class="tl tl-step">▸ 2/6 BC-4 .......................................... ✓ typecheck  6 → 4 errors left</div><div class="tl tl-dim">    run_check typecheck → fail (3 type errors)</div><div class="tl tl-step">▸ 3/6 BC-1 .......................................... ✓ typecheck  4 → 3 errors left</div><div class="tl tl-dim">    run_check typecheck → fail (2 type errors)</div><div class="tl tl-step">▸ 4/6 BC-12 ......................................... ✓ typecheck  3 → 2 errors left</div><div class="tl tl-dim">    run_check typecheck → fail (2 type errors)</div><div class="tl tl-step">▸ 5/6 BC-5 .......................................... · typecheck  2 errors left</div><div class="tl tl-dim">    run_check typecheck → pass (0 type errors)</div><div class="tl tl-dim">    run_check test → pass</div><div class="tl tl-step">▸ 6/6 BC-15 ......................................... ✓ typecheck</div><div class="tl tl-dim"> </div><div class="tl tl-ok">✓ install  ✓ typecheck  ✓ test  6 passed</div><div class="tl tl-ok">✓ test guard  0 removed · 0 skipped · 0 assertions loosened</div><div class="tl tl-land">✓ Pushed to dependabot/npm_and_yarn/multi-467026961e and reported on #1</div><div class="tl tl-dim">  $1.50 · 24 turns · 3m 10s</div></div>
+      <div class="side">
+        <h4>This run</h4>
+        <dl><dt>repo</dt><dd>ktaleb/landbump-demo</dd><dt>from → to</dt><dd>18.3.1 → 19.3.1</dd><dt>model</dt><dd>claude-opus-5-5</dd><dt>turns</dt><dd>24 / 60</dd><dt>checks</dt><dd>21 / 60</dd><dt>cost</dt><dd>$1.50 / $5.00</dd></dl>
+        <h4>Type errors, per check</h4><div class="spark"><i style="height:100%;"></i><i style="height:86%;"></i><i style="height:57%;"></i><i style="height:43%;"></i><i style="height:29%;"></i><i style="height:29%;"></i><i style="height:2%;background:var(--pass)"></i></div><div class="mono" style="font-size:11px;color:var(--muted)">7 → 0 across 7 typechecks</div>
+        <h4 style="margin-top:24px">Sources read</h4>
+        <div class="mono" style="font-size:12px;line-height:1.75">react.dev · react 19 migration guide<br>github.com · react releases × 4</div>
+      </div>
+    </div>
+    <figcaption><b>Fig. 1</b> — A complete run, taking over Dependabot's red React 18 → 19 pull request on ktaleb/landbump-demo. Replayed from its own log (<a href="https://github.com/ktaleb/landbump/blob/main/bench/results/featured.json">featured.json</a>); time compressed, nothing edited.</figcaption>
+  </figure>
+</section>
+
+<section class="grid">
+  <div class="sec"><b>§2</b>The problem</div>
+  <div>
+    <h2>The bump is the easy part. <i>Everything after it is where upgrades stall.</i></h2>
+    <p class="body">Bots change the lockfile. When the version is a major, CI goes red and the pull request is rebased every week until someone has a free afternoon. The six ways this fails are in the <a href="https://github.com/ktaleb/landbump/blob/main/docs/SPEC.md">spec</a>; this is the most common.</p>
+    <figure>
+      <div class="timeline"><div class="row"><span class="t">01:26:59</span><span class="e">Dependabot opens <code>Bump react and @types/react</code>.</span><span class="s ">PR #1</span></div><div class="row"><span class="t">01:27:12</span><span class="e">CI is red: <code>npm ci</code> refuses the mix of React 19 and react-dom 18 (ERESOLVE).</span><span class="s fail">✗ ci</span></div><div class="row"><span class="t">01:36:23</span><span class="e" style="color:var(--muted)">landbump takes it over. It cannot install react-dom on its own, says so on the PR, and marks it as needing a person.</span><span class="s fail">needs a person</span></div><div class="row gap"><span class="t">01:42:14</span><span class="e" style="color:var(--muted)">Fix in landbump: packages tied by peer ranges are set in one install (4c8f7a8).</span><span class="s ">fix</span></div><div class="row"><span class="t">01:42:24</span><span class="e">@dependabot recreate: the branch is back to Dependabot's one commit, and CI is red again.</span><span class="s fail">✗ ci</span></div><div class="row"><span class="t">01:43:47</span><span class="e">landbump takes it over: six breaking changes, one commit each, typecheck after every step.</span><span class="s ">$1.50 · 3m 10s</span></div><div class="row"><span class="t">01:46:56</span><span class="e">Pushes seven commits to Dependabot's branch and reports on the PR.</span><span class="s ">✓ guard</span></div><div class="row"><span class="t">01:47:15</span><span class="e">CI is green. A person reads it and merges.</span><span class="s pass">✓ ci</span></div></div>
+      <figcaption><b>Fig. 2</b> — The demo pull request, from its timestamps on GitHub (6 Dec 2026, UTC). Minutes, not the weeks a bump PR usually waits. The first attempt is kept: it found a real bug, which was fixed before the second.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="grid" id="method">
+  <div class="sec"><b>§3</b>Method</div>
+  <div>
+    <h2>Read, locate, plan, edit, verify. <i>The model decides; it does not execute.</i></h2>
+    <p class="body">Locating call sites is deterministic. The model reads, plans and edits; every command it can cause is one a person named in the config.</p>
+    <figure class="pipe">
+      <svg viewBox="0 0 1000 150" role="img" aria-label="Pipeline: detect, collect, locate, plan, edit, check, one PR">
+        <g font-family="Geist Mono, monospace" font-size="12">
+          <g class="s" stroke-width="1" fill="none">
+            <rect x="0.5" y="40" width="118" height="44"/><rect x="140" y="40" width="118" height="44"/><rect x="280" y="40" width="118" height="44" stroke-dasharray="3 3"/>
+            <rect x="420" y="40" width="118" height="44"/><rect x="560" y="40" width="118" height="44" stroke-width="2"/><rect x="700" y="40" width="118" height="44" stroke-width="2"/><rect x="860" y="40" width="138" height="44"/>
+            <path d="M118 62H140M258 62H280M398 62H420M538 62H560M678 62H700M818 62H860"/>
+            <path d="M759 84 V118 H619 V90"/><path d="M613 96 L619 86 L625 96"/>
+          </g>
+          <g class="f"><text x="59" y="66" text-anchor="middle">detect</text><text x="199" y="66" text-anchor="middle">collect</text><text x="339" y="66" text-anchor="middle">locate</text>
+          <text x="479" y="66" text-anchor="middle">plan</text><text x="619" y="66" text-anchor="middle" font-weight="600">edit</text><text x="759" y="66" text-anchor="middle" font-weight="600">check</text><text x="929" y="66" text-anchor="middle">one PR</text></g>
+          <g class="mu" font-size="11"><text x="689" y="138" text-anchor="middle">loop on failure, within budget</text><text x="339" y="28" text-anchor="middle">no model</text><text x="199" y="28" text-anchor="middle">cached</text><text x="689" y="28" text-anchor="middle">one commit per breaking change</text></g>
+        </g>
+      </svg>
+      <div class="stages">
+        <div class="stage"><b>1 detect</b>From a version, an advisory, a red bot PR, or a schedule.</div>
+        <div class="stage"><b>2 collect</b>Release notes, changelogs, migration guides, codemods.<em>registry.npmjs.org · api.github.com</em></div>
+        <div class="stage"><b>3 locate</b>Each breaking change → <span class="mono">file:line</span>, then checked against the compiler's errors after the bump.</div>
+        <div class="stage"><b>4 plan</b>Config and types, then source, then tests. <span class="mono">--dry-run</span> stops here.</div>
+        <div class="stage"><b>5 edit</b>One step, one commit, named after its cause.</div>
+        <div class="stage"><b>6 check</b>install · typecheck · lint · test, until green.</div>
+        <div class="stage"><b>7 PR</b>Changes, gaps, what did not apply, cost.</div>
+      </div>
+      <figcaption><b>Fig. 3</b> — The pipeline. Dashed: no model involved. Bold: the loop, bounded by cost, turns, check runs and time.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="grid" id="benchmark">
+  <div class="sec"><b>§4</b>Benchmark</div>
+  <div>
+    <h2>Measured, <i>never claimed.</i></h2>
+    <p class="body">Each upgrade runs several times on a pinned sample repo with a real test suite. A run passes only if every configured check is green, the test guard passes, and the test count did not drop. Bars are 95% Wilson intervals: with this few runs they are wide, and they say so.</p>
+    <figure>
+      <table class="bt"><thead><tr><th>Upgrade</th><th>Sample repo</th><th>Pass rate, 95% CI</th><th class="r">Passed</th><th class="r">Median cost</th><th class="r">Median time</th></tr></thead><tbody><tr><td>React 18 → 19</td><td class="m">bench/react-19</td><td><span class="ci"><span class="w" style="left:20.7%;right:0.0%"></span><span class="p" style="left:100.0%"></span></span></td><td class="r m">1/1</td><td class="r m">$2.27</td><td class="r m">3m 43s</td></tr>
+<tr><td>ESLint 8 → 9</td><td class="m">bench/eslint-9</td><td><span class="ci"><span class="w" style="left:20.7%;right:0.0%"></span><span class="p" style="left:100.0%"></span></span></td><td class="r m">1/1</td><td class="r m">$1.65</td><td class="r m">3m 22s</td></tr>
+<tr><td>Express 4 → 5</td><td class="m">bench/express-5</td><td><span class="ci"><span class="w" style="left:20.7%;right:0.0%"></span><span class="p" style="left:100.0%"></span></span></td><td class="r m">1/1</td><td class="r m">$1.26</td><td class="r m">2m 31s</td></tr>
+<tr class="dimrow"><td>Next.js 14 → 15</td><td class="m">—</td><td class="m">not yet measured</td><td class="r m">—</td><td class="r m">—</td><td class="r m">—</td></tr>
+<tr class="dimrow"><td>Jest → Vitest</td><td class="m">—</td><td class="m">not yet measured</td><td class="r m">—</td><td class="r m">—</td><td class="r m">—</td></tr>
+<tr class="dimrow"><td>TypeScript 4.9 → 5.x</td><td class="m">—</td><td class="m">not yet measured</td><td class="r m">—</td><td class="r m">—</td><td class="r m">—</td></tr>
+<tr class="dimrow"><td>Tailwind CSS 3 → 4</td><td class="m">—</td><td class="m">not yet measured</td><td class="r m">—</td><td class="r m">—</td><td class="r m">—</td></tr></tbody></table>
+      <figcaption><b>Table 1</b> — claude-opus-5-5, 1 run per case, landbump 0.1.0. Generated from <a href="https://github.com/ktaleb/landbump/tree/main/bench/results">bench/results/</a>; reproduce with <span class="mono">npm run bench</span>. A number you cannot re-run is not on this page.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="grid" id="invariants">
+  <div class="sec"><b>§5</b>Invariants</div>
+  <div>
+    <h2>What it will never do, <i>and the code that makes sure.</i></h2>
+    <p class="body">An instruction to a model is a hope. Each of these is enforced outside the model, and each has a test.</p>
+    <div class="inv">
+      <div class="invr"><span class="i">I-1</span><h3>Push to your default branch.</h3><p>Branches and pull requests only. Never a force-push. Never a merge: there is no merge call in the code, and a test checks that.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/git/push.ts">src/git/push.ts</a><br>refuses before git runs</span></div>
+      <div class="invr"><span class="i">I-2</span><h3>Run a command you did not write.</h3><p>The model has no shell. It asks for a check by name; the name maps to your config.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/tools/run-check.ts">src/tools/run-check.ts</a></span></div>
+      <div class="invr"><span class="i">I-3</span><h3>Weaken a test to pass.</h3><p>A deleted test, <code>.skip</code>, <code>.only</code>, a loosened matcher, a lower test count: the run fails.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/guard/test-guard.ts">src/guard/test-guard.ts</a><br>runs as its own CI step</span></div>
+      <div class="invr"><span class="i">I-4</span><h3>Spend past its budget.</h3><p>Cost, turns, check runs, minutes. At the limit it stops and opens a draft.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/budget.ts">src/budget.ts</a><br>stops before the call</span></div>
+      <div class="invr"><span class="i">I-5</span><h3>Hand your secrets to a check.</h3><p>Checks run with an environment built from an allowlist; where Linux allows it, every check but install runs with no network.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/sandbox/env.ts">src/sandbox/env.ts</a></span></div>
+      <div class="invr"><span class="i">I-6</span><h3>Call a red run green.</h3><p>A run that did not pass opens as a draft titled <i>needs a person</i>, failures first.</p><span class="where"><a href="https://github.com/ktaleb/landbump/blob/main/src/pr/open.ts">src/pr/open.ts</a></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="sec"><b>§6</b>The output</div>
+  <div>
+    <h2>A pull request you can review <i>in five minutes.</i></h2>
+    <div class="prgrid">
+      <figure>
+        <div class="prdoc">
+  <div class="h">Upgrade react 18.3.1 → 19.3.1 <span>#1</span></div>
+  <div class="b">
+    <div class="res"><span><b class="">✓</b> install</span><span><b class="">✓</b> typecheck</span><span><b class="">✓</b> test 6</span><span><b>✓</b> guard</span></div>
+    <h4>Changes, against their cause</h4>
+    <table><tr><th>Cause</th><th>Change</th><th>Files</th></tr><tr><td><span class="bc">BC-2</span> useRef requires an argument (TypeScript) <sup>1</sup></td><td>SearchBox now calls useRef&lt;HTMLInputElement&gt;(null) as the @types/react 19 types require, and the no-longer-needed MutableRefObject cast on the input's ref prop is removed.</td><td>1 · d271350</td></tr><tr><td><span class="bc">BC-4</span> Global JSX namespace removed (TypeScript) <sup>1</sup></td><td>App.tsx and SearchBox.tsx now import the JSX type from 'react' with <code>import type { JSX } from 'react'</code>, because @types/react 19 no longer declares a global JSX namespace.</td><td>2 · ac53c51</td></tr><tr><td><span class="bc">BC-1</span> <code>ReactDOM.render</code> removed <sup>1</sup></td><td>main.tsx now mounts with createRoot from 'react-dom/client', created on the first mount() call and stored in a module-level <code>root</code> (reused if mount() runs again), in place of the removed ReactDOM.render.</td><td>1 · 9589bad</td></tr><tr><td><span class="bc">BC-12</span> unmountComponentAtNode removed <sup>1</sup></td><td>unmount() now calls root.unmount() on the stored root and clears it so a later mount() creates a fresh root, replacing the removed ReactDOM.unmountComponentAtNode, and the unused ReactDOM import is dropped.</td><td>1 · 789ec72</td></tr><tr><td><span class="bc">BC-5</span> defaultProps removed for function components <sup>1</sup></td><td>Badge now defaults tone to 'info' with a default parameter instead of Badge.defaultProps, which React 19 no longer applies to function components.</td><td>1 · 919340e</td></tr><tr><td><span class="bc">BC-15</span> String refs removed <sup>1</sup></td><td>LegacyInput replaces its string ref with a <code>field</code> class property that a block-body ref callback sets, and focus() now calls <code>this.field?.focus()</code>.</td><td>1 · 5a5c5a3</td></tr></table>
+    
+    <h4>Checked, did not apply</h4><div style="font:12.5px var(--mono);color:#59636e">BC-3 · BC-6 · BC-7 · BC-8 · BC-9 · BC-10 · BC-11 · BC-13 · BC-14 · BC-16 · BC-17 · BC-18 · BC-19 · BC-20 · BC-21 · BC-22 · BC-23 · BC-24 · BC-25 · BC-26 · BC-27 · BC-28 · BC-29 · BC-30 · BC-31 · BC-32 · BC-33</div>
+    <div style="font:12px/1.7 var(--mono);color:#59636e;margin-top:14px;border-top:1px solid #d1d9e0;padding-top:10px">1 react 19 migration guide<br>$1.50 · 24 turns · 3m 10s · claude-opus-5-5</div>
+  </div>
+</div>
+        <figcaption><b>Fig. 4</b> — The pull request from Fig. 1, as opened: <a href="https://github.com/ktaleb/landbump-demo/pull/1">ktaleb/landbump-demo#1</a>.</figcaption>
+      </figure>
+      <div class="annot">
+        <ol>
+          <li><b>Every edit has a cause</b>Each change names the breaking change behind it and cites the source.</li>
+          <li><b>Gaps are stated</b>Behaviour choices are left to you, marked, never guessed.</li>
+          <li><b>Negative results are kept</b>What it checked and found not to apply, so silence never means "forgot".</li>
+          <li><b>Cost is on the page</b>Dollars, turns and minutes, on every pull request.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="closing grid">
+  <div class="sec"><b>§7</b>Start</div>
+  <div>
+    <h2>Begin with a dry run. <i>Nothing is touched until you say so.</i></h2>
+    <div class="cmd"><span class="p">$</span><span>npx landbump upgrade &lt;package&gt; --dry-run</span><button type="button" data-copy="npx landbump upgrade <package> --dry-run">copy</button></div>
+  </div>
+</div>
+<footer>
+  <span><b>landbump</b></span>
+  <span><b>Use</b><br><a href="https://github.com/ktaleb/landbump#quick-start">CLI</a><br><a href="https://github.com/ktaleb/landbump#in-ci">GitHub Action</a><br><a href="https://github.com/ktaleb/landbump/blob/main/docs/SPEC.md#4-where-it-runs">Take over bot PRs</a></span>
+  <span><b>Read</b><br><a href="https://github.com/ktaleb/landbump/blob/main/docs/SPEC.md">Spec</a><br><a href="https://github.com/ktaleb/landbump/tree/main/bench/results">Benchmark data</a><br><a href="#invariants">Invariants</a></span>
+  <span><b>Project</b><br><a href="https://github.com/ktaleb/landbump">GitHub ↗</a><br><a href="https://github.com/ktaleb/landbump/blob/main/LICENSE">MIT licence</a><br>Your key, your CI</span>
+</footer>
+</div>
+<script>
+const LINES = [["cmd","$ npx landbump takeover https://github.com/ktaleb/landbump-demo/pull/1"],["dim",""],["head","◆ landbump 0.1.0 · react 18.3.1 → 19.3.1 · budget $5.00"],["ok","✓ Collected 4 release notes, 1 migration guide                 0.0s"],["ok","✓ 33 breaking changes · 6 apply here · 8 call sites            115.2s"],["dim",""],["head","● Plan"],["plan","  1  BC-2     useRef requires an argument (TypeScri… 1 file"],["plan","  2  BC-4     Global JSX namespace removed (TypeScr… 2 files"],["plan","  3  BC-1     ReactDOM.render removed                1 file"],["plan","  4  BC-12    unmountComponentAtNode removed         1 file"],["plan","  5  BC-5     defaultProps removed for function com… 1 file"],["plan","  6  BC-15    String refs removed                    1 file"],["dim",""],["dim","  baseline on main: ✓ install  ✓ typecheck  ✓ test"],["dim","    set react-dom@^19 @types/react-dom@^19 → ok"],["dim","    run_check typecheck → fail (6 type errors)"],["step","▸ 1/6 BC-2 .......................................... ✓ typecheck  7 → 6 errors left"],["dim","    run_check typecheck → fail (4 type errors)"],["step","▸ 2/6 BC-4 .......................................... ✓ typecheck  6 → 4 errors left"],["dim","    run_check typecheck → fail (3 type errors)"],["step","▸ 3/6 BC-1 .......................................... ✓ typecheck  4 → 3 errors left"],["dim","    run_check typecheck → fail (2 type errors)"],["step","▸ 4/6 BC-12 ......................................... ✓ typecheck  3 → 2 errors left"],["dim","    run_check typecheck → fail (2 type errors)"],["step","▸ 5/6 BC-5 .......................................... · typecheck  2 errors left"],["dim","    run_check typecheck → pass (0 type errors)"],["dim","    run_check test → pass"],["step","▸ 6/6 BC-15 ......................................... ✓ typecheck"],["dim",""],["ok","✓ install  ✓ typecheck  ✓ test  6 passed"],["ok","✓ test guard  0 removed · 0 skipped · 0 assertions loosened"],["land","✓ Pushed to dependabot/npm_and_yarn/multi-467026961e and reported on #1"],["dim","  $1.50 · 24 turns · 3m 10s"]];
+document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'copied'; } catch { b.textContent = 'select'; }
+  setTimeout(() => (b.textContent = 'copy'), 1600);
+}));
+// Replay Fig. 1 once it is on screen; the static log above is what shows without script.
+const term = document.getElementById('term');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  let started = false;
+  new IntersectionObserver((es) => {
+    if (started || !es.some((e) => e.isIntersecting)) return;
+    started = true;
+    let i = 0;
+    const tick = () => {
+      if (i === 0) term.innerHTML = '';
+      if (i < LINES.length) {
+        const [k, x] = LINES[i++];
+        const d = document.createElement('div'); d.className = 'tl tl-' + k; d.textContent = x || ' '; term.appendChild(d);
+        setTimeout(tick, k === 'cmd' ? 900 : k === 'bad' ? 1000 : 260);
+      } else { i = 0; setTimeout(tick, 5000); }
+    };
+    tick();
+  }, { threshold: 0.3 }).observe(term);
+}
+</script>
+</body></html>

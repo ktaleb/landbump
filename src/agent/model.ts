@@ -40,7 +40,7 @@ export async function turn(
   opts.meter.assert('turn');
   const body: Anthropic.Beta.Messages.MessageCreateParamsStreaming = {
     model: opts.model,
-    max_tokens: req.maxTokens ?? 32_000,
+    max_tokens: opts.meter.maxOutputTokens(opts.model, req.maxTokens ?? 32_000),
     system: req.system,
     messages: req.messages,
     thinking: { type: 'adaptive' },

@@ -1460,21 +1460,21 @@ var init_NoopTracer = __esm({
       }
       startActiveSpan(name, arg2, arg3, arg4) {
         var _ctx;
-        let opts;
+        let opts2;
         let ctx;
         let fn;
         if (arguments.length < 2) return;
         else if (arguments.length === 2) fn = arg2;
         else if (arguments.length === 3) {
-          opts = arg2;
+          opts2 = arg2;
           fn = arg3;
         } else {
-          opts = arg2;
+          opts2 = arg2;
           ctx = arg3;
           fn = arg4;
         }
         const parentContext = (_ctx = ctx) !== null && _ctx !== void 0 ? _ctx : contextApi.active();
-        const span = this.startSpan(name, opts, parentContext);
+        const span = this.startSpan(name, opts2, parentContext);
         const contextWithSpanSet = setSpan(parentContext, span);
         return contextApi.with(contextWithSpanSet, fn, void 0, span);
       }
@@ -3048,71 +3048,71 @@ function inner_stringify(object, prefix, generateArrayPrefix, commaRoundTrip, al
   }
   return values;
 }
-function normalize_stringify_options(opts = defaults) {
-  if (typeof opts.allowEmptyArrays !== "undefined" && typeof opts.allowEmptyArrays !== "boolean") {
+function normalize_stringify_options(opts2 = defaults) {
+  if (typeof opts2.allowEmptyArrays !== "undefined" && typeof opts2.allowEmptyArrays !== "boolean") {
     throw new TypeError("`allowEmptyArrays` option can only be `true` or `false`, when provided");
   }
-  if (typeof opts.encodeDotInKeys !== "undefined" && typeof opts.encodeDotInKeys !== "boolean") {
+  if (typeof opts2.encodeDotInKeys !== "undefined" && typeof opts2.encodeDotInKeys !== "boolean") {
     throw new TypeError("`encodeDotInKeys` option can only be `true` or `false`, when provided");
   }
-  if (opts.encoder !== null && typeof opts.encoder !== "undefined" && typeof opts.encoder !== "function") {
+  if (opts2.encoder !== null && typeof opts2.encoder !== "undefined" && typeof opts2.encoder !== "function") {
     throw new TypeError("Encoder has to be a function.");
   }
-  const charset = opts.charset || defaults.charset;
-  if (typeof opts.charset !== "undefined" && opts.charset !== "utf-8" && opts.charset !== "iso-8859-1") {
+  const charset = opts2.charset || defaults.charset;
+  if (typeof opts2.charset !== "undefined" && opts2.charset !== "utf-8" && opts2.charset !== "iso-8859-1") {
     throw new TypeError("The charset option must be either utf-8, iso-8859-1, or undefined");
   }
   let format = default_format;
-  if (typeof opts.format !== "undefined") {
-    if (!has(formatters, opts.format)) {
+  if (typeof opts2.format !== "undefined") {
+    if (!has(formatters, opts2.format)) {
       throw new TypeError("Unknown format option provided.");
     }
-    format = opts.format;
+    format = opts2.format;
   }
   const formatter = formatters[format];
   let filter = defaults.filter;
-  if (typeof opts.filter === "function" || isArray(opts.filter)) {
-    filter = opts.filter;
+  if (typeof opts2.filter === "function" || isArray(opts2.filter)) {
+    filter = opts2.filter;
   }
   let arrayFormat;
-  if (opts.arrayFormat && opts.arrayFormat in array_prefix_generators) {
-    arrayFormat = opts.arrayFormat;
-  } else if ("indices" in opts) {
-    arrayFormat = opts.indices ? "indices" : "repeat";
+  if (opts2.arrayFormat && opts2.arrayFormat in array_prefix_generators) {
+    arrayFormat = opts2.arrayFormat;
+  } else if ("indices" in opts2) {
+    arrayFormat = opts2.indices ? "indices" : "repeat";
   } else {
     arrayFormat = defaults.arrayFormat;
   }
-  if ("commaRoundTrip" in opts && typeof opts.commaRoundTrip !== "boolean") {
+  if ("commaRoundTrip" in opts2 && typeof opts2.commaRoundTrip !== "boolean") {
     throw new TypeError("`commaRoundTrip` must be a boolean, or absent");
   }
-  const allowDots = typeof opts.allowDots === "undefined" ? !!opts.encodeDotInKeys === true ? true : defaults.allowDots : !!opts.allowDots;
+  const allowDots = typeof opts2.allowDots === "undefined" ? !!opts2.encodeDotInKeys === true ? true : defaults.allowDots : !!opts2.allowDots;
   return {
-    addQueryPrefix: typeof opts.addQueryPrefix === "boolean" ? opts.addQueryPrefix : defaults.addQueryPrefix,
+    addQueryPrefix: typeof opts2.addQueryPrefix === "boolean" ? opts2.addQueryPrefix : defaults.addQueryPrefix,
     // @ts-ignore
     allowDots,
-    allowEmptyArrays: typeof opts.allowEmptyArrays === "boolean" ? !!opts.allowEmptyArrays : defaults.allowEmptyArrays,
+    allowEmptyArrays: typeof opts2.allowEmptyArrays === "boolean" ? !!opts2.allowEmptyArrays : defaults.allowEmptyArrays,
     arrayFormat,
     charset,
-    charsetSentinel: typeof opts.charsetSentinel === "boolean" ? opts.charsetSentinel : defaults.charsetSentinel,
-    commaRoundTrip: !!opts.commaRoundTrip,
-    delimiter: typeof opts.delimiter === "undefined" ? defaults.delimiter : opts.delimiter,
-    encode: typeof opts.encode === "boolean" ? opts.encode : defaults.encode,
-    encodeDotInKeys: typeof opts.encodeDotInKeys === "boolean" ? opts.encodeDotInKeys : defaults.encodeDotInKeys,
-    encoder: typeof opts.encoder === "function" ? opts.encoder : defaults.encoder,
-    encodeValuesOnly: typeof opts.encodeValuesOnly === "boolean" ? opts.encodeValuesOnly : defaults.encodeValuesOnly,
+    charsetSentinel: typeof opts2.charsetSentinel === "boolean" ? opts2.charsetSentinel : defaults.charsetSentinel,
+    commaRoundTrip: !!opts2.commaRoundTrip,
+    delimiter: typeof opts2.delimiter === "undefined" ? defaults.delimiter : opts2.delimiter,
+    encode: typeof opts2.encode === "boolean" ? opts2.encode : defaults.encode,
+    encodeDotInKeys: typeof opts2.encodeDotInKeys === "boolean" ? opts2.encodeDotInKeys : defaults.encodeDotInKeys,
+    encoder: typeof opts2.encoder === "function" ? opts2.encoder : defaults.encoder,
+    encodeValuesOnly: typeof opts2.encodeValuesOnly === "boolean" ? opts2.encodeValuesOnly : defaults.encodeValuesOnly,
     filter,
     format,
     formatter,
-    serializeDate: typeof opts.serializeDate === "function" ? opts.serializeDate : defaults.serializeDate,
-    skipNulls: typeof opts.skipNulls === "boolean" ? opts.skipNulls : defaults.skipNulls,
+    serializeDate: typeof opts2.serializeDate === "function" ? opts2.serializeDate : defaults.serializeDate,
+    skipNulls: typeof opts2.skipNulls === "boolean" ? opts2.skipNulls : defaults.skipNulls,
     // @ts-ignore
-    sort: typeof opts.sort === "function" ? opts.sort : null,
-    strictNullHandling: typeof opts.strictNullHandling === "boolean" ? opts.strictNullHandling : defaults.strictNullHandling
+    sort: typeof opts2.sort === "function" ? opts2.sort : null,
+    strictNullHandling: typeof opts2.strictNullHandling === "boolean" ? opts2.strictNullHandling : defaults.strictNullHandling
   };
 }
-function stringify(object, opts = {}) {
+function stringify(object, opts2 = {}) {
   let obj = object;
-  const options = normalize_stringify_options(opts);
+  const options = normalize_stringify_options(opts2);
   let obj_keys;
   let filter;
   if (typeof options.filter === "function") {
@@ -3355,13 +3355,13 @@ var init_uploads = __esm({
       }
     };
     isAsyncIterable = (value) => value != null && typeof value === "object" && typeof value[Symbol.asyncIterator] === "function";
-    multipartFormRequestOptions = async (opts, fetch2, stripFilenames = true) => {
+    multipartFormRequestOptions = async (opts2, fetch2, stripFilenames = true) => {
       try {
-        return { ...opts, body: await createForm(opts.body, fetch2, stripFilenames) };
+        return { ...opts2, body: await createForm(opts2.body, fetch2, stripFilenames) };
       } catch (error) {
-        const span = opts.__span?.span;
+        const span = opts2.__span?.span;
         if (span) {
-          guardTracing(typeof fetch2 === "function" ? void 0 : fetch2, () => endApiCallSpan(span, { status: "error", options: opts, error }));
+          guardTracing(typeof fetch2 === "function" ? void 0 : fetch2, () => endApiCallSpan(span, { status: "error", options: opts2, error }));
         }
         throw error;
       }
@@ -7391,7 +7391,7 @@ var init_poller = __esm({
     IDLE_REPORT_INTERVAL_MS = 3e5;
     WorkPoller = /* @__PURE__ */ (() => {
       class WorkPoller2 {
-        constructor(opts) {
+        constructor(opts2) {
           _WorkPoller_instances.add(this);
           _WorkPoller_runnerClient.set(this, void 0);
           _WorkPoller_consumed.set(this, false);
@@ -7402,21 +7402,21 @@ var init_poller = __esm({
           _WorkPoller_blockMs.set(this, void 0);
           _WorkPoller_reclaimOlderThanMs.set(this, void 0);
           _WorkPoller_requestOpts.set(this, void 0);
-          this.client = opts.client;
-          this.environmentId = opts.environmentId;
-          this.environmentKey = opts.environmentKey;
-          this.workerId = opts.workerId || defaultWorkerId();
-          __classPrivateFieldSet(this, _WorkPoller_runnerClient, copyClientForHelper(opts.client, {
-            authToken: opts.environmentKey,
+          this.client = opts2.client;
+          this.environmentId = opts2.environmentId;
+          this.environmentKey = opts2.environmentKey;
+          this.workerId = opts2.workerId || defaultWorkerId();
+          __classPrivateFieldSet(this, _WorkPoller_runnerClient, copyClientForHelper(opts2.client, {
+            authToken: opts2.environmentKey,
             helper: "environments-work-poller"
           }), "f");
-          __classPrivateFieldSet(this, _WorkPoller_autoStop, opts.autoStop ?? true, "f");
-          __classPrivateFieldSet(this, _WorkPoller_drain, opts.drain ?? false, "f");
-          __classPrivateFieldSet(this, _WorkPoller_blockMs, opts.blockMs === void 0 ? POLL_BLOCK_MS : opts.blockMs, "f");
-          __classPrivateFieldSet(this, _WorkPoller_reclaimOlderThanMs, opts.reclaimOlderThanMs ?? null, "f");
-          __classPrivateFieldSet(this, _WorkPoller_requestOpts, opts.requestOptions, "f");
+          __classPrivateFieldSet(this, _WorkPoller_autoStop, opts2.autoStop ?? true, "f");
+          __classPrivateFieldSet(this, _WorkPoller_drain, opts2.drain ?? false, "f");
+          __classPrivateFieldSet(this, _WorkPoller_blockMs, opts2.blockMs === void 0 ? POLL_BLOCK_MS : opts2.blockMs, "f");
+          __classPrivateFieldSet(this, _WorkPoller_reclaimOlderThanMs, opts2.reclaimOlderThanMs ?? null, "f");
+          __classPrivateFieldSet(this, _WorkPoller_requestOpts, opts2.requestOptions, "f");
           __classPrivateFieldSet(this, _WorkPoller_controller, new AbortController(), "f");
-          __classPrivateFieldSet(this, _WorkPoller_detachExternal, linkAbort(opts.signal, __classPrivateFieldGet(this, _WorkPoller_controller, "f")), "f");
+          __classPrivateFieldSet(this, _WorkPoller_detachExternal, linkAbort(opts2.signal, __classPrivateFieldGet(this, _WorkPoller_controller, "f")), "f");
         }
         /** Read-only view of this iterator's abort signal. */
         get signal() {
@@ -7833,22 +7833,22 @@ var init_SessionToolRunner = __esm({
     DEFAULT_MAX_IDLE_MS = 6e4;
     SessionToolRunner = /* @__PURE__ */ (() => {
       class SessionToolRunner2 {
-        constructor(sessionId, opts) {
+        constructor(sessionId, opts2) {
           _SessionToolRunner_instances.add(this);
           _SessionToolRunner_consumed.set(this, false);
           _SessionToolRunner_maxConcurrentCalls.set(this, void 0);
           _SessionToolRunner_controller.set(this, new AbortController());
           _SessionToolRunner_detachExternal.set(this, void 0);
           _SessionToolRunner_requestOptions.set(this, void 0);
-          const { maxConcurrentCalls = 1 } = opts;
+          const { maxConcurrentCalls = 1 } = opts2;
           checkMaxConcurrentCalls(maxConcurrentCalls);
-          this.client = opts.client;
+          this.client = opts2.client;
           this.sessionId = sessionId;
-          this.tools = opts.tools;
-          this.maxIdleMs = opts.maxIdleMs ?? DEFAULT_MAX_IDLE_MS;
+          this.tools = opts2.tools;
+          this.maxIdleMs = opts2.maxIdleMs ?? DEFAULT_MAX_IDLE_MS;
           __classPrivateFieldSet(this, _SessionToolRunner_maxConcurrentCalls, maxConcurrentCalls ?? Infinity, "f");
-          __classPrivateFieldSet(this, _SessionToolRunner_detachExternal, linkAbort(opts.signal, __classPrivateFieldGet(this, _SessionToolRunner_controller, "f")), "f");
-          __classPrivateFieldSet(this, _SessionToolRunner_requestOptions, opts.requestOptions, "f");
+          __classPrivateFieldSet(this, _SessionToolRunner_detachExternal, linkAbort(opts2.signal, __classPrivateFieldGet(this, _SessionToolRunner_controller, "f")), "f");
+          __classPrivateFieldSet(this, _SessionToolRunner_requestOptions, opts2.requestOptions, "f");
         }
         /** Read-only view of this runner's abort signal. It is also aborted when iteration ends. */
         get signal() {
@@ -8763,8 +8763,8 @@ async function canonicalize(abs) {
     return tail.length ? path2.join(real, ...tail.reverse()) : real;
   }
 }
-async function confineToRoot(root, p, opts) {
-  const allowedRoots = opts?.allowedRoots ?? [];
+async function confineToRoot(root, p, opts2) {
+  const allowedRoots = opts2?.allowedRoots ?? [];
   const realRoot = await canonicalize(path2.resolve(root));
   let real;
   try {
@@ -8909,10 +8909,10 @@ async function setupSkills(ctx, signal) {
     try {
       const params = { skill_id: skill.skill_id };
       const version = await client2.beta.skills.versions.retrieve(skill.version, params, { signal });
-      let dirname4 = path2.basename(version.name.trim());
-      if (dirname4 === "" || dirname4 === "." || dirname4 === "..")
-        dirname4 = skill.skill_id;
-      const dest = path2.resolve(skillsRoot, dirname4);
+      let dirname5 = path2.basename(version.name.trim());
+      if (dirname5 === "" || dirname5 === "." || dirname5 === "..")
+        dirname5 = skill.skill_id;
+      const dest = path2.resolve(skillsRoot, dirname5);
       if (dest !== skillsRoot && !dest.startsWith(skillsRoot + path2.sep)) {
         log.warn("skill name escapes the skills dir; skipping", {
           component: "agent-tool-context",
@@ -9417,7 +9417,7 @@ var init_file_store = __esm({
           this.decoder = utf8Only ? new TextDecoder("utf-8", { fatal: true }) : void 0;
         }
         /** Resolve `root`; creates nothing — only {@link createRoot} makes the folder. */
-        static async open(root, opts) {
+        static async open(root, opts2) {
           if (!platformSupported()) {
             throw new Error("FileStore requires O_NOFOLLOW support on this platform");
           }
@@ -9429,7 +9429,7 @@ var init_file_store = __esm({
               throw e;
             removedOnDispose = true;
           }
-          return new FileStore2(path2.resolve(root), removedOnDispose, opts?.utf8 ?? false);
+          return new FileStore2(path2.resolve(root), removedOnDispose, opts2?.utf8 ?? false);
         }
         /** Create the root directory and any missing ancestors; already existing is fine. */
         async createRoot() {
@@ -9456,7 +9456,7 @@ var init_file_store = __esm({
          * Missing directories below the root are created; a missing root is not —
          * the write fails with `ENOENT`.
          */
-        async put(relPath, data, opts) {
+        async put(relPath, data, opts2) {
           const tail = relPath.replace(/\\/g, "/");
           if (tail.endsWith("/") || tail.endsWith("/.") || tail === "" || tail === ".") {
             throw new FileStoreError(FileStoreError.NOT_A_FILE, relPath);
@@ -9465,7 +9465,7 @@ var init_file_store = __esm({
           const payload = typeof data === "string" ? encodeUTF8(data) : data;
           this.requireUtf8(relPath, payload);
           await makeDirsBelowRoot(this.rootPath, path2.dirname(dest));
-          await replaceViaTemp(dest, payload, opts?.executable ?? false);
+          await replaceViaTemp(dest, payload, opts2?.executable ?? false);
         }
         /** The file's bytes; `null` when absent. */
         async get(relPath) {
@@ -9727,7 +9727,7 @@ var init_memories = __esm({
     };
     SessionMemoryStores = /* @__PURE__ */ (() => {
       class SessionMemoryStores2 {
-        constructor(client2, opts) {
+        constructor(client2, opts2) {
           _SessionMemoryStores_instances.add(this);
           _SessionMemoryStores_client.set(this, void 0);
           _SessionMemoryStores_workdir.set(this, void 0);
@@ -9738,10 +9738,10 @@ var init_memories = __esm({
           _SessionMemoryStores_finished.set(this, false);
           _SessionMemoryStores_stores.set(this, []);
           __classPrivateFieldSet(this, _SessionMemoryStores_client, client2, "f");
-          __classPrivateFieldSet(this, _SessionMemoryStores_workdir, opts.workdir, "f");
-          __classPrivateFieldSet(this, _SessionMemoryStores_syncIntervalMs, opts.syncIntervalMs ?? DEFAULT_MEMORY_SYNC_INTERVAL_MS, "f");
+          __classPrivateFieldSet(this, _SessionMemoryStores_workdir, opts2.workdir, "f");
+          __classPrivateFieldSet(this, _SessionMemoryStores_syncIntervalMs, opts2.syncIntervalMs ?? DEFAULT_MEMORY_SYNC_INTERVAL_MS, "f");
           checkMemorySyncInterval(__classPrivateFieldGet(this, _SessionMemoryStores_syncIntervalMs, "f"), "syncIntervalMs");
-          __classPrivateFieldSet(this, _SessionMemoryStores_syncDeletions, opts.syncDeletions ?? "enabled", "f");
+          __classPrivateFieldSet(this, _SessionMemoryStores_syncDeletions, opts2.syncDeletions ?? "enabled", "f");
           __classPrivateFieldSet(this, _SessionMemoryStores_log, loggerFor(client2), "f");
           __classPrivateFieldSet(this, _SessionMemoryStores_lastSyncAt, performance.now(), "f");
         }
@@ -11057,8 +11057,8 @@ var init_node2 = __esm({
          * Runs `command`, for at most 295 seconds by default. A timeout or an abort kills the shell and its
          * background jobs. Output over 30,000 characters is cut, and ends with the path of a file that has the rest.
          */
-        async exec(command, opts = {}) {
-          const { timeoutMs = BASH_TIMEOUT_MS, signal } = opts;
+        async exec(command, opts2 = {}) {
+          const { timeoutMs = BASH_TIMEOUT_MS, signal } = opts2;
           const { output, exitCode, timedOut } = await __classPrivateFieldGet(this, _BashSession_process, "f").run(command, {
             timeoutMs,
             signal,
@@ -11126,8 +11126,8 @@ var init_node2 = __esm({
         get closed() {
           return __classPrivateFieldGet(this, _BashProcess_state, "f") !== "live";
         }
-        async run(command, opts) {
-          const { timeoutMs, signal } = opts;
+        async run(command, opts2) {
+          const { timeoutMs, signal } = opts2;
           if (this.closed)
             throw new AnthropicError("bash session terminated");
           signal?.throwIfAborted();
@@ -11157,7 +11157,7 @@ var init_node2 = __esm({
             const stderrEnd = interrupted ? `
 command timed out after ${timeoutMs / 1e3}s
 ` : "";
-            const output = await running.output(exitCode, stderrEnd, opts.savedOutput);
+            const output = await running.output(exitCode, stderrEnd, opts2.savedOutput);
             return { output, exitCode, timedOut: interrupted };
           } finally {
             await running.close();
@@ -11503,30 +11503,30 @@ var init_worker = __esm({
     init_sync_interval();
     EnvironmentWorker = /* @__PURE__ */ (() => {
       class EnvironmentWorker2 {
-        constructor(opts) {
+        constructor(opts2) {
           _EnvironmentWorker_instances.add(this);
           _EnvironmentWorker_maxConcurrentCalls.set(this, void 0);
           _EnvironmentWorker_signal.set(this, void 0);
-          if (opts.unrestrictedPaths !== void 0) {
+          if (opts2.unrestrictedPaths !== void 0) {
             throw new AnthropicError("The `unrestrictedPaths` option you passed to EnvironmentWorker (or client.beta.environments.work.worker()) is no longer supported. The worker's file tools (read, write, edit, glob, grep) are now always confined to `workdir` plus the session's memory folders. Remove `unrestrictedPaths` from your options; to let the file tools reach any other directory, add it to `AgentToolContext.allowedRoots` from a `tools` factory.");
           }
-          this.client = opts.client;
-          this.environmentId = opts.environmentId;
-          this.environmentKey = opts.environmentKey;
-          this.tools = opts.tools;
-          this.workdir = opts.workdir ?? process.cwd();
-          this.maxFileBytes = opts.maxFileBytes;
-          this.maxIdleMs = opts.maxIdleMs;
-          checkMaxConcurrentCalls(opts.maxConcurrentCalls);
-          __classPrivateFieldSet(this, _EnvironmentWorker_maxConcurrentCalls, opts.maxConcurrentCalls, "f");
-          if (opts.memorySyncIntervalMs != null) {
-            checkMemorySyncInterval(opts.memorySyncIntervalMs, "memorySyncIntervalMs");
+          this.client = opts2.client;
+          this.environmentId = opts2.environmentId;
+          this.environmentKey = opts2.environmentKey;
+          this.tools = opts2.tools;
+          this.workdir = opts2.workdir ?? process.cwd();
+          this.maxFileBytes = opts2.maxFileBytes;
+          this.maxIdleMs = opts2.maxIdleMs;
+          checkMaxConcurrentCalls(opts2.maxConcurrentCalls);
+          __classPrivateFieldSet(this, _EnvironmentWorker_maxConcurrentCalls, opts2.maxConcurrentCalls, "f");
+          if (opts2.memorySyncIntervalMs != null) {
+            checkMemorySyncInterval(opts2.memorySyncIntervalMs, "memorySyncIntervalMs");
           }
-          this.memorySyncIntervalMs = opts.memorySyncIntervalMs;
-          this.memorySyncDeletions = opts.memorySyncDeletions ?? "enabled";
-          this.workerId = opts.workerId;
-          this.requestOptions = opts.requestOptions;
-          __classPrivateFieldSet(this, _EnvironmentWorker_signal, opts.signal, "f");
+          this.memorySyncIntervalMs = opts2.memorySyncIntervalMs;
+          this.memorySyncDeletions = opts2.memorySyncDeletions ?? "enabled";
+          this.workerId = opts2.workerId;
+          this.requestOptions = opts2.requestOptions;
+          __classPrivateFieldSet(this, _EnvironmentWorker_signal, opts2.signal, "f");
         }
         /**
          * Poll the environment and service each claimed session until the supplied
@@ -11592,12 +11592,12 @@ var init_worker = __esm({
          * as the Bearer credential for this item's heartbeat / force-stop / session
          * calls; when absent (or undecodable) those calls use the environment key.
          */
-        async handleItem(opts) {
-          const workId = opts?.workId || readEnv("ANTHROPIC_WORK_ID");
-          const environmentId = opts?.environmentId || readEnv("ANTHROPIC_ENVIRONMENT_ID");
-          const sessionId = opts?.sessionId || readEnv("ANTHROPIC_SESSION_ID");
-          const environmentKey = opts?.environmentKey || this.environmentKey || readEnv("ANTHROPIC_ENVIRONMENT_KEY");
-          const workSecret = opts?.workSecret || readEnv("ANTHROPIC_WORK_SECRET") || null;
+        async handleItem(opts2) {
+          const workId = opts2?.workId || readEnv("ANTHROPIC_WORK_ID");
+          const environmentId = opts2?.environmentId || readEnv("ANTHROPIC_ENVIRONMENT_ID");
+          const sessionId = opts2?.sessionId || readEnv("ANTHROPIC_SESSION_ID");
+          const environmentKey = opts2?.environmentKey || this.environmentKey || readEnv("ANTHROPIC_ENVIRONMENT_KEY");
+          const workSecret = opts2?.workSecret || readEnv("ANTHROPIC_WORK_SECRET") || null;
           if (!workId) {
             throw new AnthropicError("handleItem: workId is required \u2014 pass it or set ANTHROPIC_WORK_ID");
           }
@@ -11621,7 +11621,7 @@ var init_worker = __esm({
             maxConcurrentCalls: __classPrivateFieldGet(this, _EnvironmentWorker_maxConcurrentCalls, "f"),
             work,
             environmentKey,
-            signal: opts?.signal ?? __classPrivateFieldGet(this, _EnvironmentWorker_signal, "f")
+            signal: opts2?.signal ?? __classPrivateFieldGet(this, _EnvironmentWorker_signal, "f")
           });
           await itemRun.handle();
         }
@@ -12163,11 +12163,11 @@ var init_work = __esm({
          * }
          * ```
          */
-        poller(opts) {
-          return new WorkPoller({ ...opts, client: this._client });
+        poller(opts2) {
+          return new WorkPoller({ ...opts2, client: this._client });
         }
-        worker(opts) {
-          return new EnvironmentWorker({ ...opts, client: this._client });
+        worker(opts2) {
+          return new EnvironmentWorker({ ...opts2, client: this._client });
         }
       }
       Work2.BetaHeartbeatPreconditionFailedError = BetaHeartbeatPreconditionFailedError;
@@ -13332,7 +13332,7 @@ var init_data = __esm({
 function getOutputFormat(params) {
   return params?.output_format ?? params?.output_config?.format;
 }
-function maybeParseBetaMessage(message, params, opts) {
+function maybeParseBetaMessage(message, params, opts2) {
   const outputFormat = getOutputFormat(params);
   if (!params || !("parse" in (outputFormat ?? {}))) {
     return {
@@ -13345,7 +13345,7 @@ function maybeParseBetaMessage(message, params, opts) {
           });
           return Object.defineProperty(parsedBlock, "parsed", {
             get() {
-              opts.logger.warn("The `parsed` property on `text` blocks is deprecated, please use `parsed_output` instead.");
+              opts2.logger.warn("The `parsed` property on `text` blocks is deprecated, please use `parsed_output` instead.");
               return null;
             },
             enumerable: false
@@ -13356,9 +13356,9 @@ function maybeParseBetaMessage(message, params, opts) {
       parsed_output: null
     };
   }
-  return parseBetaMessage(message, params, opts);
+  return parseBetaMessage(message, params, opts2);
 }
-function parseBetaMessage(message, params, opts) {
+function parseBetaMessage(message, params, opts2) {
   let firstParsedOutput = null;
   const content = message.content.map((block) => {
     if (block.type === "text") {
@@ -13372,7 +13372,7 @@ function parseBetaMessage(message, params, opts) {
       });
       return Object.defineProperty(parsedBlock, "parsed", {
         get() {
-          opts.logger.warn("The `parsed` property on `text` blocks is deprecated, please use `parsed_output` instead.");
+          opts2.logger.warn("The `parsed` property on `text` blocks is deprecated, please use `parsed_output` instead.");
           return parsedOutput;
         },
         enumerable: false
@@ -13748,7 +13748,7 @@ var init_BetaMessageStream = __esm({
     init_message_stream_utils();
     BetaMessageStream = /* @__PURE__ */ (() => {
       class BetaMessageStream2 {
-        constructor(params, opts) {
+        constructor(params, opts2) {
           _BetaMessageStream_instances.add(this);
           this.messages = [];
           this.receivedMessages = [];
@@ -13812,8 +13812,8 @@ var init_BetaMessageStream = __esm({
           __classPrivateFieldGet(this, _BetaMessageStream_endPromise, "f").catch(() => {
           });
           __classPrivateFieldSet(this, _BetaMessageStream_params, params, "f");
-          __classPrivateFieldSet(this, _BetaMessageStream_logger, opts?.logger ?? console, "f");
-          __classPrivateFieldSet(this, _BetaMessageStream_client, opts?.client, "f");
+          __classPrivateFieldSet(this, _BetaMessageStream_logger, opts2?.logger ?? console, "f");
+          __classPrivateFieldSet(this, _BetaMessageStream_client, opts2?.client, "f");
         }
         get response() {
           return __classPrivateFieldGet(this, _BetaMessageStream_response, "f");
@@ -22341,8 +22341,8 @@ var init_events = __esm({
          * }
          * ```
          */
-        toolRunner(sessionID, opts) {
-          return new SessionToolRunner(sessionID, { ...opts, client: this._client });
+        toolRunner(sessionID, opts2) {
+          return new SessionToolRunner(sessionID, { ...opts2, client: this._client });
         }
       }
       Events3.SessionToolRunner = SessionToolRunner;
@@ -26586,7 +26586,7 @@ var init_messages_request = __esm({
 function getOutputFormat2(params) {
   return params?.output_config?.format;
 }
-function maybeParseMessage(message, params, opts) {
+function maybeParseMessage(message, params, opts2) {
   const outputFormat = getOutputFormat2(params);
   if (!params || !("parse" in (outputFormat ?? {}))) {
     return {
@@ -26604,9 +26604,9 @@ function maybeParseMessage(message, params, opts) {
       parsed_output: null
     };
   }
-  return parseMessage(message, params, opts);
+  return parseMessage(message, params, opts2);
 }
-function parseMessage(message, params, opts) {
+function parseMessage(message, params, opts2) {
   let firstParsedOutput = null;
   const content = message.content.map((block) => {
     if (block.type === "text") {
@@ -26667,7 +26667,7 @@ var init_MessageStream = __esm({
     init_message_stream_utils();
     MessageStream = /* @__PURE__ */ (() => {
       class MessageStream2 {
-        constructor(params, opts) {
+        constructor(params, opts2) {
           _MessageStream_instances.add(this);
           this.messages = [];
           this.receivedMessages = [];
@@ -26730,8 +26730,8 @@ var init_MessageStream = __esm({
           __classPrivateFieldGet(this, _MessageStream_endPromise, "f").catch(() => {
           });
           __classPrivateFieldSet(this, _MessageStream_params, params, "f");
-          __classPrivateFieldSet(this, _MessageStream_logger, opts?.logger ?? console, "f");
-          __classPrivateFieldSet(this, _MessageStream_client, opts?.client, "f");
+          __classPrivateFieldSet(this, _MessageStream_logger, opts2?.logger ?? console, "f");
+          __classPrivateFieldSet(this, _MessageStream_client, opts2?.client, "f");
         }
         get response() {
           return __classPrivateFieldGet(this, _MessageStream_response, "f");
@@ -32367,7 +32367,7 @@ var init_oidc_federation = __esm({
 
 // node_modules/@anthropic-ai/sdk/lib/credentials/user-oauth.mjs
 function userOAuthProvider(config) {
-  return async (opts) => {
+  return async (opts2) => {
     const { fs: fs5 } = await Promise.resolve().then(() => (init_node(), node_exports));
     await checkCredentialsFileSafety(config.credentialsPath, config.onSafetyWarning);
     let raw;
@@ -32387,7 +32387,7 @@ function userOAuthProvider(config) {
       throw new WorkloadIdentityError(`Credentials file at ${config.credentialsPath} must include 'access_token'`);
     }
     const expiresAt = creds.expires_at;
-    if (!opts?.forceRefresh && (expiresAt == null || nowAsSeconds() < expiresAt - MANDATORY_REFRESH_THRESHOLD_IN_SECONDS)) {
+    if (!opts2?.forceRefresh && (expiresAt == null || nowAsSeconds() < expiresAt - MANDATORY_REFRESH_THRESHOLD_IN_SECONDS)) {
       return { token: accessToken, expiresAt: expiresAt ?? null };
     }
     const refreshToken = creds.refresh_token;
@@ -32547,7 +32547,7 @@ function resolveIdentityTokenProvider(auth) {
   return null;
 }
 function cachedExchangeProvider(exchange, credentialsPath, onCacheWriteError, onSafetyWarning) {
-  return async (opts) => {
+  return async (opts2) => {
     const { fs: fs5 } = await Promise.resolve().then(() => (init_node(), node_exports));
     await checkCredentialsFileSafety(credentialsPath, onSafetyWarning);
     let existing;
@@ -32555,7 +32555,7 @@ function cachedExchangeProvider(exchange, credentialsPath, onCacheWriteError, on
       const raw = await fs5.promises.readFile(credentialsPath, "utf-8");
       existing = JSON.parse(raw);
       const token = existing?.["access_token"];
-      if (token && !opts?.forceRefresh) {
+      if (token && !opts2?.forceRefresh) {
         const expiresAt = existing?.["expires_at"];
         if (expiresAt == null || nowAsSeconds() < expiresAt - MANDATORY_REFRESH_THRESHOLD_IN_SECONDS) {
           return { token, expiresAt: expiresAt ?? null };
@@ -32567,7 +32567,7 @@ function cachedExchangeProvider(exchange, credentialsPath, onCacheWriteError, on
         onCacheWriteError?.(err);
       }
     }
-    const result = await exchange(opts);
+    const result = await exchange(opts2);
     try {
       await writeCredentialsFileAtomic(credentialsPath, {
         ...existing ?? {},
@@ -32958,7 +32958,7 @@ var init_client = __esm({
          * @param {Record<string, string | undefined>} opts.defaultQuery - Default query parameters to include with every request to the API.
          * @param {boolean} [opts.dangerouslyAllowBrowser=false] - By default, client-side use of this library is not allowed, as it risks exposing your secret API credentials to attackers.
          */
-        constructor({ baseURL = readEnv("ANTHROPIC_BASE_URL"), apiKey, authToken, webhookKey = readEnv("ANTHROPIC_WEBHOOK_SIGNING_KEY") ?? null, ...opts } = {}) {
+        constructor({ baseURL = readEnv("ANTHROPIC_BASE_URL"), apiKey, authToken, webhookKey = readEnv("ANTHROPIC_WEBHOOK_SIGNING_KEY") ?? null, ...opts2 } = {}) {
           _BaseAnthropic_instances.add(this);
           this._requestAuthFlags = /* @__PURE__ */ new WeakMap();
           _BaseAnthropic_encoder.set(this, void 0);
@@ -32966,7 +32966,7 @@ var init_client = __esm({
           _BaseAnthropic_openTelemetry.set(this, void 0);
           this._genAIProviderName = "anthropic";
           this._supportsMessageThreads = false;
-          const given = { apiKey, authToken, ...opts };
+          const given = { apiKey, authToken, ...opts2 };
           const passed = CREDENTIAL_OPTIONS.filter((name) => given[name] != null);
           if (passed.length > 1) {
             const list = (names) => names.map((name) => `\`${name}\``).join(", ");
@@ -32982,14 +32982,14 @@ var init_client = __esm({
             apiKey: credential.type === "apiKey" ? credential.value : null,
             authToken: credential.type === "authToken" ? credential.value : null,
             webhookKey,
-            ...opts,
+            ...opts2,
             baseURL: baseURL || `https://api.anthropic.com`
           };
           if (!options.dangerouslyAllowBrowser && isRunningInBrowser()) {
             throw new AnthropicError("It looks like you're running in a browser-like environment.\n\nThis is disabled by default, as it risks exposing your secret API credentials to attackers.\nIf you understand the risks and have appropriate mitigations in place,\nyou can set the `dangerouslyAllowBrowser` option to `true`, e.g.,\n\nnew Anthropic({ apiKey, dangerouslyAllowBrowser: true });\n");
           }
           this.baseURL = options.baseURL;
-          this._baseURLIsExplicit = opts.__baseURLIsExplicit ?? !!baseURL;
+          this._baseURLIsExplicit = opts2.__baseURLIsExplicit ?? !!baseURL;
           this.timeout = options.timeout ?? _a.DEFAULT_TIMEOUT;
           this.logger = options.logger ?? console;
           this.logLevel = defaultLogLevel;
@@ -33018,7 +33018,7 @@ var init_client = __esm({
             }
             options.defaultHeaders = options.defaultHeaders instanceof Headers || Array.isArray(options.defaultHeaders) ? buildHeaders([parsed, options.defaultHeaders]) : { ...parsed, ...options.defaultHeaders };
           }
-          const inherited = opts.__auth;
+          const inherited = opts2.__auth;
           delete options.__auth;
           delete options.__baseURLIsExplicit;
           this._options = options;
@@ -33225,15 +33225,15 @@ var init_client = __esm({
           }
           throw new CredentialsError('Could not resolve authentication method. Expected one of apiKey, authToken, credentials, config, or profile to be set. Or for the "Authorization" header to be explicitly omitted');
         }
-        _authFlags(opts) {
-          let flags = this._requestAuthFlags.get(opts);
+        _authFlags(opts2) {
+          let flags = this._requestAuthFlags.get(opts2);
           if (!flags) {
             flags = { usedTokenCache: false, didRefreshFor401: false };
-            this._requestAuthFlags.set(opts, flags);
+            this._requestAuthFlags.set(opts2, flags);
           }
           return flags;
         }
-        async authHeaders(opts) {
+        async authHeaders(opts2) {
           if (this._authState.resolution) {
             await this._authState.resolution;
           }
@@ -33256,18 +33256,18 @@ var init_client = __esm({
           }
           if (this._authState.tokenCache && this.apiKey == null) {
             const token = await this._authState.tokenCache.getToken();
-            this._authFlags(opts).usedTokenCache = true;
+            this._authFlags(opts2).usedTokenCache = true;
             return buildHeaders([{ Authorization: `Bearer ${token}` }]);
           }
-          return buildHeaders([await this.bearerAuth(opts), await this.apiKeyAuth(opts)]);
+          return buildHeaders([await this.bearerAuth(opts2), await this.apiKeyAuth(opts2)]);
         }
-        async apiKeyAuth(opts) {
+        async apiKeyAuth(opts2) {
           if (this.apiKey == null) {
             return void 0;
           }
           return buildHeaders([{ Authorization: `Bearer ${this.apiKey}` }]);
         }
-        async bearerAuth(opts) {
+        async bearerAuth(opts2) {
           if (this.authToken == null) {
             return void 0;
           }
@@ -33366,24 +33366,24 @@ var init_client = __esm({
         backendMiddleware() {
           return [];
         }
-        get(path4, opts) {
-          return this.methodRequest("get", path4, opts);
+        get(path4, opts2) {
+          return this.methodRequest("get", path4, opts2);
         }
-        post(path4, opts) {
-          return this.methodRequest("post", path4, opts);
+        post(path4, opts2) {
+          return this.methodRequest("post", path4, opts2);
         }
-        patch(path4, opts) {
-          return this.methodRequest("patch", path4, opts);
+        patch(path4, opts2) {
+          return this.methodRequest("patch", path4, opts2);
         }
-        put(path4, opts) {
-          return this.methodRequest("put", path4, opts);
+        put(path4, opts2) {
+          return this.methodRequest("put", path4, opts2);
         }
-        delete(path4, opts) {
-          return this.methodRequest("delete", path4, opts);
+        delete(path4, opts2) {
+          return this.methodRequest("delete", path4, opts2);
         }
-        methodRequest(method, path4, opts) {
-          return this.request(Promise.resolve(opts).then((opts2) => {
-            return { method, path: path4, ...opts2 };
+        methodRequest(method, path4, opts2) {
+          return this.request(Promise.resolve(opts2).then((opts3) => {
+            return { method, path: path4, ...opts3 };
           }));
         }
         request(options, remainingRetries = null) {
@@ -33566,8 +33566,8 @@ var init_client = __esm({
             retry
           };
         }
-        getAPIList(path4, Page2, opts) {
-          return this.requestAPIList(Page2, opts && "then" in opts ? opts.then((opts2) => ({ method: "get", path: path4, ...opts2 })) : { method: "get", path: path4, ...opts });
+        getAPIList(path4, Page2, opts2) {
+          return this.requestAPIList(Page2, opts2 && "then" in opts2 ? opts2.then((opts3) => ({ method: "get", path: path4, ...opts3 })) : { method: "get", path: path4, ...opts2 });
         }
         requestAPIList(Page2, options) {
           if (!this._tracer) {
@@ -34230,9 +34230,9 @@ var require_scan = __commonJS({
       }
     };
     var scan = (input, options) => {
-      const opts = options || {};
+      const opts2 = options || {};
       const length = input.length - 1;
-      const scanToEnd = opts.parts === true || opts.tokens === true || opts.scanToEnd === true;
+      const scanToEnd = opts2.parts === true || opts2.tokens === true || opts2.scanToEnd === true;
       const slashes = [];
       const tokens = [];
       const parts = [];
@@ -34328,7 +34328,7 @@ var require_scan = __commonJS({
           lastIndex = index + 1;
           continue;
         }
-        if (opts.noext !== true) {
+        if (opts2.noext !== true) {
           const isExtglobChar = code2 === CHAR_PLUS || code2 === CHAR_AT || code2 === CHAR_ASTERISK || code2 === CHAR_QUESTION_MARK || code2 === CHAR_EXCLAMATION_MARK;
           if (isExtglobChar === true && peek() === CHAR_LEFT_PARENTHESES) {
             isGlob = token.isGlob = true;
@@ -34395,12 +34395,12 @@ var require_scan = __commonJS({
           }
           break;
         }
-        if (opts.nonegate !== true && code2 === CHAR_EXCLAMATION_MARK && index === start) {
+        if (opts2.nonegate !== true && code2 === CHAR_EXCLAMATION_MARK && index === start) {
           negated = token.negated = true;
           start++;
           continue;
         }
-        if (opts.noparen !== true && code2 === CHAR_LEFT_PARENTHESES) {
+        if (opts2.noparen !== true && code2 === CHAR_LEFT_PARENTHESES) {
           isGlob = token.isGlob = true;
           if (scanToEnd === true) {
             let parens = 1;
@@ -34431,7 +34431,7 @@ var require_scan = __commonJS({
           break;
         }
       }
-      if (opts.noext === true) {
+      if (opts2.noext === true) {
         isExtglob = false;
         isGlob = false;
       }
@@ -34457,7 +34457,7 @@ var require_scan = __commonJS({
           base = base.slice(0, -1);
         }
       }
-      if (opts.unescape === true) {
+      if (opts2.unescape === true) {
         if (glob2) glob2 = utils.removeBackslashes(glob2);
         if (base && backslashes === true) {
           base = utils.removeBackslashes(base);
@@ -34477,20 +34477,20 @@ var require_scan = __commonJS({
         negated,
         negatedExtglob
       };
-      if (opts.tokens === true) {
+      if (opts2.tokens === true) {
         state.maxDepth = 0;
         if (!isPathSeparator(code2)) {
           tokens.push(token);
         }
         state.tokens = tokens;
       }
-      if (opts.parts === true || opts.tokens === true) {
+      if (opts2.parts === true || opts2.tokens === true) {
         let prevIndex;
         for (let idx = 0; idx < slashes.length; idx++) {
           const n2 = prevIndex !== void 0 ? prevIndex + 1 : start;
           const i = slashes[idx];
           const value2 = input.slice(n2, i);
-          if (opts.tokens) {
+          if (opts2.tokens) {
             if (idx === 0 && start !== 0) {
               tokens[idx].isPrefix = true;
               tokens[idx].value = prefix;
@@ -34508,7 +34508,7 @@ var require_scan = __commonJS({
         const n = prevIndex !== void 0 ? prevIndex + 1 : start;
         const value = input.slice(n);
         parts.push(value);
-        if (opts.tokens && prevIndex && prevIndex + 1 < input.length) {
+        if (opts2.tokens && prevIndex && prevIndex + 1 < input.length) {
           tokens[tokens.length - 1].value = value;
           depth(tokens[tokens.length - 1]);
           state.maxDepth += tokens[tokens.length - 1].depth;
@@ -34555,7 +34555,7 @@ var require_parse = __commonJS({
       const parts = [];
       let bracket = 0;
       let paren = 0;
-      let quote = 0;
+      let quote2 = 0;
       let value = "";
       let escaped = false;
       for (const ch of input) {
@@ -34570,11 +34570,11 @@ var require_parse = __commonJS({
           continue;
         }
         if (ch === '"') {
-          quote = quote === 1 ? 0 : 1;
+          quote2 = quote2 === 1 ? 0 : 1;
           value += ch;
           continue;
         }
-        if (quote === 0) {
+        if (quote2 === 0) {
           if (ch === "[") {
             bracket++;
           } else if (ch === "]" && bracket > 0) {
@@ -34651,7 +34651,7 @@ var require_parse = __commonJS({
       }
       let bracket = 0;
       let paren = 0;
-      let quote = 0;
+      let quote2 = 0;
       let escaped = false;
       for (let i = 1; i < pattern.length; i++) {
         const ch = pattern[i];
@@ -34664,10 +34664,10 @@ var require_parse = __commonJS({
           continue;
         }
         if (ch === '"') {
-          quote = quote === 1 ? 0 : 1;
+          quote2 = quote2 === 1 ? 0 : 1;
           continue;
         }
-        if (quote === 1) {
+        if (quote2 === 1) {
           continue;
         }
         if (ch === "[") {
@@ -34780,16 +34780,16 @@ var require_parse = __commonJS({
         throw new TypeError("Expected a string");
       }
       input = REPLACEMENTS[input] || input;
-      const opts = { ...options };
-      const max = typeof opts.maxLength === "number" ? Math.min(MAX_LENGTH, opts.maxLength) : MAX_LENGTH;
+      const opts2 = { ...options };
+      const max = typeof opts2.maxLength === "number" ? Math.min(MAX_LENGTH, opts2.maxLength) : MAX_LENGTH;
       let len = input.length;
       if (len > max) {
         throw new SyntaxError(`Input length: ${len}, exceeds maximum allowed length: ${max}`);
       }
-      const bos = { type: "bos", value: "", output: opts.prepend || "" };
+      const bos = { type: "bos", value: "", output: opts2.prepend || "" };
       const tokens = [bos];
-      const capture = opts.capture ? "" : "?:";
-      const PLATFORM_CHARS = constants.globChars(opts.windows);
+      const capture = opts2.capture ? "" : "?:";
+      const PLATFORM_CHARS = constants.globChars(opts2.windows);
       const EXTGLOB_CHARS = constants.extglobChars(PLATFORM_CHARS);
       const {
         DOT_LITERAL,
@@ -34805,23 +34805,23 @@ var require_parse = __commonJS({
         STAR,
         START_ANCHOR
       } = PLATFORM_CHARS;
-      const globstar = (opts2) => {
-        return `(${capture}(?:(?!${START_ANCHOR}${opts2.dot ? DOTS_SLASH : DOT_LITERAL}).)*?)`;
+      const globstar = (opts3) => {
+        return `(${capture}(?:(?!${START_ANCHOR}${opts3.dot ? DOTS_SLASH : DOT_LITERAL}).)*?)`;
       };
-      const nodot = opts.dot ? "" : NO_DOT;
-      const qmarkNoDot = opts.dot ? QMARK : QMARK_NO_DOT;
-      let star = opts.bash === true ? globstar(opts) : STAR;
-      if (opts.capture) {
+      const nodot = opts2.dot ? "" : NO_DOT;
+      const qmarkNoDot = opts2.dot ? QMARK : QMARK_NO_DOT;
+      let star = opts2.bash === true ? globstar(opts2) : STAR;
+      if (opts2.capture) {
         star = `(${star})`;
       }
-      if (typeof opts.noext === "boolean") {
-        opts.noextglob = opts.noext;
+      if (typeof opts2.noext === "boolean") {
+        opts2.noextglob = opts2.noext;
       }
       const state = {
         input,
         index: -1,
         start: 0,
-        dot: opts.dot === true,
+        dot: opts2.dot === true,
         consumed: "",
         output: "",
         prefix: "",
@@ -34907,7 +34907,7 @@ var require_parse = __commonJS({
         token.output = state.output;
         token.startIndex = state.index;
         token.tokensIndex = tokens.length;
-        const output = (opts.capture ? "(" : "") + token.open;
+        const output = (opts2.capture ? "(" : "") + token.open;
         increment("parens");
         push({ type, value: value2, output: state.output ? "" : ONE_CHAR });
         push({ type: "paren", extglob: true, value: advance(), output });
@@ -34916,9 +34916,9 @@ var require_parse = __commonJS({
       const extglobClose = (token) => {
         const literal = input.slice(token.startIndex, state.index + 1);
         const body = input.slice(token.startIndex + 2, state.index);
-        const analysis = analyzeRepeatedExtglob(body, opts);
+        const analysis = analyzeRepeatedExtglob(body, opts2);
         if ((token.type === "plus" || token.type === "star") && analysis.risky) {
-          const safeOutput = analysis.safeOutput ? (token.output ? "" : ONE_CHAR) + (opts.capture ? `(${analysis.safeOutput})` : analysis.safeOutput) : void 0;
+          const safeOutput = analysis.safeOutput ? (token.output ? "" : ONE_CHAR) + (opts2.capture ? `(${analysis.safeOutput})` : analysis.safeOutput) : void 0;
           const open2 = tokens[token.tokensIndex];
           open2.type = "text";
           open2.value = literal;
@@ -34934,12 +34934,12 @@ var require_parse = __commonJS({
           decrement("parens");
           return;
         }
-        let output = token.close + (opts.capture ? ")" : "");
+        let output = token.close + (opts2.capture ? ")" : "");
         let rest;
         if (token.type === "negate") {
           let extglobStar = star;
           if (token.inner && token.inner.length > 1 && token.inner.includes("/")) {
-            extglobStar = globstar(opts);
+            extglobStar = globstar(opts2);
           }
           if (extglobStar !== star || eos() || /^\)+$/.test(remaining())) {
             output = token.close = `)$))${extglobStar}`;
@@ -34955,7 +34955,7 @@ var require_parse = __commonJS({
         push({ type: "paren", extglob: true, value, output });
         decrement("parens");
       };
-      if (opts.fastpaths !== false && !/(^[*!]|[/()[\]{}"])/.test(input)) {
+      if (opts2.fastpaths !== false && !/(^[*!]|[/()[\]{}"])/.test(input)) {
         let backslashes = false;
         let output = input.replace(REGEX_SPECIAL_CHARS_BACKREF, (m, esc, chars, first, rest, index) => {
           if (first === "\\") {
@@ -34983,7 +34983,7 @@ var require_parse = __commonJS({
           return esc ? m : `\\${m}`;
         });
         if (backslashes === true) {
-          if (opts.unescape === true) {
+          if (opts2.unescape === true) {
             output = output.replace(/\\/g, "");
           } else {
             output = output.replace(/\\+/g, (m) => {
@@ -34991,7 +34991,7 @@ var require_parse = __commonJS({
             });
           }
         }
-        if (output === input && opts.contains === true) {
+        if (output === input && opts2.contains === true) {
           state.output = input;
           return state;
         }
@@ -35005,7 +35005,7 @@ var require_parse = __commonJS({
         }
         if (value === "\\") {
           const next = peek();
-          if (next === "/" && opts.bash !== true) {
+          if (next === "/" && opts2.bash !== true) {
             continue;
           }
           if (next === "." || next === ";") {
@@ -35025,7 +35025,7 @@ var require_parse = __commonJS({
               value += "\\";
             }
           }
-          if (opts.unescape === true) {
+          if (opts2.unescape === true) {
             value = advance();
           } else {
             value += advance();
@@ -35036,7 +35036,7 @@ var require_parse = __commonJS({
           }
         }
         if (state.brackets > 0 && (value !== "]" || prev.value === "[" || prev.value === "[^")) {
-          if (opts.posix !== false && value === ":") {
+          if (opts2.posix !== false && value === ":") {
             const inner = prev.value.slice(1);
             if (inner.includes("[")) {
               prev.posix = true;
@@ -35063,7 +35063,7 @@ var require_parse = __commonJS({
           if (value === "]" && (prev.value === "[" || prev.value === "[^")) {
             value = `\\${value}`;
           }
-          if (opts.posix === true && value === "!" && prev.value === "[") {
+          if (opts2.posix === true && value === "!" && prev.value === "[") {
             value = "^";
           }
           prev.value += value;
@@ -35078,7 +35078,7 @@ var require_parse = __commonJS({
         }
         if (value === '"') {
           state.quotes = state.quotes === 1 ? 0 : 1;
-          if (opts.keepQuotes === true) {
+          if (opts2.keepQuotes === true) {
             push({ type: "text", value });
           }
           continue;
@@ -35089,7 +35089,7 @@ var require_parse = __commonJS({
           continue;
         }
         if (value === ")") {
-          if (state.parens === 0 && opts.strictBrackets === true) {
+          if (state.parens === 0 && opts2.strictBrackets === true) {
             throw new SyntaxError(syntaxError("opening", "("));
           }
           const extglob = extglobs[extglobs.length - 1];
@@ -35102,8 +35102,8 @@ var require_parse = __commonJS({
           continue;
         }
         if (value === "[") {
-          if (opts.nobracket === true || !remaining().includes("]")) {
-            if (opts.nobracket !== true && opts.strictBrackets === true) {
+          if (opts2.nobracket === true || !remaining().includes("]")) {
+            if (opts2.nobracket !== true && opts2.strictBrackets === true) {
               throw new SyntaxError(syntaxError("closing", "]"));
             }
             value = `\\${value}`;
@@ -35114,12 +35114,12 @@ var require_parse = __commonJS({
           continue;
         }
         if (value === "]") {
-          if (opts.nobracket === true || prev && prev.type === "bracket" && prev.value.length === 1) {
+          if (opts2.nobracket === true || prev && prev.type === "bracket" && prev.value.length === 1) {
             push({ type: "text", value, output: `\\${value}` });
             continue;
           }
           if (state.brackets === 0) {
-            if (opts.strictBrackets === true) {
+            if (opts2.strictBrackets === true) {
               throw new SyntaxError(syntaxError("opening", "["));
             }
             push({ type: "text", value, output: `\\${value}` });
@@ -35132,12 +35132,12 @@ var require_parse = __commonJS({
           }
           prev.value += value;
           append({ value });
-          if (opts.literalBrackets === false || utils.hasRegexChars(prevValue)) {
+          if (opts2.literalBrackets === false || utils.hasRegexChars(prevValue)) {
             continue;
           }
           const escaped = utils.escapeRegex(prev.value);
           state.output = state.output.slice(0, -prev.value.length);
-          if (opts.literalBrackets === true) {
+          if (opts2.literalBrackets === true) {
             state.output += escaped;
             prev.value = escaped;
             continue;
@@ -35146,7 +35146,7 @@ var require_parse = __commonJS({
           state.output += prev.value;
           continue;
         }
-        if (value === "{" && opts.nobrace !== true) {
+        if (value === "{" && opts2.nobrace !== true) {
           increment("braces");
           const open2 = {
             type: "brace",
@@ -35161,7 +35161,7 @@ var require_parse = __commonJS({
         }
         if (value === "}") {
           const brace = braces[braces.length - 1];
-          if (opts.nobrace === true || !brace) {
+          if (opts2.nobrace === true || !brace) {
             push({ type: "text", value, output: value });
             continue;
           }
@@ -35178,7 +35178,7 @@ var require_parse = __commonJS({
                 range.unshift(arr[i].value);
               }
             }
-            output = expandRange(range, opts);
+            output = expandRange(range, opts2);
             state.backtrack = true;
           }
           if (brace.comma !== true && brace.dots !== true) {
@@ -35244,7 +35244,7 @@ var require_parse = __commonJS({
         }
         if (value === "?") {
           const isGroup = prev && prev.value === "(";
-          if (!isGroup && opts.noextglob !== true && peek() === "(" && peek(2) !== "?") {
+          if (!isGroup && opts2.noextglob !== true && peek() === "(" && peek(2) !== "?") {
             extglobOpen("qmark", value);
             continue;
           }
@@ -35257,7 +35257,7 @@ var require_parse = __commonJS({
             push({ type: "text", value, output });
             continue;
           }
-          if (opts.dot !== true && (prev.type === "slash" || prev.type === "bos")) {
+          if (opts2.dot !== true && (prev.type === "slash" || prev.type === "bos")) {
             push({ type: "qmark", value, output: QMARK_NO_DOT });
             continue;
           }
@@ -35265,23 +35265,23 @@ var require_parse = __commonJS({
           continue;
         }
         if (value === "!") {
-          if (opts.noextglob !== true && peek() === "(") {
+          if (opts2.noextglob !== true && peek() === "(") {
             if (peek(2) !== "?" || !/[!=<:]/.test(peek(3))) {
               extglobOpen("negate", value);
               continue;
             }
           }
-          if (opts.nonegate !== true && state.index === 0) {
+          if (opts2.nonegate !== true && state.index === 0) {
             negate();
             continue;
           }
         }
         if (value === "+") {
-          if (opts.noextglob !== true && peek() === "(" && peek(2) !== "?") {
+          if (opts2.noextglob !== true && peek() === "(" && peek(2) !== "?") {
             extglobOpen("plus", value);
             continue;
           }
-          if (prev && prev.value === "(" || opts.regex === false) {
+          if (prev && prev.value === "(" || opts2.regex === false) {
             push({ type: "plus", value, output: PLUS_LITERAL });
             continue;
           }
@@ -35293,7 +35293,7 @@ var require_parse = __commonJS({
           continue;
         }
         if (value === "@") {
-          if (opts.noextglob !== true && peek() === "(" && peek(2) !== "?") {
+          if (opts2.noextglob !== true && peek() === "(" && peek(2) !== "?") {
             push({ type: "at", extglob: true, value, output: "" });
             continue;
           }
@@ -35323,12 +35323,12 @@ var require_parse = __commonJS({
           continue;
         }
         let rest = remaining();
-        if (opts.noextglob !== true && /^\([^?]/.test(rest)) {
+        if (opts2.noextglob !== true && /^\([^?]/.test(rest)) {
           extglobOpen("star", value);
           continue;
         }
         if (prev.type === "star") {
-          if (opts.noglobstar === true) {
+          if (opts2.noglobstar === true) {
             consume(value);
             continue;
           }
@@ -35336,7 +35336,7 @@ var require_parse = __commonJS({
           const before = prior.prev;
           const isStart = prior.type === "slash" || prior.type === "bos";
           const afterStar = before && (before.type === "star" || before.type === "globstar");
-          if (opts.bash === true && (!isStart || rest[0] && rest[0] !== "/")) {
+          if (opts2.bash === true && (!isStart || rest[0] && rest[0] !== "/")) {
             push({ type: "star", value, output: "" });
             continue;
           }
@@ -35358,7 +35358,7 @@ var require_parse = __commonJS({
           if (prior.type === "bos" && eos()) {
             prev.type = "globstar";
             prev.value += value;
-            prev.output = globstar(opts);
+            prev.output = globstar(opts2);
             state.output = prev.output;
             state.globstar = true;
             consume(value);
@@ -35368,7 +35368,7 @@ var require_parse = __commonJS({
             state.output = state.output.slice(0, -(prior.output + prev.output).length);
             prior.output = `(?:${prior.output}`;
             prev.type = "globstar";
-            prev.output = globstar(opts) + (opts.strictSlashes ? ")" : "|$)");
+            prev.output = globstar(opts2) + (opts2.strictSlashes ? ")" : "|$)");
             prev.value += value;
             state.globstar = true;
             state.output += prior.output + prev.output;
@@ -35380,7 +35380,7 @@ var require_parse = __commonJS({
             state.output = state.output.slice(0, -(prior.output + prev.output).length);
             prior.output = `(?:${prior.output}`;
             prev.type = "globstar";
-            prev.output = `${globstar(opts)}${SLASH_LITERAL}|${SLASH_LITERAL}${end})`;
+            prev.output = `${globstar(opts2)}${SLASH_LITERAL}|${SLASH_LITERAL}${end})`;
             prev.value += value;
             state.output += prior.output + prev.output;
             state.globstar = true;
@@ -35391,7 +35391,7 @@ var require_parse = __commonJS({
           if (prior.type === "bos" && rest[0] === "/") {
             prev.type = "globstar";
             prev.value += value;
-            prev.output = `(?:^|${SLASH_LITERAL}|${globstar(opts)}${SLASH_LITERAL})`;
+            prev.output = `(?:^|${SLASH_LITERAL}|${globstar(opts2)}${SLASH_LITERAL})`;
             state.output = prev.output;
             state.globstar = true;
             consume(value + advance());
@@ -35400,7 +35400,7 @@ var require_parse = __commonJS({
           }
           state.output = state.output.slice(0, -prev.output.length);
           prev.type = "globstar";
-          prev.output = globstar(opts);
+          prev.output = globstar(opts2);
           prev.value += value;
           state.output += prev.output;
           state.globstar = true;
@@ -35408,7 +35408,7 @@ var require_parse = __commonJS({
           continue;
         }
         const token = { type: "star", value, output: star };
-        if (opts.bash === true) {
+        if (opts2.bash === true) {
           token.output = ".*?";
           if (prev.type === "bos" || prev.type === "slash") {
             token.output = nodot + token.output;
@@ -35416,7 +35416,7 @@ var require_parse = __commonJS({
           push(token);
           continue;
         }
-        if (prev && (prev.type === "bracket" || prev.type === "paren") && opts.regex === true) {
+        if (prev && (prev.type === "bracket" || prev.type === "paren") && opts2.regex === true) {
           token.output = value;
           push(token);
           continue;
@@ -35425,7 +35425,7 @@ var require_parse = __commonJS({
           if (prev.type === "dot") {
             state.output += NO_DOT_SLASH;
             prev.output += NO_DOT_SLASH;
-          } else if (opts.dot === true) {
+          } else if (opts2.dot === true) {
             state.output += NO_DOTS_SLASH;
             prev.output += NO_DOTS_SLASH;
           } else {
@@ -35440,21 +35440,21 @@ var require_parse = __commonJS({
         push(token);
       }
       while (state.brackets > 0) {
-        if (opts.strictBrackets === true) throw new SyntaxError(syntaxError("closing", "]"));
+        if (opts2.strictBrackets === true) throw new SyntaxError(syntaxError("closing", "]"));
         state.output = utils.escapeLast(state.output, "[");
         decrement("brackets");
       }
       while (state.parens > 0) {
-        if (opts.strictBrackets === true) throw new SyntaxError(syntaxError("closing", ")"));
+        if (opts2.strictBrackets === true) throw new SyntaxError(syntaxError("closing", ")"));
         state.output = utils.escapeLast(state.output, "(");
         decrement("parens");
       }
       while (state.braces > 0) {
-        if (opts.strictBrackets === true) throw new SyntaxError(syntaxError("closing", "}"));
+        if (opts2.strictBrackets === true) throw new SyntaxError(syntaxError("closing", "}"));
         state.output = utils.escapeLast(state.output, "{");
         decrement("braces");
       }
-      if (opts.strictSlashes !== true && (prev.type === "star" || prev.type === "bracket")) {
+      if (opts2.strictSlashes !== true && (prev.type === "star" || prev.type === "bracket")) {
         push({ type: "maybe_slash", value: "", output: `${SLASH_LITERAL}?` });
       }
       if (state.backtrack === true) {
@@ -35469,8 +35469,8 @@ var require_parse = __commonJS({
       return state;
     };
     parse.fastpaths = (input, options) => {
-      const opts = { ...options };
-      const max = typeof opts.maxLength === "number" ? Math.min(MAX_LENGTH, opts.maxLength) : MAX_LENGTH;
+      const opts2 = { ...options };
+      const max = typeof opts2.maxLength === "number" ? Math.min(MAX_LENGTH, opts2.maxLength) : MAX_LENGTH;
       const len = input.length;
       if (len > max) {
         throw new SyntaxError(`Input length: ${len}, exceeds maximum allowed length: ${max}`);
@@ -35486,18 +35486,18 @@ var require_parse = __commonJS({
         NO_DOTS_SLASH,
         STAR,
         START_ANCHOR
-      } = constants.globChars(opts.windows);
-      const nodot = opts.dot ? NO_DOTS : NO_DOT;
-      const slashDot = opts.dot ? NO_DOTS_SLASH : NO_DOT;
-      const capture = opts.capture ? "" : "?:";
+      } = constants.globChars(opts2.windows);
+      const nodot = opts2.dot ? NO_DOTS : NO_DOT;
+      const slashDot = opts2.dot ? NO_DOTS_SLASH : NO_DOT;
+      const capture = opts2.capture ? "" : "?:";
       const state = { negated: false, prefix: "" };
-      let star = opts.bash === true ? ".*?" : STAR;
-      if (opts.capture) {
+      let star = opts2.bash === true ? ".*?" : STAR;
+      if (opts2.capture) {
         star = `(${star})`;
       }
-      const globstar = (opts2) => {
-        if (opts2.noglobstar === true) return star;
-        return `(${capture}(?:(?!${START_ANCHOR}${opts2.dot ? DOTS_SLASH : DOT_LITERAL}).)*?)`;
+      const globstar = (opts3) => {
+        if (opts3.noglobstar === true) return star;
+        return `(${capture}(?:(?!${START_ANCHOR}${opts3.dot ? DOTS_SLASH : DOT_LITERAL}).)*?)`;
       };
       const create = (str2) => {
         switch (str2) {
@@ -35510,13 +35510,13 @@ var require_parse = __commonJS({
           case "*/*":
             return `${nodot}${star}${SLASH_LITERAL}${ONE_CHAR}${slashDot}${star}`;
           case "**":
-            return nodot + globstar(opts);
+            return nodot + globstar(opts2);
           case "**/*":
-            return `(?:${nodot}${globstar(opts)}${SLASH_LITERAL})?${slashDot}${ONE_CHAR}${star}`;
+            return `(?:${nodot}${globstar(opts2)}${SLASH_LITERAL})?${slashDot}${ONE_CHAR}${star}`;
           case "**/*.*":
-            return `(?:${nodot}${globstar(opts)}${SLASH_LITERAL})?${slashDot}${star}${DOT_LITERAL}${ONE_CHAR}${star}`;
+            return `(?:${nodot}${globstar(opts2)}${SLASH_LITERAL})?${slashDot}${star}${DOT_LITERAL}${ONE_CHAR}${star}`;
           case "**/.*":
-            return `(?:${nodot}${globstar(opts)}${SLASH_LITERAL})?${DOT_LITERAL}${ONE_CHAR}${star}`;
+            return `(?:${nodot}${globstar(opts2)}${SLASH_LITERAL})?${DOT_LITERAL}${ONE_CHAR}${star}`;
           default: {
             const match = /^(.*?)\.(\w+)$/.exec(str2);
             if (!match) return;
@@ -35528,7 +35528,7 @@ var require_parse = __commonJS({
       };
       const output = utils.removePrefix(input, state);
       let source = create(output);
-      if (source && opts.strictSlashes !== true) {
+      if (source && opts2.strictSlashes !== true) {
         source += `${SLASH_LITERAL}?`;
       }
       return source;
@@ -35562,35 +35562,35 @@ var require_picomatch = __commonJS({
       if (glob2 === "" || typeof glob2 !== "string" && !isState) {
         throw new TypeError("Expected pattern to be a non-empty string");
       }
-      const opts = options || {};
-      const posix = opts.windows;
+      const opts2 = options || {};
+      const posix = opts2.windows;
       const regex = isState ? picomatch3.compileRe(glob2, options) : picomatch3.makeRe(glob2, options, false, true);
       const state = regex.state;
       delete regex.state;
       let isIgnored = () => false;
-      if (opts.ignore) {
+      if (opts2.ignore) {
         const ignoreOpts = { ...options, ignore: null, onMatch: null, onResult: null };
-        isIgnored = picomatch3(opts.ignore, ignoreOpts, returnState);
+        isIgnored = picomatch3(opts2.ignore, ignoreOpts, returnState);
       }
       const matcher = (input, returnObject = false) => {
         const { isMatch, match, output } = picomatch3.test(input, regex, options, { glob: glob2, posix });
         const result = { glob: glob2, state, regex, posix, input, output, match, isMatch };
-        if (typeof opts.onResult === "function") {
-          opts.onResult(result);
+        if (typeof opts2.onResult === "function") {
+          opts2.onResult(result);
         }
         if (isMatch === false) {
           result.isMatch = false;
           return returnObject ? result : false;
         }
         if (isIgnored(input)) {
-          if (typeof opts.onIgnore === "function") {
-            opts.onIgnore(result);
+          if (typeof opts2.onIgnore === "function") {
+            opts2.onIgnore(result);
           }
           result.isMatch = false;
           return returnObject ? result : false;
         }
-        if (typeof opts.onMatch === "function") {
-          opts.onMatch(result);
+        if (typeof opts2.onMatch === "function") {
+          opts2.onMatch(result);
         }
         return returnObject ? result : true;
       };
@@ -35606,16 +35606,16 @@ var require_picomatch = __commonJS({
       if (input === "") {
         return { isMatch: false, output: "" };
       }
-      const opts = options || {};
-      const format = opts.format || (posix ? utils.toPosixSlashes : null);
+      const opts2 = options || {};
+      const format = opts2.format || (posix ? utils.toPosixSlashes : null);
       let match = input === glob2;
       let output = match && format ? format(input) : input;
       if (match === false) {
         output = format ? format(input) : input;
         match = output === glob2;
       }
-      if (match === false || opts.capture === true) {
-        if (opts.matchBase === true || opts.basename === true) {
+      if (match === false || opts2.capture === true) {
+        if (opts2.matchBase === true || opts2.basename === true) {
           match = picomatch3.matchBase(input, regex, options, posix);
         } else {
           match = regex.exec(output);
@@ -35637,9 +35637,9 @@ var require_picomatch = __commonJS({
       if (returnOutput === true) {
         return state.output;
       }
-      const opts = options || {};
-      const prepend = opts.contains ? "" : "^";
-      const append = opts.contains ? "" : "$";
+      const opts2 = options || {};
+      const prepend = opts2.contains ? "" : "^";
+      const append = opts2.contains ? "" : "$";
       let source = `${prepend}(?:${state.output})${append}`;
       if (state && state.negated === true) {
         source = `^(?!${source}).*$`;
@@ -35665,8 +35665,8 @@ var require_picomatch = __commonJS({
     };
     picomatch3.toRegex = (source, options) => {
       try {
-        const opts = options || {};
-        return new RegExp(source, opts.flags || (opts.nocase ? "i" : ""));
+        const opts2 = options || {};
+        return new RegExp(source, opts2.flags || (opts2.nocase ? "i" : ""));
       } catch (err) {
         if (options && options.debug === true) throw err;
         return /$^/;
@@ -35696,10 +35696,11 @@ var require_picomatch2 = __commonJS({
 
 // src/cli.ts
 import { parseArgs } from "node:util";
+import { writeFileSync as writeFileSync7 } from "node:fs";
 
 // src/run.ts
-import { existsSync as existsSync6, mkdirSync as mkdirSync3, readFileSync as readFileSync7, writeFileSync as writeFileSync4 } from "node:fs";
-import { join as join7 } from "node:path";
+import { existsSync as existsSync8, mkdirSync as mkdirSync5, readFileSync as readFileSync8, writeFileSync as writeFileSync5 } from "node:fs";
+import { join as join9 } from "node:path";
 import { randomBytes } from "node:crypto";
 
 // src/config.ts
@@ -35803,6 +35804,9 @@ var BudgetExceeded = class extends Error {
 var BudgetMeter = class {
   constructor(limits) {
     this.limits = limits;
+    for (const [k, v] of Object.entries(limits)) {
+      if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) throw new Error(`Budget ${k} must be a positive number, not ${JSON.stringify(v)}.`);
+    }
   }
   limits;
   costUsd = 0;
@@ -35830,6 +35834,16 @@ var BudgetMeter = class {
     if (kind === "turn" && this.turns >= l.maxTurns) throw new BudgetExceeded("turns", `Turn limit reached (${this.turns} of ${l.maxTurns}).`);
     if (kind === "check" && this.checkRuns >= l.maxCheckRuns) throw new BudgetExceeded("checks", `Check-run limit reached (${this.checkRuns} of ${l.maxCheckRuns}).`);
     if (this.elapsedMs() >= l.timeoutMinutes * 6e4) throw new BudgetExceeded("time", `Time limit reached (${l.timeoutMinutes} min).`);
+  }
+  /**
+   * The most output tokens the next turn may produce and stay inside the cost limit,
+   * so one long turn cannot carry the run far past it. Input is already counted
+   * when the turn is sent, so the overshoot is at most one turn's input.
+   */
+  maxOutputTokens(model, wanted) {
+    const left = Math.max(0, this.limits.maxCostUsd - this.costUsd);
+    const perToken = costOf(model, { output_tokens: 1 });
+    return Math.max(1024, Math.min(wanted, Math.floor(left / perToken + 1e-6)));
   }
   /** Tokens the model may still spend, for the API's task_budget (min 20000). */
   remainingTaskTokens() {
@@ -35905,34 +35919,34 @@ import { join as join2 } from "node:path";
 
 // src/util.ts
 import { spawn } from "node:child_process";
-function execFile(file, args, opts = { cwd: process.cwd() }) {
-  return run(file, args, { ...opts, shell: false });
+function execFile(file, args, opts2 = { cwd: process.cwd() }) {
+  return run(file, args, { ...opts2, shell: false });
 }
-function execShell(command, opts) {
-  return run(command, [], { ...opts, shell: true });
+function execShell(command, opts2) {
+  return run(command, [], { ...opts2, shell: true });
 }
-function run(file, args, opts) {
+function run(file, args, opts2) {
   const started = Date.now();
   return new Promise((resolve3) => {
     const child = spawn(file, args, {
-      cwd: opts.cwd,
-      env: opts.env ?? process.env,
-      shell: opts.shell,
+      cwd: opts2.cwd,
+      env: opts2.env ?? process.env,
+      shell: opts2.shell,
       windowsHide: true
     });
     let stdout = "";
     let stderr = "";
     let timer;
-    if (opts.timeoutMs) {
+    if (opts2.timeoutMs) {
       timer = setTimeout(() => {
         stderr += `
-[landbump] killed after ${Math.round(opts.timeoutMs / 1e3)}s`;
+[landbump] killed after ${Math.round(opts2.timeoutMs / 1e3)}s`;
         child.kill("SIGKILL");
-      }, opts.timeoutMs);
+      }, opts2.timeoutMs);
     }
     child.stdout.on("data", (d) => stdout += d);
     child.stderr.on("data", (d) => stderr += d);
-    if (opts.input !== void 0) child.stdin.end(opts.input);
+    if (opts2.input !== void 0) child.stdin.end(opts2.input);
     else child.stdin.end();
     child.on("error", (err) => {
       if (timer) clearTimeout(timer);
@@ -36018,16 +36032,16 @@ async function githubToken() {
 }
 var FetchRefused = class extends Error {
 };
-async function fetchText(url, opts = {}) {
+async function fetchText(url, opts2 = {}) {
   if (!isAllowed(url)) throw new FetchRefused(`Host not on the allowlist: ${url}`);
-  const key = createHash("sha256").update(url + "|" + (opts.accept ?? "")).digest("hex").slice(0, 32);
+  const key = createHash("sha256").update(url + "|" + (opts2.accept ?? "")).digest("hex").slice(0, 32);
   const file = cacheDir ? join2(cacheDir, key + ".json") : void 0;
   if (file && existsSync2(file)) {
     const hit = JSON.parse(readFileSync2(file, "utf8"));
-    if (Date.now() - hit.at < (opts.maxAgeHours ?? 24) * 36e5) return { status: hit.status, text: hit.text };
+    if (Date.now() - hit.at < (opts2.maxAgeHours ?? 24) * 36e5) return { status: hit.status, text: hit.text };
   }
   const headers = { "user-agent": "landbump (+https://github.com/ktaleb/landbump)" };
-  if (opts.accept) headers.accept = opts.accept;
+  if (opts2.accept) headers.accept = opts2.accept;
   const host = new URL(url).hostname;
   if (host === "api.github.com") {
     const t = await githubToken();
@@ -36050,8 +36064,8 @@ async function fetchText(url, opts = {}) {
   if (file && res.status < 500) writeFileSync(file, JSON.stringify({ at: Date.now(), status: res.status, text }));
   return { status: res.status, text };
 }
-async function fetchJson(url, opts = {}) {
-  const r = await fetchText(url, { accept: opts.accept ?? "application/json", maxAgeHours: opts.maxAgeHours });
+async function fetchJson(url, opts2 = {}) {
+  const r = await fetchText(url, { accept: opts2.accept ?? "application/json", maxAgeHours: opts2.maxAgeHours });
   try {
     return { status: r.status, data: r.status < 400 ? JSON.parse(r.text) : void 0 };
   } catch {
@@ -36225,18 +36239,18 @@ function anthropic() {
   return client;
 }
 var fallbacksSupported = true;
-async function turn(opts, req) {
-  opts.meter.assert("turn");
+async function turn(opts2, req) {
+  opts2.meter.assert("turn");
   const body = {
-    model: opts.model,
-    max_tokens: req.maxTokens ?? 32e3,
+    model: opts2.model,
+    max_tokens: opts2.meter.maxOutputTokens(opts2.model, req.maxTokens ?? 32e3),
     system: req.system,
     messages: req.messages,
     thinking: { type: "adaptive" },
     cache_control: { type: "ephemeral" },
     output_config: {
-      effort: opts.effort,
-      task_budget: { type: "tokens", total: opts.meter.remainingTaskTokens() },
+      effort: opts2.effort,
+      task_budget: { type: "tokens", total: opts2.meter.remainingTaskTokens() },
       ...req.schema ? { format: { type: "json_schema", schema: req.schema } } : {}
     },
     ...req.tools ? { tools: req.tools } : {},
@@ -36250,16 +36264,16 @@ async function turn(opts, req) {
   } catch (err) {
     if (fallbacksSupported && err instanceof Anthropic.BadRequestError && /fallback/i.test(err.message)) {
       fallbacksSupported = false;
-      return turn(opts, req);
+      return turn(opts2, req);
     }
     throw err;
   }
-  opts.meter.addTurn(reply.model ?? opts.model, reply.usage);
+  opts2.meter.addTurn(reply.model ?? opts2.model, reply.usage);
   if (reply.stop_reason === "refusal") throw new ModelStopped("refusal", "The model declined to continue this upgrade.");
   return reply;
 }
-async function structured(opts, system, user, schema, maxTokens = 32e3) {
-  const reply = await turn(opts, { system, messages: [{ role: "user", content: user }], schema, maxTokens });
+async function structured(opts2, system, user, schema, maxTokens = 32e3) {
+  const reply = await turn(opts2, { system, messages: [{ role: "user", content: user }], schema, maxTokens });
   if (reply.stop_reason === "max_tokens") throw new ModelStopped("max_tokens", "The answer was cut off at the token limit.");
   const text = reply.content.filter((b) => b.type === "text").map((b) => b.text).join("");
   try {
@@ -36311,14 +36325,14 @@ For each breaking change give:
 - sourceUrl: the URL of the source that states it.
 
 Only list changes the sources state. Do not list new features, deprecations that still work, or fixes. Merge duplicates. Order by how many projects they affect, most first.`;
-async function extractBreakingChanges(opts, pkg, from, to, sources) {
+async function extractBreakingChanges(opts2, pkg, from, to, sources) {
   const docs = sources.map((s, i) => `<source index="${i + 1}" kind="${s.kind}" url="${s.url}" title="${s.title}">
 ${s.text}
 </source>`).join("\n\n");
   const user = `${docs}
 
 The project is upgrading ${pkg} from ${from} to ${to}. List the breaking changes it has to act on.`;
-  const out = await structured(opts, SYSTEM, user, SCHEMA);
+  const out = await structured(opts2, SYSTEM, user, SCHEMA);
   return out.breakingChanges.map((bc, i) => ({ ...bc, id: `BC-${i + 1}`, searchPatterns: bc.searchPatterns.filter(validPattern) }));
 }
 function validPattern(p) {
@@ -36392,7 +36406,7 @@ var SYSTEM2 = `You plan a dependency upgrade. You get the breaking changes and, 
 - approach: how to change it in this project, specifically (one to three sentences).
 - files: the files to change.
 Order the "change" steps so each leaves the project closer to compiling: configuration and types before code that depends on them. Every breaking change appears exactly once.`;
-async function makePlan(opts, pkg, from, to, bcs, hits) {
+async function makePlan(opts2, pkg, from, to, bcs, hits) {
   const blocks = bcs.map((bc) => {
     const h = hits.get(bc.id) ?? [];
     const lines = h.length ? h.map((x) => `  ${x.file}:${x.line}: ${x.text}`).join("\n") : "  (no matches)";
@@ -36408,7 +36422,7 @@ ${lines}
 ${blocks.join("\n\n")}
 
 Write the plan.`;
-  const out = await structured(opts, SYSTEM2, user, SCHEMA2, 16e3);
+  const out = await structured(opts2, SYSTEM2, user, SCHEMA2, 16e3);
   const known = new Set(bcs.map((b) => b.id));
   const seen = /* @__PURE__ */ new Set();
   const steps = out.steps.filter((s) => known.has(s.bc) && !seen.has(s.bc) && seen.add(s.bc));
@@ -36417,56 +36431,103 @@ Write the plan.`;
 }
 
 // src/tools/index.ts
-import { existsSync as existsSync5, readFileSync as readFileSync6, writeFileSync as writeFileSync3, mkdirSync as mkdirSync2, rmSync } from "node:fs";
-import { dirname as dirname3 } from "node:path";
+import { existsSync as existsSync7, readFileSync as readFileSync7, writeFileSync as writeFileSync4, mkdirSync as mkdirSync4, rmSync } from "node:fs";
+import { dirname as dirname4 } from "node:path";
 
 // src/tools/files.ts
 var import_picomatch = __toESM(require_picomatch2(), 1);
-import { resolve as resolve2, relative, sep } from "node:path";
-var NO_READ = ["**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/.npmrc", "**/.yarnrc.yml", "**/id_rsa*", "**/.git/**", "**/.landbump/**"];
+import { existsSync as existsSync4, realpathSync } from "node:fs";
+import { dirname as dirname3, isAbsolute as isAbsolute2, relative, resolve as resolve2, sep } from "node:path";
+var NO_READ = ["**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/.npmrc", "**/.yarnrc.yml", "**/id_rsa*", "**/.git/**", "**/.git", "**/.landbump/**"];
+var NO_COMMIT = [...NO_READ, ".github/**", "landbump.config.json"];
 var NO_WRITE = [
-  ...NO_READ,
-  ".github/**",
-  "landbump.config.json",
+  ...NO_COMMIT,
   "**/package-lock.json",
   "**/pnpm-lock.yaml",
   "**/yarn.lock",
   "**/node_modules/**",
   "**/dist/**"
 ];
+var TEST_RUNNER_CONFIG = [
+  "**/vitest.config.*",
+  "**/vitest.workspace.*",
+  "**/vite.config.*",
+  "**/jest.config.*",
+  "**/.mocharc*",
+  "**/ava.config.*",
+  "**/playwright.config.*",
+  "**/karma.conf.*"
+];
 var PathRefused = class extends Error {
 };
+function realish(p) {
+  let head = p;
+  const tail = [];
+  while (!existsSync4(head)) {
+    const up = dirname3(head);
+    if (up === head) return p;
+    tail.unshift(head.slice(up.length).replace(/^[\\/]/, ""));
+    head = up;
+  }
+  return resolve2(realpathSync.native(head), ...tail);
+}
 function confine(root, path4) {
   if (typeof path4 !== "string" || !path4 || path4.includes("\0")) throw new PathRefused("A path is required.");
-  const abs = resolve2(root, path4);
-  const rel = relative(root, abs);
-  if (rel === "" || rel.startsWith("..") || resolve2(root, rel) !== abs) throw new PathRefused(`Outside the repository: ${path4}`);
-  return { abs, rel: rel.split(sep).join("/") };
+  if (isAbsolute2(path4) || /^[a-zA-Z]:/.test(path4)) throw new PathRefused(`Use a path relative to the repository: ${path4}`);
+  const realRoot = realpathSync.native(root);
+  const abs = resolve2(realRoot, path4);
+  const rel = relative(realRoot, abs);
+  if (rel === "" || rel.startsWith("..") || isAbsolute2(rel)) throw new PathRefused(`Outside the repository: ${path4}`);
+  const real = realish(abs);
+  const realRel = relative(realRoot, real);
+  if (realRel === "" || realRel.startsWith("..") || isAbsolute2(realRel)) throw new PathRefused(`Outside the repository (through a link): ${path4}`);
+  return { abs: real, rel: realRel.split(sep).join("/") };
 }
-function makeGuards(extraProtected = []) {
-  const noRead = (0, import_picomatch.default)(NO_READ, { dot: true });
-  const noWrite = (0, import_picomatch.default)([...NO_WRITE, ...extraProtected], { dot: true });
+var opts = { dot: true, nocase: true };
+var TEST_RUNNERS = ["vitest", "jest", "mocha", "ava", "@playwright/test", "karma"];
+function makeGuards(extraProtected = [], upgradingTestRunner = false) {
+  const noRead = (0, import_picomatch.default)(NO_READ, opts);
+  const noWrite = (0, import_picomatch.default)([...NO_WRITE, ...upgradingTestRunner ? [] : TEST_RUNNER_CONFIG, ...extraProtected], opts);
+  const noCommit = (0, import_picomatch.default)([...NO_COMMIT, ...extraProtected], opts);
   return {
     assertReadable(rel) {
       if (noRead(rel)) throw new PathRefused(`Not readable by landbump: ${rel}`);
     },
     assertWritable(rel) {
       if (noWrite(rel)) throw new PathRefused(`Protected path, landbump will not edit it: ${rel}`);
+    },
+    /** For files a check or install changed on disk: these never go into a commit. */
+    committable(rel) {
+      return !noCommit(rel);
     }
   };
 }
+var RUN_KEYS = ["scripts", "config", "husky", "simple-git-hooks", "lint-staged", "pre-commit"];
+var RUNNER_KEYS = ["jest", "vitest", "mocha", "ava", "c8", "nyc"];
+function assertPackageJsonEdit(before, after, upgradingTestRunner = false) {
+  let a;
+  let b;
+  try {
+    a = JSON.parse(before);
+    b = JSON.parse(after);
+  } catch {
+    throw new PathRefused("package.json must stay valid JSON.");
+  }
+  for (const key of [...RUN_KEYS, ...upgradingTestRunner ? [] : RUNNER_KEYS]) {
+    if (JSON.stringify(a[key]) !== JSON.stringify(b[key])) {
+      throw new PathRefused(`landbump will not change "${key}" in package.json: it decides what runs. Change dependencies with set_dependencies.`);
+    }
+  }
+}
 
 // src/sandbox/env.ts
+import { mkdirSync as mkdirSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import { homedir, tmpdir as tmpdir2 } from "node:os";
+import { join as join5 } from "node:path";
 var ALLOWED = /* @__PURE__ */ new Set([
   "PATH",
   "Path",
   "PATHEXT",
-  "HOME",
-  "USERPROFILE",
-  "HOMEDRIVE",
-  "HOMEPATH",
-  "APPDATA",
-  "LOCALAPPDATA",
   "TEMP",
   "TMP",
   "TMPDIR",
@@ -36499,13 +36560,18 @@ var ALLOWED = /* @__PURE__ */ new Set([
   "NVM_DIR",
   "VOLTA_HOME",
   "PNPM_HOME",
-  "XDG_CACHE_HOME",
-  "XDG_CONFIG_HOME",
-  "npm_config_cache",
-  "npm_config_registry",
-  "npm_config_userconfig"
+  "npm_config_registry"
 ]);
 var SECRET_SHAPE = /(KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTH|COOKIE|SESSION|PRIVATE)/i;
+var sandboxHome;
+function emptyHome() {
+  if (!sandboxHome) {
+    sandboxHome = join5(tmpdir2(), `landbump-home-${process.pid}`);
+    mkdirSync2(sandboxHome, { recursive: true });
+    writeFileSync2(join5(sandboxHome, ".gitconfig"), "");
+  }
+  return sandboxHome;
+}
 function checkEnv(source = process.env) {
   const env = {};
   for (const [k, v] of Object.entries(source)) {
@@ -36514,37 +36580,115 @@ function checkEnv(source = process.env) {
     if (SECRET_SHAPE.test(k)) continue;
     env[k] = v;
   }
+  const home = emptyHome();
+  env.HOME = home;
+  env.USERPROFILE = home;
+  env.XDG_CONFIG_HOME = join5(home, ".config");
+  env.APPDATA = join5(home, "AppData", "Roaming");
+  env.LOCALAPPDATA = join5(home, "AppData", "Local");
+  env.npm_config_cache = source.npm_config_cache ?? join5(homedir(), process.platform === "win32" ? "AppData/Local/npm-cache" : ".npm");
+  env.npm_config_userconfig = join5(home, ".npmrc");
+  env.GIT_CONFIG_GLOBAL = join5(home, ".gitconfig");
+  env.GIT_CONFIG_NOSYSTEM = "1";
   env.CI = env.CI ?? "true";
   env.FORCE_COLOR = "0";
   env.NO_COLOR = "1";
   return env;
 }
-var unshareWorks;
-async function canIsolateNetwork() {
+var probes = /* @__PURE__ */ new Map();
+async function probe(args) {
   if (process.platform !== "linux") return false;
-  if (unshareWorks !== void 0) return unshareWorks;
-  const r = await execFile("unshare", ["-rn", "true"], { cwd: process.cwd(), timeoutMs: 5e3 });
-  unshareWorks = r.code === 0;
-  return unshareWorks;
+  const key = args.join(" ");
+  if (!probes.has(key)) probes.set(key, (await execFile("unshare", [...args, "true"], { cwd: process.cwd(), timeoutMs: 5e3 })).code === 0);
+  return probes.get(key);
 }
-function withoutNetwork(command) {
-  return `unshare -rn sh -c '${command.replace(/'/g, `'\\''`)}'`;
+function canIsolateNetwork() {
+  return probe(["-rn"]);
+}
+function canIsolateProcesses() {
+  return probe(["-r", "--pid", "--fork", "--mount-proc"]);
+}
+var quote = (command) => `'${command.replace(/'/g, `'\\''`)}'`;
+async function runSandboxed(command, opts2) {
+  const flags = ["-r"];
+  if (await canIsolateProcesses()) flags.push("--pid", "--fork", "--mount-proc");
+  const cutNetwork = !opts2.network && await canIsolateNetwork();
+  if (opts2.requireNoNetwork && !cutNetwork) throw new Error('isolateNetwork is "on" but this machine cannot create a network namespace (unshare -rn).');
+  if (cutNetwork) flags.push("-n");
+  const wrapped = flags.length > 1 ? `unshare ${flags.join(" ")} sh -c ${quote(command)}` : command;
+  const r = await execShell(wrapped, { cwd: opts2.cwd, env: checkEnv(), timeoutMs: opts2.timeoutMs });
+  return { ...r, isolatedNetwork: cutNetwork };
 }
 
 // src/guard/test-guard.ts
 var import_picomatch2 = __toESM(require_picomatch2(), 1);
 
 // src/git/repo.ts
+import { createHash as createHash2 } from "node:crypto";
+import { existsSync as existsSync5, mkdirSync as mkdirSync3, readdirSync, readFileSync as readFileSync4, statSync } from "node:fs";
+import { tmpdir as tmpdir3 } from "node:os";
+import { isAbsolute as isAbsolute3, join as join6 } from "node:path";
 var GitError = class extends Error {
 };
-async function git(cwd, args, input) {
-  const r = await execFile("git", args, { cwd, input, timeoutMs: 12e4 });
+var noHooks;
+function safeConfig() {
+  if (!noHooks) {
+    noHooks = join6(tmpdir3(), `landbump-nohooks-${process.pid}`);
+    mkdirSync3(noHooks, { recursive: true });
+  }
+  return ["-c", `core.hooksPath=${noHooks}`, "-c", "core.fsmonitor=false"];
+}
+async function git(cwd, args, input, extra = []) {
+  const r = await execFile("git", [...safeConfig(), ...extra, ...args], { cwd, input, timeoutMs: 12e4 });
   if (r.code !== 0) throw new GitError(`git ${args.join(" ")} failed: ${r.stderr.trim() || r.stdout.trim()}`);
   return r.stdout;
 }
 async function tryGit(cwd, args) {
-  const r = await execFile("git", args, { cwd, timeoutMs: 12e4 });
+  const r = await execFile("git", [...safeConfig(), ...args], { cwd, timeoutMs: 12e4 });
   return r.code === 0 ? r.stdout : void 0;
+}
+async function gitFingerprint(cwd) {
+  const dirs = /* @__PURE__ */ new Set();
+  for (const flag of ["--git-dir", "--git-common-dir"]) {
+    const d = (await git(cwd, ["rev-parse", flag])).trim();
+    dirs.add(isAbsolute3(d) ? d : join6(cwd, d));
+  }
+  const h = createHash2("sha256");
+  for (const dir of [...dirs].sort()) {
+    for (const f of ["config", "config.worktree", "info/attributes", "commondir"]) {
+      const p = join6(dir, f);
+      h.update(p).update("\0").update(existsSync5(p) ? readFileSync4(p) : "").update("\0");
+    }
+    const hooks = join6(dir, "hooks");
+    if (existsSync5(hooks)) for (const f of readdirSync(hooks).sort()) h.update(`hook ${f} ${statSync(join6(hooks, f)).size}
+`);
+  }
+  return h.digest("hex");
+}
+var RepositoryTampered = class extends Error {
+};
+async function assertGitUnchanged(cwd, expected) {
+  if (await gitFingerprint(cwd) !== expected) {
+    throw new RepositoryTampered("The repository's git configuration or hooks changed during the run (a check or a script did it). landbump stopped before committing or pushing.");
+  }
+}
+var HEADER_KEY = "http.https://github.com/.extraheader";
+var pushHeader;
+async function takePushCredentials(cwd) {
+  const stored = (await tryGit(cwd, ["config", "--local", "--get-all", HEADER_KEY]))?.trim();
+  const token = process.env.LANDBUMP_GITHUB_TOKEN;
+  if (stored) {
+    pushHeader = stored.split("\n")[0];
+    await git(cwd, ["config", "--local", "--unset-all", HEADER_KEY]);
+  } else if (token) {
+    pushHeader = `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString("base64")}`;
+  }
+  return async () => {
+    if (stored) await tryGit(cwd, ["config", "--local", HEADER_KEY, stored.split("\n")[0]]);
+  };
+}
+function pushConfig() {
+  return pushHeader ? ["-c", `${HEADER_KEY}=${pushHeader}`] : [];
 }
 async function repoRoot(cwd) {
   return (await git(cwd, ["rev-parse", "--show-toplevel"])).trim();
@@ -36567,10 +36711,16 @@ async function isClean(cwd) {
 async function createBranch(cwd, name) {
   await git(cwd, ["switch", "-c", name]);
 }
-async function commitAll(cwd, message) {
+async function commitAll(cwd, message, allowed = () => true) {
   await git(cwd, ["add", "-A"]);
-  if ((await git(cwd, ["diff", "--cached", "--name-only"])).trim() === "") return void 0;
-  await git(cwd, ["-c", "user.name=landbump", "-c", "user.email=landbump@users.noreply.github.com", "commit", "-q", "-F", "-"], message);
+  const staged = (await git(cwd, ["diff", "--cached", "--name-only", "--no-renames"])).split("\n").filter(Boolean);
+  const refused = staged.filter((p) => !allowed(p));
+  if (refused.length) {
+    await git(cwd, ["reset", "--quiet"]);
+    throw new RepositoryTampered(`A check or script changed files landbump never commits: ${refused.join(", ")}. landbump stopped before committing.`);
+  }
+  if (!staged.length) return void 0;
+  await git(cwd, ["-c", "user.name=landbump", "-c", "user.email=landbump@users.noreply.github.com", "commit", "-q", "--no-verify", "-F", "-"], message);
   return headSha(cwd);
 }
 async function changedFiles(cwd, base) {
@@ -36600,11 +36750,35 @@ async function remoteSlug(cwd) {
 }
 
 // src/guard/test-guard.ts
-import { readFileSync as readFileSync4, existsSync as existsSync4 } from "node:fs";
-import { join as join5 } from "node:path";
+import { readFileSync as readFileSync5, existsSync as existsSync6 } from "node:fs";
+import { join as join7 } from "node:path";
 var EMPTY2 = { tests: 0, skipped: 0, only: 0, assertions: 0, strongMatchers: 0, weakMatchers: 0 };
 function stripComments(src) {
-  return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
+  let out = "";
+  let i = 0;
+  while (i < src.length) {
+    const c2 = src[i];
+    const n = src[i + 1];
+    if (c2 === "/" && n === "/") {
+      while (i < src.length && src[i] !== "\n") i++;
+    } else if (c2 === "/" && n === "*") {
+      const end = src.indexOf("*/", i + 2);
+      i = end === -1 ? src.length : end + 2;
+    } else if (c2 === '"' || c2 === "'" || c2 === "`") {
+      out += c2 + c2;
+      i++;
+      while (i < src.length && src[i] !== c2) {
+        if (src[i] === "\\") i++;
+        else if (c2 !== "`" && src[i] === "\n") break;
+        i++;
+      }
+      i++;
+    } else {
+      out += c2;
+      i++;
+    }
+  }
+  return out;
 }
 var count2 = (src, re2) => (src.match(re2) ?? []).length;
 var WEAK = /\.(toBeDefined|toBeTruthy|toBeFalsy|toBeUndefined|toBeNull|toBeNaN)\s*\(\s*\)|\.not\.toThrow\s*\(\s*\)|\.(ok|exists)\s*\(/g;
@@ -36634,7 +36808,9 @@ function add(a, b) {
     weakMatchers: a.weakMatchers + b.weakMatchers
   };
 }
-var SCRIPT_KEYS_WATCHED = ["test", "lint", "typecheck", "build", "check", "ci"];
+var RUN_KEYS2 = ["scripts", "config", "husky", "simple-git-hooks", "lint-staged", "pre-commit"];
+var RUNNER_KEYS2 = ["jest", "vitest", "mocha", "ava", "c8", "nyc"];
+var RUNNER_CONFIG = /(^|\/)((vitest|vite|jest|karma|playwright|ava)\.(config|workspace)\.[cm]?[jt]s(on)?|\.mocharc(\.[a-z]+)?)$/i;
 async function runTestGuard(input) {
   const { cwd, base } = input;
   const isTest = (0, import_picomatch2.default)(input.testGlobs, { dot: true });
@@ -36660,8 +36836,11 @@ async function runTestGuard(input) {
         if (now !== void 0 && /@ts-nocheck/.test(now) && !/@ts-nocheck/.test(was)) failures.push(`@ts-nocheck added: ${f.path}`);
         const sup2 = suppressionsAdded(was, now ?? "");
         if (sup2 > 0) notices.push(`${sup2} type/lint suppression(s) added: ${f.path}`);
-        if (f.path === "package.json" && now) scriptChanges(was, now, failures);
-        if (/^(vitest|jest|karma|playwright|mocha)\.config\.|^\.mocharc|^jest\.config/.test(f.path)) notices.push(`Test runner config changed: ${f.path} (check that no tests were excluded)`);
+        if (/(^|\/)package\.json$/.test(f.path) && now) packageJsonChanges(f.path, was, now, failures, input.upgradingTestRunner ? notices : failures);
+        if (RUNNER_CONFIG.test(f.path) || RUNNER_CONFIG.test(oldPath)) {
+          (input.upgradingTestRunner ? notices : failures).push(`Test runner config changed: ${f.path} (a config can exclude tests without touching a test file)`);
+        }
+        if (/(^|\/)tsconfig[^/]*\.json$/i.test(f.path)) tsconfigChanges(f.path, was, now ?? "", failures);
       }
       continue;
     }
@@ -36690,27 +36869,53 @@ async function runTestGuard(input) {
   if (input.passedBefore !== void 0 && input.passedAfter !== void 0 && input.passedAfter < input.passedBefore) {
     failures.push(`Fewer tests passed: ${input.passedBefore} before, ${input.passedAfter} after`);
   }
+  if (input.passedBefore !== void 0 && input.passedAfter === void 0) {
+    failures.push(`The test run no longer reports how many tests passed (${input.passedBefore} before): it cannot be compared`);
+  }
   return { ok: failures.length === 0, failures, notices, before, after, testFilesChanged, passedBefore: input.passedBefore, passedAfter: input.passedAfter };
 }
 function readCurrent(cwd, path4) {
-  const p = join5(cwd, path4);
-  return existsSync4(p) ? readFileSync4(p, "utf8") : void 0;
+  const p = join7(cwd, path4);
+  return existsSync6(p) ? readFileSync5(p, "utf8") : void 0;
 }
 function suppressionsAdded(was, now) {
   const re2 = /@ts-ignore|@ts-expect-error|eslint-disable|\bas any\b|: any\b/g;
   return Math.max(0, count2(now, re2) - count2(was, re2));
 }
-function scriptChanges(was, now, failures) {
+function packageJsonChanges(path4, was, now, failures, runnerOut) {
+  let a;
+  let b;
   try {
-    const a = JSON.parse(was || "{}").scripts ?? {};
-    const b = JSON.parse(now).scripts ?? {};
-    for (const k of /* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b)])) {
-      if (!SCRIPT_KEYS_WATCHED.some((w) => k === w || k.startsWith(w + ":"))) continue;
-      if (a[k] !== b[k]) failures.push(`package.json script "${k}" changed: ${JSON.stringify(a[k])} \u2192 ${JSON.stringify(b[k])} (checks must run what a person wrote)`);
-    }
+    a = JSON.parse(was || "{}");
+    b = JSON.parse(now);
   } catch {
-    failures.push("package.json is not valid JSON after the run");
+    failures.push(`${path4} is not valid JSON after the run`);
+    return;
   }
+  const scriptsA = a.scripts ?? {};
+  const scriptsB = b.scripts ?? {};
+  for (const k of /* @__PURE__ */ new Set([...Object.keys(scriptsA), ...Object.keys(scriptsB)])) {
+    if (scriptsA[k] !== scriptsB[k]) failures.push(`${path4} script "${k}" changed: ${JSON.stringify(scriptsA[k])} \u2192 ${JSON.stringify(scriptsB[k])} (checks must run what a person wrote)`);
+  }
+  for (const k of RUN_KEYS2.filter((k2) => k2 !== "scripts")) {
+    if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) failures.push(`${path4} "${k}" changed (it decides what runs)`);
+  }
+  for (const k of RUNNER_KEYS2) {
+    if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) runnerOut.push(`${path4} "${k}" changed (test runner configuration)`);
+  }
+}
+function tsconfigChanges(path4, was, now, failures) {
+  const read = (t) => {
+    try {
+      const j = JSON.parse(t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"])\/\/.*$/gm, "$1").replace(/,(\s*[}\]])/g, "$1").trim() || "{}");
+      return JSON.stringify([j.include, j.exclude, j.files]);
+    } catch {
+      return void 0;
+    }
+  };
+  const a = read(was);
+  const b = read(now);
+  if (a !== void 0 && b !== void 0 && a !== b) failures.push(`${path4}: include/exclude/files changed (which files are compiled)`);
 }
 function parsePassedCount(output) {
   const clean = output.replace(/\x1b\[[0-9;]*m/g, "");
@@ -36729,15 +36934,13 @@ async function runCheck(name, cwd, config, meter) {
   if (!command) throw new Error(`No "${name}" check is configured.`);
   meter?.assert("check");
   meter?.addCheckRun();
-  const isolate = name !== "install" && config.isolateNetwork !== "off" && (config.isolateNetwork === "on" || await canIsolateNetwork());
-  if (config.isolateNetwork === "on" && !await canIsolateNetwork()) {
-    throw new Error('isolateNetwork is "on" but this machine cannot create a network namespace (unshare -rn).');
-  }
-  const r = await execShell(isolate ? withoutNetwork(command) : command, {
+  const r = await runSandboxed(command, {
     cwd,
-    env: checkEnv(),
+    network: name === "install" || config.isolateNetwork === "off",
+    requireNoNetwork: name !== "install" && config.isolateNetwork === "on",
     timeoutMs: name === "install" ? 15 * 6e4 : 10 * 6e4
   });
+  const isolate = r.isolatedNetwork;
   const output = (r.stdout + (r.stderr ? "\n" + r.stderr : "")).replace(/\x1b\[[0-9;]*m/g, "");
   return {
     name,
@@ -36761,17 +36964,17 @@ function configuredChecks(config) {
 }
 
 // src/tools/deps.ts
-import { readFileSync as readFileSync5, writeFileSync as writeFileSync2 } from "node:fs";
-import { join as join6 } from "node:path";
+import { readFileSync as readFileSync6, writeFileSync as writeFileSync3 } from "node:fs";
+import { join as join8 } from "node:path";
 async function applyDependencies(cwd, config, changes) {
-  const file = join6(cwd, "package.json");
-  const text = readFileSync5(file, "utf8");
+  const file = join8(cwd, "package.json");
+  const text = readFileSync6(file, "utf8");
   const indent = /^\{\r?\n([ \t]+)"/.exec(text)?.[1] ?? "  ";
   const next = writeDependencies(JSON.parse(text), changes);
-  writeFileSync2(file, JSON.stringify(next, null, indent) + (text.endsWith("\n") ? "\n" : ""));
+  writeFileSync3(file, JSON.stringify(next, null, indent) + (text.endsWith("\n") ? "\n" : ""));
   const command = config.checks.install ?? (config.packageManager === "npm" ? "npm install --no-audit --no-fund" : `${config.packageManager} install`);
-  const r = await execShell(command, { cwd, env: checkEnv(), timeoutMs: 15 * 6e4 });
-  if (r.code !== 0) writeFileSync2(file, text);
+  const r = await runSandboxed(command, { cwd, network: true, timeoutMs: 15 * 6e4 });
+  if (r.code !== 0) writeFileSync3(file, text);
   return { code: r.code, output: r.stdout + "\n" + r.stderr, command };
 }
 function describeChanges(changes) {
@@ -36827,14 +37030,14 @@ function need(input, key, type) {
 async function runTool(ctx, name, raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { kind: "result", content: "INVALID_JSON: tool input must be an object", isError: true };
   const input = raw;
-  const guards = makeGuards(ctx.config.protectedPaths);
+  const guards = makeGuards(ctx.config.protectedPaths, ctx.upgradingTestRunner);
   try {
     switch (name) {
       case "read_file": {
         const { abs, rel } = confine(ctx.cwd, need(input, "path", "string"));
         guards.assertReadable(rel);
-        if (!existsSync5(abs)) return { kind: "result", content: `No such file: ${rel}`, isError: true };
-        const lines = readFileSync6(abs, "utf8").split("\n");
+        if (!existsSync7(abs)) return { kind: "result", content: `No such file: ${rel}`, isError: true };
+        const lines = readFileSync7(abs, "utf8").split("\n");
         const start = Math.max(1, need(input, "startLine", "int?") ?? 1);
         const end = Math.min(lines.length, need(input, "endLine", "int?") ?? lines.length);
         const body = lines.slice(start - 1, end).map((l, i) => `${String(start + i).padStart(5)}  ${l}`).join("\n");
@@ -36864,8 +37067,8 @@ ${body}`, 6e4) };
         guards.assertWritable(rel);
         const oldText = need(input, "oldText", "string");
         const newText = need(input, "newText", "string");
-        if (!existsSync5(abs)) return { kind: "result", content: `No such file: ${rel}`, isError: true };
-        const text = readFileSync6(abs, "utf8");
+        if (!existsSync7(abs)) return { kind: "result", content: `No such file: ${rel}`, isError: true };
+        const text = readFileSync7(abs, "utf8");
         const crlf = text.includes("\r\n");
         const norm = crlf ? text.replace(/\r\n/g, "\n") : text;
         const n = norm.split(oldText).length - 1;
@@ -36873,22 +37076,25 @@ ${body}`, 6e4) };
         if (n > 1) return { kind: "result", content: `oldText occurs ${n} times in ${rel}; include more context so it is unique.`, isError: true };
         let next = norm.replace(oldText, () => newText);
         if (crlf) next = next.replace(/\n/g, "\r\n");
-        writeFileSync3(abs, next);
+        if (/(^|\/)package\.json$/i.test(rel)) assertPackageJsonEdit(text, next, ctx.upgradingTestRunner);
+        writeFileSync4(abs, next);
         ctx.filesTouched.add(rel);
         return { kind: "result", content: `Edited ${rel}.` };
       }
       case "write_file": {
         const { abs, rel } = confine(ctx.cwd, need(input, "path", "string"));
         guards.assertWritable(rel);
-        mkdirSync2(dirname3(abs), { recursive: true });
-        writeFileSync3(abs, need(input, "content", "string"));
+        const content = need(input, "content", "string");
+        if (/(^|\/)package\.json$/i.test(rel)) assertPackageJsonEdit(existsSync7(abs) ? readFileSync7(abs, "utf8") : "{}", content, ctx.upgradingTestRunner);
+        mkdirSync4(dirname4(abs), { recursive: true });
+        writeFileSync4(abs, content);
         ctx.filesTouched.add(rel);
         return { kind: "result", content: `Wrote ${rel}.` };
       }
       case "delete_file": {
         const { abs, rel } = confine(ctx.cwd, need(input, "path", "string"));
         guards.assertWritable(rel);
-        if (!existsSync5(abs)) return { kind: "result", content: `No such file: ${rel}`, isError: true };
+        if (!existsSync7(abs)) return { kind: "result", content: `No such file: ${rel}`, isError: true };
         rmSync(abs);
         ctx.filesTouched.add(rel);
         return { kind: "result", content: `Deleted ${rel}.` };
@@ -36927,7 +37133,9 @@ ${clip(r.output, 8e3)}`, isError: r.code !== 0 };
         const deps = readPackageJson(ctx.cwd);
         if (!deps.dependencies?.[pkg] && !deps.devDependencies?.[pkg]) return { kind: "result", content: `${pkg} is not a dependency.`, isError: true };
         const cmd = removeCommand(ctx.config.packageManager, pkg);
-        const r = await execShell(cmd, { cwd: ctx.cwd, env: checkEnv(), timeoutMs: 15 * 6e4 });
+        ctx.meter.assert("check");
+        ctx.meter.addCheckRun();
+        const r = await runSandboxed(cmd, { cwd: ctx.cwd, network: true, timeoutMs: 15 * 6e4 });
         return { kind: "result", content: `${cmd}
 exit ${r.code}
 ${clip(r.stdout + "\n" + r.stderr, 4e3)}`, isError: r.code !== 0 };
@@ -36936,8 +37144,10 @@ ${clip(r.stdout + "\n" + r.stderr, 4e3)}`, isError: r.code !== 0 };
         const id = need(input, "id", "string");
         const mod = ctx.codemods.find((c2) => c2.id === id);
         if (!mod) throw new BadInput(`Unknown codemod "${id}"`);
-        if (mod.needsFile && !existsSync5(confine(ctx.cwd, mod.needsFile).abs)) return { kind: "result", content: `${id} needs ${mod.needsFile}, which this project does not have.`, isError: true };
-        const r = await execShell(mod.command, { cwd: ctx.cwd, env: checkEnv(), timeoutMs: 10 * 6e4 });
+        if (mod.needsFile && !existsSync7(confine(ctx.cwd, mod.needsFile).abs)) return { kind: "result", content: `${id} needs ${mod.needsFile}, which this project does not have.`, isError: true };
+        ctx.meter.assert("check");
+        ctx.meter.addCheckRun();
+        const r = await runSandboxed(mod.command, { cwd: ctx.cwd, network: true, timeoutMs: 10 * 6e4 });
         ctx.log.dim(`    codemod ${id} \u2192 ${r.code === 0 ? "ok" : "failed"}`);
         if (r.code === 0) ctx.codemodsRun.push(id);
         return { kind: "result", content: `${mod.command}
@@ -36961,9 +37171,9 @@ ${clip(r.stdout + "\n" + r.stderr, 8e3)}`, isError: r.code !== 0 };
 
 // src/agent/loop.ts
 var EditSession = class {
-  constructor(ctx, opts, system, tools) {
+  constructor(ctx, opts2, system, tools) {
     this.ctx = ctx;
-    this.opts = opts;
+    this.opts = opts2;
     this.system = system;
     this.tools = tools;
   }
@@ -37030,7 +37240,7 @@ var PushRefused = class extends Error {
 };
 async function pushBranch(cwd, branch, defaultBranch2) {
   assertPushable(branch, defaultBranch2);
-  await git(cwd, ["push", "--porcelain", "origin", `HEAD:refs/heads/${branch}`]);
+  await git(cwd, ["push", "--porcelain", "--no-verify", "origin", `HEAD:refs/heads/${branch}`], void 0, pushConfig());
 }
 var NEVER = /* @__PURE__ */ new Set(["main", "master", "trunk", "develop", "production", "release"]);
 function assertPushable(branch, defaultBranch2) {
@@ -37241,16 +37451,29 @@ async function advisoryTarget(root, ghsa) {
 var VERSION3 = "0.1.0";
 
 // src/run.ts
-async function upgrade(opts) {
-  const root = await repoRoot(opts.cwd);
-  const config = loadConfig(root, opts.config ?? {});
-  const log = new RunLog(opts.quiet);
+async function upgrade(opts2) {
+  const root = await repoRoot(opts2.cwd);
+  const restoreCredentials = await takePushCredentials(root);
+  try {
+    return await runUpgrade(opts2, root, await gitFingerprint(root));
+  } finally {
+    await restoreCredentials();
+  }
+}
+async function runUpgrade(opts2, root, gitPrint) {
+  const guards = makeGuards(loadConfig(root, opts2.config ?? {}).protectedPaths);
+  const commit = async (message) => {
+    await assertGitUnchanged(root, gitPrint);
+    return commitAll(root, message, (p) => guards.committable(p));
+  };
+  const config = loadConfig(root, opts2.config ?? {});
+  const log = new RunLog(opts2.quiet);
   const meter = new BudgetMeter(config.budget);
   const id = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-").slice(0, 19) + "-" + randomBytes(3).toString("hex");
-  const runDir = join7(root, ".landbump", "runs", id);
-  mkdirSync3(runDir, { recursive: true });
+  const runDir = join9(root, ".landbump", "runs", id);
+  mkdirSync5(runDir, { recursive: true });
   ensureIgnored(root);
-  setCacheDir(join7(root, ".landbump", "cache"));
+  setCacheDir(join9(root, ".landbump", "cache"));
   allowHosts(registryHosts());
   const modelOpts = { model: config.model, effort: config.effort, meter };
   let pkg;
@@ -37258,15 +37481,15 @@ async function upgrade(opts) {
   let takeover;
   let takeoverRef;
   let advisory;
-  if (opts.takeoverUrl) {
-    takeoverRef = parsePrUrl(opts.takeoverUrl);
+  if (opts2.takeoverUrl) {
+    takeoverRef = parsePrUrl(opts2.takeoverUrl);
     takeover = await getPullRequest(takeoverRef.owner, takeoverRef.repo, takeoverRef.number);
     if (!config.takeoverAuthors.includes(takeover.user.login)) throw new Error(`Refusing to take over a PR by ${takeover.user.login}; landbump only finishes PRs by ${config.takeoverAuthors.join(", ")}.`);
     if (takeover.head.repo?.full_name !== takeover.base.repo.full_name) throw new Error("Refusing to take over a PR from a fork.");
     if (takeover.state !== "open") throw new Error("That PR is not open.");
     let parsed = parseBotTitle(takeover.title);
     if (!parsed?.to) {
-      await git(root, ["fetch", "--quiet", "origin", takeover.head.ref, takeover.base.ref]);
+      await git(root, ["fetch", "--quiet", "origin", takeover.head.ref, takeover.base.ref], void 0, pushConfig());
       const side = async (ref) => JSON.parse(await tryGit(root, ["show", `origin/${ref}:package.json`]) ?? "{}");
       const main2 = mainBump(takeover.title, bumpedDependencies(await side(takeover.base.ref), await side(takeover.head.ref)));
       if (main2) parsed = { pkg: main2.pkg, to: main2.to.replace(/^[\^~>=v\s]+/, "") };
@@ -37274,18 +37497,18 @@ async function upgrade(opts) {
     if (!parsed) throw new Error(`Cannot tell which package the PR bumps: "${takeover.title}"`);
     pkg = parsed.pkg;
     wanted = parsed.to;
-  } else if (opts.advisory) {
-    const adv = await advisoryTarget(opts.cwd, opts.advisory);
+  } else if (opts2.advisory) {
+    const adv = await advisoryTarget(opts2.cwd, opts2.advisory);
     advisory = { ghsa: adv.ghsa, url: adv.url, severity: adv.severity, summary: adv.summary };
     pkg = adv.pkg;
     wanted = adv.fixedIn;
   } else {
-    if (!opts.spec) throw new Error("Name a package, for example: landbump upgrade react@19");
-    const at = opts.spec.lastIndexOf("@");
-    pkg = at > 0 ? opts.spec.slice(0, at) : opts.spec;
-    wanted = at > 0 ? opts.spec.slice(at + 1) : void 0;
+    if (!opts2.spec) throw new Error("Name a package, for example: landbump upgrade react@19");
+    const at = opts2.spec.lastIndexOf("@");
+    pkg = at > 0 ? opts2.spec.slice(0, at) : opts2.spec;
+    wanted = at > 0 ? opts2.spec.slice(at + 1) : void 0;
   }
-  if (!opts.dryRun && !await isClean(root)) throw new Error("The working tree has uncommitted changes. Commit or stash them first.");
+  if (!opts2.dryRun && !await isClean(root)) throw new Error("The working tree has uncommitted changes. Commit or stash them first.");
   const base = takeover ? takeover.base.ref : await defaultBranch(root);
   const startBranch = (await tryGit(root, ["rev-parse", "--abbrev-ref", "HEAD"]))?.trim() ?? base;
   const info = await packageInfo(pkg);
@@ -37294,7 +37517,7 @@ async function upgrade(opts) {
   if (compareSemver(to, from) <= 0) throw new Error(`${pkg} is already at ${from}; nothing to upgrade to (${to}).`);
   const isDev = !!readPackageJson(root).devDependencies?.[pkg];
   const checks = configuredChecks(config);
-  log.cmd(`$ npx landbump ${takeover ? `takeover ${opts.takeoverUrl}` : advisory ? `upgrade --fix-advisory ${opts.advisory}` : `upgrade ${opts.spec}`}${opts.dryRun ? " --dry-run" : ""}`);
+  log.cmd(`$ npx landbump ${takeover ? `takeover ${opts2.takeoverUrl}` : advisory ? `upgrade --fix-advisory ${opts2.advisory}` : `upgrade ${opts2.spec}`}${opts2.dryRun ? " --dry-run" : ""}`);
   log.blank();
   log.head(`\u25C6 landbump ${VERSION3} \xB7 ${pkg} ${from} \u2192 ${to} \xB7 budget ${formatUsd(config.budget.maxCostUsd)}`);
   const result = {
@@ -37303,7 +37526,7 @@ async function upgrade(opts) {
     pkg,
     from,
     to,
-    mode: opts.mode ?? (takeover ? "takeover" : "upgrade"),
+    mode: opts2.mode ?? (takeover ? "takeover" : "upgrade"),
     repo: await remoteSlug(root).then((s) => s && `${s.owner}/${s.repo}`) ?? root,
     branch: takeover ? takeover.head.ref : branchName(pkg, to),
     base,
@@ -37332,7 +37555,7 @@ async function upgrade(opts) {
     result.turns = meter.turns;
     result.checkRuns = meter.checkRuns;
     result.ms = meter.elapsedMs();
-    writeFileSync4(join7(runDir, "run.json"), JSON.stringify(result, null, 2));
+    writeFileSync5(join9(runDir, "run.json"), JSON.stringify(result, null, 2));
     return result;
   };
   let t = Date.now();
@@ -37368,8 +37591,8 @@ async function upgrade(opts) {
       log.plan(`  ${String(i + 1).padEnd(2)} ${p.bc.padEnd(8)} ${trim(bc.title, 38).padEnd(38)} ${p.files.length} file${p.files.length === 1 ? "" : "s"}`);
     });
     if (change.length === 0) log.plan("  (nothing in this project is affected)");
-    writeFileSync4(join7(runDir, "plan.json"), JSON.stringify({ breakingChanges: bcs, plan, hits: Object.fromEntries(hits) }, null, 2));
-    if (opts.dryRun) {
+    writeFileSync5(join9(runDir, "plan.json"), JSON.stringify({ breakingChanges: bcs, plan, hits: Object.fromEntries(hits) }, null, 2));
+    if (opts2.dryRun) {
       log.blank();
       log.dim(`  dry run: nothing changed. Plan saved to .landbump/runs/${id}/plan.json \xB7 ${formatUsd(meter.costUsd)}`);
       result.stoppedBy = "dry run";
@@ -37377,7 +37600,7 @@ async function upgrade(opts) {
     }
     log.blank();
     if (takeover) {
-      await git(root, ["fetch", "--quiet", "origin", takeover.head.ref, base]);
+      await git(root, ["fetch", "--quiet", "origin", takeover.head.ref, base], void 0, pushConfig());
       await git(root, ["switch", "--quiet", "--detach", `origin/${base}`]);
     }
     const baseline = /* @__PURE__ */ new Map();
@@ -37386,7 +37609,7 @@ async function upgrade(opts) {
     const baseSha = await headSha(root);
     log.dim(`  baseline on ${base}: ${checks.map((c2) => `${baseline.get(c2).ok ? "\u2713" : "\u2717"} ${c2}`).join("  ")}`);
     if (takeover) {
-      await git(root, ["switch", "--quiet", "-C", takeover.head.ref, `origin/${takeover.head.ref}`]);
+      await git(root, ["switch", "--quiet", "--no-track", "-C", takeover.head.ref, `origin/${takeover.head.ref}`]);
       if (config.checks.install) await runCheck("install", root, config, meter);
     } else {
       await createBranch(root, result.branch);
@@ -37398,12 +37621,12 @@ async function upgrade(opts) {
       bumpOk = r.code === 0;
       log.dim(`    set ${bumps.map((b) => b.spec).join(" ")} \u2192 ${bumpOk ? "ok" : "failed"}`);
     }
-    const bumpSha = await commitAll(root, `chore(deps): upgrade ${pkg} ${from} \u2192 ${to}
+    const bumpSha = await commit(`chore(deps): upgrade ${pkg} ${from} \u2192 ${to}
 
 ${bumps.map((b) => b.spec).join("\n")}
 
 landbump ${VERSION3}`);
-    const ctx = { cwd: root, config, meter, log, codemods, checkResults: [], filesTouched: /* @__PURE__ */ new Set(), codemodsRun: [] };
+    const ctx = { cwd: root, config, meter, log, codemods, checkResults: [], filesTouched: /* @__PURE__ */ new Set(), codemodsRun: [], upgradingTestRunner: TEST_RUNNERS.includes(pkg) };
     const session = new EditSession(ctx, modelOpts, systemPrompt(pkg, from, to, bcs, plan, config, bumpOk, bumps.map((b) => b.spec)), toolDefinitions(config, codemods));
     let lastTypecheck = "";
     const typeErrors = async () => {
@@ -37420,7 +37643,7 @@ After the version bump, typecheck reports (the whole list, for every step):
 ${lastTypecheck.slice(0, 8e3)}` : "";
     if (!bumpOk) {
       const out = await session.runStep("The package manager could not install the new versions (see the bump list above). First make `install` pass \u2014 usually by bumping a companion package that pins the old major \u2014 then call step_done.");
-      const sha = await commitAll(root, `fix(deps): make install pass with ${pkg} ${to}`);
+      const sha = await commit(`fix(deps): make install pass with ${pkg} ${to}`);
       result.fixes.push({ summary: out.done ? out.summary : `Install still failing: ${out.reason}`, commit: sha });
     }
     for (const [i, p] of change.entries()) {
@@ -37446,7 +37669,7 @@ Make this change only. Then call step_done.`;
         result.steps.push({ bc: p.bc, title: bc.title, status: "failed", summary: out.reason, files: [] });
         continue;
       }
-      const sha = await commitAll(root, `fix(${p.bc}): ${bc.title}
+      const sha = await commit(`fix(${p.bc}): ${bc.title}
 
 ${out.summary}
 
@@ -37475,7 +37698,7 @@ ${c2.output}`).join("\n\n");
 ${report}
 
 Fix the code so they pass. Do not delete, skip or loosen tests, and do not change check scripts. Use run_check to confirm, then call step_done.`);
-      const sha = await commitAll(root, `fix: make ${failing.map((c2) => c2.name).join(", ")} pass on ${pkg} ${to}
+      const sha = await commit(`fix: make ${failing.map((c2) => c2.name).join(", ")} pass on ${pkg} ${to}
 
 ${out.done ? out.summary : out.reason}
 
@@ -37496,7 +37719,7 @@ landbump ${VERSION3}`);
     const testLine = result.checks.find((c2) => c2.name === "test");
     log.blank();
     emitChecks(log, result.checks);
-    const guard = await runTestGuard({ cwd: root, base: baseSha, testGlobs: config.testFiles, passedBefore: testLine?.passedBefore, passedAfter: testLine?.passedAfter });
+    const guard = await runTestGuard({ cwd: root, base: baseSha, testGlobs: config.testFiles, passedBefore: testLine?.passedBefore, passedAfter: testLine?.passedAfter, upgradingTestRunner: TEST_RUNNERS.includes(pkg) });
     result.guard = guard;
     if (guard.ok) log.ok(`test guard  ${guard.before.tests - Math.min(guard.before.tests, guard.after.tests)} removed \xB7 ${Math.max(0, guard.after.skipped - guard.before.skipped)} skipped \xB7 0 assertions loosened`);
     else for (const f of guard.failures) log.bad(`test guard  ${f}`);
@@ -37520,18 +37743,19 @@ landbump ${VERSION3}`);
   result.ms = meter.elapsedMs();
   const title = prTitle(result);
   const body = prBody(result);
-  writeFileSync4(join7(runDir, "PR.md"), `# ${title}
+  writeFileSync5(join9(runDir, "PR.md"), `# ${title}
 
 ${body}
 `);
   const hasCommits = (await tryGit(root, ["rev-list", "--count", `${base}..HEAD`]))?.trim() !== "0";
-  if (opts.local || !hasCommits) {
-    log.land(`${opts.local ? "Local run" : "Nothing committed"}: PR text in .landbump/runs/${id}/PR.md \xB7 branch ${result.branch}`);
+  if (opts2.local || !hasCommits) {
+    log.land(`${opts2.local ? "Local run" : "Nothing committed"}: PR text in .landbump/runs/${id}/PR.md \xB7 branch ${result.branch}`);
   } else {
     const slug = await remoteSlug(root);
     if (!slug) throw new Error("No GitHub remote named origin; use --local.");
+    await assertGitUnchanged(root, gitPrint);
     await pushBranch(root, result.branch, base);
-    const pr = await publish(slug, result, takeover ? { number: takeover.number, title: takeover.title, html_url: takeover.html_url } : void 0, opts.ciWorkflow);
+    const pr = await publish(slug, result, takeover ? { number: takeover.number, title: takeover.title, html_url: takeover.html_url } : void 0, opts2.ciWorkflow);
     result.prUrl = pr.url;
     log.land(takeover ? `Pushed to ${takeover.head.ref} and reported on #${pr.number}` : `Opened #${pr.number}  ${title}`);
   }
@@ -37556,8 +37780,8 @@ async function discardChanges(root) {
   await git(root, ["clean", "-fdq"]);
 }
 function currentVersion(root, pkg, info) {
-  const installed = join7(root, "node_modules", pkg, "package.json");
-  if (existsSync6(installed)) return JSON.parse(readFileSync7(installed, "utf8")).version;
+  const installed = join9(root, "node_modules", pkg, "package.json");
+  if (existsSync8(installed)) return JSON.parse(readFileSync8(installed, "utf8")).version;
   const json = readPackageJson(root);
   const range = json.dependencies?.[pkg] ?? json.devDependencies?.[pkg];
   if (!range) throw new Error(`${pkg} is not a dependency of this project.`);
@@ -37602,14 +37826,14 @@ function branchName(pkg, to) {
   return `landbump/${pkg.replace(/^@/, "").replace(/\//g, "-")}-${to}`;
 }
 function ensureIgnored(root) {
-  const gi = join7(root, ".gitignore");
-  const text = existsSync6(gi) ? readFileSync7(gi, "utf8") : "";
+  const gi = join9(root, ".gitignore");
+  const text = existsSync8(gi) ? readFileSync8(gi, "utf8") : "";
   if (/^\/?\.landbump\/?$/m.test(text)) return;
-  const exclude = join7(root, ".git", "info", "exclude");
-  if (existsSync6(join7(root, ".git"))) {
-    mkdirSync3(join7(root, ".git", "info"), { recursive: true });
-    const ex = existsSync6(exclude) ? readFileSync7(exclude, "utf8") : "";
-    if (!/^\.landbump\/?$/m.test(ex)) writeFileSync4(exclude, ex + (ex.endsWith("\n") || !ex ? "" : "\n") + ".landbump/\n");
+  const exclude = join9(root, ".git", "info", "exclude");
+  if (existsSync8(join9(root, ".git"))) {
+    mkdirSync5(join9(root, ".git", "info"), { recursive: true });
+    const ex = existsSync8(exclude) ? readFileSync8(exclude, "utf8") : "";
+    if (!/^\.landbump\/?$/m.test(ex)) writeFileSync5(exclude, ex + (ex.endsWith("\n") || !ex ? "" : "\n") + ".landbump/\n");
   }
 }
 var secs = (t) => `${((Date.now() - t) / 1e3).toFixed(1)}s`;
@@ -37639,10 +37863,10 @@ ${steps || "(no code changes planned)"}`;
 }
 
 // src/next.ts
-import { join as join8 } from "node:path";
-import { existsSync as existsSync7, readFileSync as readFileSync8 } from "node:fs";
+import { join as join10 } from "node:path";
+import { existsSync as existsSync9, readFileSync as readFileSync9 } from "node:fs";
 async function nextUpgrades(root, limit2 = 60) {
-  setCacheDir(join8(root, ".landbump", "cache"));
+  setCacheDir(join10(root, ".landbump", "cache"));
   const json = readPackageJson(root);
   const deps = [
     ...Object.entries(json.dependencies ?? {}).map(([k, v]) => [k, v, false]),
@@ -37650,8 +37874,8 @@ async function nextUpgrades(root, limit2 = 60) {
   ].filter(([, v]) => /^[\^~]?\d/.test(v));
   const out = [];
   for (const [pkg, range, dev] of deps.slice(0, limit2)) {
-    const installed = join8(root, "node_modules", pkg, "package.json");
-    const current = existsSync7(installed) ? JSON.parse(readFileSync8(installed, "utf8")).version : range.replace(/^[\^~]/, "");
+    const installed = join10(root, "node_modules", pkg, "package.json");
+    const current = existsSync9(installed) ? JSON.parse(readFileSync9(installed, "utf8")).version : range.replace(/^[\^~]/, "");
     let latest;
     try {
       latest = (await packageInfo(pkg)).latest;
@@ -37666,8 +37890,8 @@ async function nextUpgrades(root, limit2 = 60) {
 }
 
 // src/init.ts
-import { existsSync as existsSync8, mkdirSync as mkdirSync4, writeFileSync as writeFileSync5 } from "node:fs";
-import { join as join9 } from "node:path";
+import { existsSync as existsSync10, mkdirSync as mkdirSync6, writeFileSync as writeFileSync6 } from "node:fs";
+import { join as join11 } from "node:path";
 var WORKFLOW = `name: landbump
 on:
   schedule:
@@ -37693,6 +37917,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false   # landbump passes the token to its one push itself
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -37708,16 +37933,16 @@ jobs:
 `;
 function init(root) {
   const written = [];
-  const configPath = join9(root, CONFIG_FILE);
-  if (!existsSync8(configPath)) {
+  const configPath = join11(root, CONFIG_FILE);
+  if (!existsSync10(configPath)) {
     const pm = detectPackageManager(root);
-    writeFileSync5(configPath, JSON.stringify({ checks: detectChecks(root, pm), budget: DEFAULT_BUDGET }, null, 2) + "\n");
+    writeFileSync6(configPath, JSON.stringify({ checks: detectChecks(root, pm), budget: DEFAULT_BUDGET }, null, 2) + "\n");
     written.push(CONFIG_FILE);
   }
-  const wf = join9(root, ".github", "workflows", "landbump.yml");
-  if (!existsSync8(wf)) {
-    mkdirSync4(join9(root, ".github", "workflows"), { recursive: true });
-    writeFileSync5(wf, WORKFLOW);
+  const wf = join11(root, ".github", "workflows", "landbump.yml");
+  if (!existsSync10(wf)) {
+    mkdirSync6(join11(root, ".github", "workflows"), { recursive: true });
+    writeFileSync6(wf, WORKFLOW);
     written.push(".github/workflows/landbump.yml");
   }
   return written;
@@ -37755,6 +37980,7 @@ async function main(argv) {
       run: { type: "boolean" },
       base: { type: "string" },
       json: { type: "boolean" },
+      "result-file": { type: "string" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" }
     }
@@ -37763,18 +37989,28 @@ async function main(argv) {
   const [cmd, arg] = positionals;
   if (values.help || !cmd) return void console.log(HELP), 0;
   const cwd = process.cwd();
-  const budget = values["max-cost"] ? { maxCostUsd: Number(values["max-cost"]) } : void 0;
+  const maxCost = values["max-cost"] === void 0 ? void 0 : Number(values["max-cost"]);
+  if (maxCost !== void 0 && !(Number.isFinite(maxCost) && maxCost > 0)) throw new Error(`--max-cost must be a positive number of dollars, like 5 (got "${values["max-cost"]}").`);
+  const budget = maxCost !== void 0 ? { maxCostUsd: maxCost } : void 0;
+  const report = (r) => {
+    if (values["result-file"]) writeFileSync7(values["result-file"], JSON.stringify({ green: r.green === true, prUrl: r.prUrl ?? "", prText: `# ${prTitle(r)}
+
+${prBody(r)}
+` }));
+  };
   const overrides = { ...budget ? { budget } : {}, ...values.model ? { model: values.model } : {} };
   switch (cmd) {
     case "upgrade": {
       if (!arg && !values["fix-advisory"]) throw new Error("Name a package: landbump upgrade react@19");
       const r = await upgrade({ cwd, spec: arg, advisory: values["fix-advisory"], dryRun: values["dry-run"], local: values.local, config: overrides, ciWorkflow: values["ci-workflow"] });
       if (values.json) console.log(JSON.stringify(r, null, 2));
+      report(r);
       return r.green || values["dry-run"] ? 0 : 2;
     }
     case "takeover": {
       if (!arg) throw new Error("Give the PR URL: landbump takeover https://github.com/o/r/pull/12");
       const r = await upgrade({ cwd, takeoverUrl: arg, local: values.local, config: overrides, ciWorkflow: values["ci-workflow"] });
+      report(r);
       return r.green ? 0 : 2;
     }
     case "next": {
@@ -37788,6 +38024,7 @@ async function main(argv) {
       }
       if (values.run && list[0]) {
         const r = await upgrade({ cwd, spec: `${list[0].pkg}@${list[0].latest}`, local: values.local, config: overrides, mode: "next", ciWorkflow: values["ci-workflow"] });
+        report(r);
         return r.green ? 0 : 2;
       }
       return 0;
@@ -37800,11 +38037,11 @@ async function main(argv) {
     case "guard": {
       const root = await repoRoot(cwd);
       const base = values.base ?? (await tryGit(root, ["merge-base", "HEAD", `origin/${await defaultBranch(root)}`]))?.trim() ?? "HEAD~1";
-      const report = await runTestGuard({ cwd: root, base, testGlobs: loadConfig(root).testFiles });
-      for (const f of report.failures) console.log(color.red(`\u2717 ${f}`));
-      for (const n of report.notices) console.log(color.yellow(`! ${n}`));
-      console.log(report.ok ? color.green(`\u2713 test guard passed (${report.testFilesChanged} test files changed)`) : color.red("\u2717 test guard failed"));
-      return report.ok ? 0 : 1;
+      const report2 = await runTestGuard({ cwd: root, base, testGlobs: loadConfig(root).testFiles });
+      for (const f of report2.failures) console.log(color.red(`\u2717 ${f}`));
+      for (const n of report2.notices) console.log(color.yellow(`! ${n}`));
+      console.log(report2.ok ? color.green(`\u2713 test guard passed (${report2.testFilesChanged} test files changed)`) : color.red("\u2717 test guard failed"));
+      return report2.ok ? 0 : 1;
     }
     default:
       console.error(`Unknown command "${cmd}".

@@ -47,7 +47,12 @@ export class BudgetMeter {
   inputTokens = 0;
   outputTokens = 0;
   readonly startedAt = Date.now();
-  constructor(readonly limits: Budget) {}
+  constructor(readonly limits: Budget) {
+    // A limit that is not a positive number ("$5", null, NaN) would compare false forever and switch the limit off.
+    for (const [k, v] of Object.entries(limits)) {
+      if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) throw new Error(`Budget ${k} must be a positive number, not ${JSON.stringify(v)}.`);
+    }
+  }
 
   addTurn(model: string, usage: Usage) {
     this.turns += 1;
@@ -71,6 +76,17 @@ export class BudgetMeter {
     if (kind === 'turn' && this.turns >= l.maxTurns) throw new BudgetExceeded('turns', `Turn limit reached (${this.turns} of ${l.maxTurns}).`);
     if (kind === 'check' && this.checkRuns >= l.maxCheckRuns) throw new BudgetExceeded('checks', `Check-run limit reached (${this.checkRuns} of ${l.maxCheckRuns}).`);
     if (this.elapsedMs() >= l.timeoutMinutes * 60_000) throw new BudgetExceeded('time', `Time limit reached (${l.timeoutMinutes} min).`);
+  }
+
+  /**
+   * The most output tokens the next turn may produce and stay inside the cost limit,
+   * so one long turn cannot carry the run far past it. Input is already counted
+   * when the turn is sent, so the overshoot is at most one turn's input.
+   */
+  maxOutputTokens(model: string, wanted: number): number {
+    const left = Math.max(0, this.limits.maxCostUsd - this.costUsd);
+    const perToken = costOf(model, { output_tokens: 1 });
+    return Math.max(1024, Math.min(wanted, Math.floor(left / perToken + 1e-6)));
   }
 
   /** Tokens the model may still spend, for the API's task_budget (min 20000). */

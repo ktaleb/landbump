@@ -1,0 +1,1123 @@
+{
+  "id": "2026-12-06T01-59-36-717e3b",
+  "version": "0.1.0",
+  "pkg": "eslint",
+  "from": "8.57.1",
+  "to": "9.39.5",
+  "mode": "upgrade",
+  "repo": "C:/Users/ktale/landbump/bench/.work/eslint-9-1796522375250",
+  "branch": "landbump/eslint-9.39.5",
+  "base": "main",
+  "model": "claude-opus-5-5",
+  "budget": {
+    "maxCostUsd": 4.38,
+    "maxTurns": 60,
+    "maxCheckRuns": 60,
+    "timeoutMinutes": 30
+  },
+  "green": true,
+  "breakingChanges": [
+    {
+      "title": "Node.js < 18.18 and Node.js 19 no longer supported",
+      "major": 9,
+      "summary": "ESLint 9 requires Node.js ^18.18.0, ^20.9.0 or >=21.1.0. Older versions and Node.js 19 are not supported.",
+      "howToFix": "Upgrade Node.js to at least 18.18.0 in CI, local environments and editor integrations. Also check which Node version your editor uses for ESLint. If you cannot upgrade, stay on ESLint v8.",
+      "searchPatterns": [
+        "\"node\": *\"[^\"]*(1[0-7]|18\\.(1[0-7]|[0-9])\\.|19)"
+      ],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-1"
+    },
+    {
+      "title": "Flat config (eslint.config.js) is the new default; eslintrc no longer searched",
+      "major": 9,
+      "summary": "ESLint 9 looks for eslint.config.js (or .mjs/.cjs) by default. .eslintrc.* files are deprecated and no longer found automatically. Plugins, parsers and shareable configs are imported as JS objects, env becomes languageOptions.globals, parserOptions moves under languageOptions, and files must be an array. The root option no longer exists.",
+      "howToFix": "Create eslint.config.js, for example with `npx @eslint/migrate-config .eslintrc.json` or the @eslint/v8-to-v9-config codemod. Replace string `plugins: [\"jsdoc\"]` with `plugins: { jsdoc }` from `import jsdoc from \"eslint-plugin-jsdoc\"`. Replace `parser: \"@babel/eslint-parser\"` with `languageOptions: { parser: babelParser }`. Replace `env: { browser: true }` with `languageOptions: { globals: { ...globals.browser } }` from the `globals` package, and turn `overrides` into separate config objects with `files` arrays. Wrap legacy shareable configs with FlatCompat from @eslint/eslintrc. As a temporary escape hatch, set ESLINT_USE_FLAT_CONFIG=false to keep using eslintrc.",
+      "searchPatterns": [
+        "ESLINT_USE_FLAT_CONFIG",
+        "\"?overrides\"?: *\\[",
+        "\"?env\"?: *\\{",
+        "\"?root\"?: *true",
+        "\\.eslintrc"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-2"
+    },
+    {
+      "title": "/* eslint-env */ comments no longer recognized and reported as errors",
+      "major": 9,
+      "summary": "With flat config, eslint-env configuration comments are no longer recognized and are reported as errors.",
+      "howToFix": "Remove `/* eslint-env mocha */` style comments. Either replace them with `/* global describe, it */` comments, or define the globals in eslint.config.js, e.g. `{ files: [\"tests/**\"], languageOptions: { globals: { ...globals.mocha } } }`.",
+      "searchPatterns": [
+        "/\\* *eslint-env",
+        "// *eslint-env"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/configure/migration-guide",
+      "id": "BC-3"
+    },
+    {
+      "title": "eslint:recommended updated",
+      "major": 9,
+      "summary": "no-constant-binary-expression, no-empty-static-block, no-new-native-nonconstructor and no-unused-private-class-members are now enabled in eslint:recommended. no-extra-semi, no-inner-declarations, no-mixed-spaces-and-tabs and no-new-symbol were removed from it.",
+      "howToFix": "Fix the new errors or disable these rules explicitly. If you relied on the removed rules, enable them explicitly in your config.",
+      "searchPatterns": [
+        "eslint:recommended",
+        "js\\.configs\\.recommended"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-4"
+    },
+    {
+      "title": "\"eslint:recommended\"/\"eslint:all\" strings not accepted in flat config",
+      "major": 9,
+      "summary": "Putting the strings \"eslint:recommended\" or \"eslint:all\" in the flat config array now throws an error.",
+      "howToFix": "Install @eslint/js and import the configs as objects. Before: `export default [\"eslint:recommended\"];` After: `import js from \"@eslint/js\"; export default [js.configs.recommended];`.",
+      "searchPatterns": [
+        "[\"']eslint:(recommended|all)[\"']"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-5"
+    },
+    {
+      "title": ".eslintignore and ignorePatterns not supported; dotfiles no longer ignored",
+      "major": 9,
+      "summary": "Flat config does not load .eslintignore files or the ignorePatterns property. Ignore patterns are relative to the config file, so `temp.js` must become `**/temp.js`. Dotfiles are no longer ignored by default.",
+      "howToFix": "Move ignore patterns into a config object that has only `ignores`, e.g. `{ ignores: [\"**/temp.js\", \"config/*\"] }`, or use globalIgnores(). Use includeIgnoreFile() to import .gitignore patterns. Add `\"**/.*\"` if you want dotfiles ignored.",
+      "searchPatterns": [
+        "ignorePatterns"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/configure/migration-guide",
+      "id": "BC-6"
+    },
+    {
+      "title": "package.json eslintConfig no longer supported",
+      "major": 9,
+      "summary": "With flat config you can no longer configure ESLint through the eslintConfig key in package.json.",
+      "howToFix": "Move the configuration from package.json `eslintConfig` into an eslint.config.js file.",
+      "searchPatterns": [
+        "\"eslintConfig\""
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/configure/migration-guide",
+      "id": "BC-7"
+    },
+    {
+      "title": "CLI flags --env, --ignore-path, --no-eslintrc, --resolve-plugins-relative-to, --rulesdir removed with flat config",
+      "major": 9,
+      "summary": "These CLI flags are not supported with flat config.",
+      "howToFix": "Replace --env with languageOptions.globals in the config. Replace --ignore-path with ignores or includeIgnoreFile(). Replace --no-eslintrc with --no-config-lookup. Drop --resolve-plugins-relative-to. Replace --rulesdir with a local plugin object defined in eslint.config.js, e.g. `plugins: { local: { rules: { \"my-rule\": myRule } } }`.",
+      "searchPatterns": [
+        "--env[ =]",
+        "--ignore-path",
+        "--no-eslintrc",
+        "--resolve-plugins-relative-to",
+        "--rulesdir"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/configure/migration-guide",
+      "id": "BC-8"
+    },
+    {
+      "title": "no-unused-vars caughtErrors defaults to \"all\"",
+      "major": 9,
+      "summary": "The default of the caughtErrors option of no-unused-vars changed from \"none\" to \"all\", so unused catch bindings are now reported.",
+      "howToFix": "Remove unused catch parameters, e.g. `catch (error) {}` becomes `catch {}`. Or set `\"no-unused-vars\": [\"error\", { caughtErrors: \"none\" }]` to keep the old behavior.",
+      "searchPatterns": [
+        "no-unused-vars",
+        "caughtErrors"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-9"
+    },
+    {
+      "title": "Formatters removed from core",
+      "major": 9,
+      "summary": "The checkstyle, compact, jslint-xml, junit, tap, unix and visualstudio formatters were removed from ESLint core.",
+      "howToFix": "Install the matching package, e.g. eslint-formatter-junit or eslint-formatter-compact, and keep using `-f junit`.",
+      "searchPatterns": [
+        "(-f|--format)[ =]+(checkstyle|compact|jslint-xml|junit|tap|unix|visualstudio)"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-10"
+    },
+    {
+      "title": "Removed context methods (context.getScope, getSourceCode helpers, etc.)",
+      "major": 9,
+      "summary": "Deprecated methods on the rule context were removed and moved to SourceCode: getSource, getSourceLines, getAllComments, the token and comment getters, getDeclaredVariables, parserServices, getAncestors, getScope and markVariableAsUsed. Plugins that still use them fail with errors like \"context.getScope is not a function\".",
+      "howToFix": "Use `const sourceCode = context.sourceCode;` and call the methods on it. For example, `context.getSource()` becomes `sourceCode.getText()` and `context.getSourceLines()` becomes `sourceCode.getLines()`. The following now take the node: `context.getScope()` becomes `sourceCode.getScope(node)`, `context.getAncestors()` becomes `sourceCode.getAncestors(node)`, and `context.markVariableAsUsed(name)` becomes `sourceCode.markVariableAsUsed(name, node)`. `context.parserServices` becomes `sourceCode.parserServices`. For third-party plugins, upgrade them or patch with @eslint/compat utilities.",
+      "searchPatterns": [
+        "context\\.parserServices"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-11"
+    },
+    {
+      "title": "--quiet no longer runs rules set to \"warn\"",
+      "major": 9,
+      "summary": "With --quiet, rules set to \"warn\" are no longer executed at all, unless --max-warnings is also used. This changes results if a warn rule affects other rules, for example via markVariableAsUsed.",
+      "howToFix": "If a rule set to \"warn\" affects other rules, set it to \"error\" or stop using --quiet.",
+      "searchPatterns": [
+        "eslint[^\\n]*--quiet"
+      ],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-12"
+    },
+    {
+      "title": "Running the CLI without patterns lints the current directory (or errors with eslintrc)",
+      "major": 9,
+      "summary": "With flat config, `eslint` with no patterns now lints the current directory. With eslintrc it now throws an error instead of exiting 0.",
+      "howToFix": "Check your scripts. Add --pass-on-no-patterns to keep the old v8 behavior of exiting 0.",
+      "searchPatterns": [
+        "\"eslint( --?[a-zA-Z-]+)*\""
+      ],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-13"
+    },
+    {
+      "title": "--output-file always writes a file, even when output is empty",
+      "major": 9,
+      "summary": "--output-file now writes a file to disk even when the output is empty.",
+      "howToFix": "Update scripts that rely on the file's presence or absence to detect lint results.",
+      "searchPatterns": [
+        "--output-file"
+      ],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-14"
+    },
+    {
+      "title": "require-jsdoc and valid-jsdoc rules removed",
+      "major": 9,
+      "summary": "The deprecated core rules require-jsdoc and valid-jsdoc were removed.",
+      "howToFix": "Remove these rules from your config and use the equivalent rules from eslint-plugin-jsdoc, e.g. `jsdoc.configs[\"flat/recommended\"]`.",
+      "searchPatterns": [
+        "[\"']require-jsdoc[\"']",
+        "[\"']valid-jsdoc[\"']"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-15"
+    },
+    {
+      "title": "Severity-only /* eslint */ comments retain config-file options",
+      "major": 9,
+      "summary": "A comment like `/* eslint curly: \"warn\" */` now only overrides the severity and keeps the options from the config file, instead of resetting the rule to its defaults.",
+      "howToFix": "To fully override the config-file options, give at least one option in the comment, e.g. `/* eslint curly: [\"warn\", \"all\"] */`.",
+      "searchPatterns": [
+        "/\\* *eslint +[A-Za-z@/-]+: *\\[? *[\"']?(warn|error|[012])[\"']? *\\]? *\\*/"
+      ],
+      "needsImportOf": null,
+      "area": "runtime",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-16"
+    },
+    {
+      "title": "Multiple /* eslint */ comments for the same rule disallowed",
+      "major": 9,
+      "summary": "If a file has several /* eslint */ comments for the same rule, the first one applies and the others are reported as lint errors.",
+      "howToFix": "Remove duplicate /* eslint */ configuration comments for the same rule within a file.",
+      "searchPatterns": [
+        "/\\* *eslint +[A-Za-z@]"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-17"
+    },
+    {
+      "title": "Stricter /* exported */ parsing",
+      "major": 9,
+      "summary": "Variables in /* exported */ that are followed by a colon and value are ignored as invalid.",
+      "howToFix": "Rewrite `/* exported foo: true, bar: false */` or `/* exported foo bar */` as `/* exported foo, bar */`.",
+      "searchPatterns": [
+        "/\\* *exported "
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-18"
+    },
+    {
+      "title": "no-inner-declarations removed from recommended and allows block-scoped functions by default",
+      "major": 9,
+      "summary": "The new blockScopedFunctions option of no-inner-declarations defaults to allowing block-level functions in strict mode when ecmaVersion >= 2015.",
+      "howToFix": "To keep reporting all inner function declarations, set `\"no-inner-declarations\": [\"error\", \"functions\", { blockScopedFunctions: \"disallow\" }]`.",
+      "searchPatterns": [
+        "no-inner-declarations"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-19"
+    },
+    {
+      "title": "varsIgnorePattern of no-unused-vars no longer applies to catch arguments",
+      "major": 9,
+      "summary": "no-unused-vars no longer uses varsIgnorePattern for catch clause parameters.",
+      "howToFix": "Add a caughtErrorsIgnorePattern option for catch parameter names, in addition to varsIgnorePattern.",
+      "searchPatterns": [
+        "varsIgnorePattern"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-20"
+    },
+    {
+      "title": "no-useless-computed-key checks class members by default",
+      "major": 9,
+      "summary": "The default of the enforceForClassMembers option of no-useless-computed-key changed to true, so unnecessary computed keys in classes are now flagged.",
+      "howToFix": "Fix the reported class members, e.g. `[\"someMethod\"]() {}` becomes `someMethod() {}`, or set `enforceForClassMembers: false`.",
+      "searchPatterns": [
+        "no-useless-computed-key"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-21"
+    },
+    {
+      "title": "no-implicit-coercion reports -(-foo) and foo - 0 by default",
+      "major": 9,
+      "summary": "no-implicit-coercion now also reports `-(-foo)` and `foo - 0` by default.",
+      "howToFix": "Fix the reported cases, or keep the old behavior with `\"no-implicit-coercion\": [2, { allow: [\"-\", \"- -\"] }]`.",
+      "searchPatterns": [
+        "no-implicit-coercion"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-22"
+    },
+    {
+      "title": "no-restricted-imports applies all entries with the same name",
+      "major": 9,
+      "summary": "Multiple entries in paths with the same name now all apply; previously only the last one did.",
+      "howToFix": "Review no-restricted-imports paths entries and remove unintended duplicates.",
+      "searchPatterns": [
+        "no-restricted-imports"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-23"
+    },
+    {
+      "title": "Stricter schemas for no-constructor-return, no-sequences and camelcase",
+      "major": 9,
+      "summary": "Invalid options are now rejected. no-constructor-return accepts no options, no-sequences accepts only `{ allowInParentheses: boolean }`, and the camelcase allow option must be an array of strings.",
+      "howToFix": "Fix the rule options, e.g. `\"no-constructor-return\": [\"error\"]` and `\"no-sequences\": [\"error\", { allowInParentheses: false }]`. Make sure camelcase `allow` is an array of strings.",
+      "searchPatterns": [
+        "no-constructor-return",
+        "no-sequences",
+        "[\"']?camelcase[\"']?: *\\["
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-24"
+    },
+    {
+      "title": "no-invalid-regexp allowConstructorFlags is case-sensitive",
+      "major": 9,
+      "summary": "The allowConstructorFlags option of no-invalid-regexp is now case-sensitive.",
+      "howToFix": "List flags in allowConstructorFlags with the exact case you use, adding both cases if needed.",
+      "searchPatterns": [
+        "allowConstructorFlags"
+      ],
+      "needsImportOf": null,
+      "area": "config",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-25"
+    },
+    {
+      "title": "FlatRuleTester renamed to RuleTester; old RuleTester removed",
+      "major": 9,
+      "summary": "RuleTester now uses flat config, with defaults ecmaVersion \"latest\" and sourceType \"module\". The eslintrc RuleTester and the FlatRuleTester export from eslint/use-at-your-own-risk were removed.",
+      "howToFix": "Import RuleTester from \"eslint\" and move parserOptions.ecmaVersion/sourceType into languageOptions, e.g. `{ code: \"foo\", languageOptions: { ecmaVersion: 6 } }`. Use `new RuleTester({ languageOptions: { ecmaVersion: 5, sourceType: \"script\" } })` to keep the old defaults. Translate env and parser keys into flat config equivalents.",
+      "searchPatterns": [
+        "FlatRuleTester",
+        "new RuleTester\\("
+      ],
+      "needsImportOf": "eslint",
+      "area": "tests",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-26"
+    },
+    {
+      "title": "Stricter RuleTester checks",
+      "major": 9,
+      "summary": "RuleTester now throws in several new cases: output equal to code; errors without message or messageId; missing suggestions assertions when a rule provides suggestions; suggestions without output or without desc/messageId; duplicate suggestion messages; suggestions that don't change the code or produce invalid syntax; duplicate test cases; filename or only with a wrong type; and unsubstituted message placeholders.",
+      "howToFix": "Run your rule tests and fix failures. Omit `output` or set it to null when no autofix is expected. Add message or messageId to errors, add suggestions with output, and remove duplicate test cases.",
+      "searchPatterns": [
+        "RuleTester"
+      ],
+      "needsImportOf": "eslint",
+      "area": "tests",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-27"
+    },
+    {
+      "title": "Function-style rules no longer supported",
+      "major": 9,
+      "summary": "Rules exported as a function rather than an object with create() are no longer supported.",
+      "howToFix": "Convert to the object format, e.g. `module.exports = { meta: {...}, create(context) {...} }`, using the @eslint/v8-to-v9-custom-rules codemod or eslint-transforms.",
+      "searchPatterns": [
+        "module\\.exports *= *function *\\( *context",
+        "export default function *[A-Za-z_]* *\\( *context"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-28"
+    },
+    {
+      "title": "meta.schema required for rules with options",
+      "major": 9,
+      "summary": "ESLint now throws if options are passed to a rule that doesn't specify meta.schema.",
+      "howToFix": "Add a JSON Schema in meta.schema describing the rule's options. Set it to false only to disable validation (not recommended).",
+      "searchPatterns": [
+        "context\\.options"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-29"
+    },
+    {
+      "title": "sourceCode.getComments() removed",
+      "major": 9,
+      "summary": "The deprecated SourceCode#getComments() method was removed.",
+      "howToFix": "Use sourceCode.getCommentsBefore(), getCommentsAfter() or getCommentsInside().",
+      "searchPatterns": [
+        "[sS]ourceCode\\.getComments\\(",
+        "getSourceCode\\(\\)\\.getComments\\("
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-30"
+    },
+    {
+      "title": "CodePath#currentSegments removed",
+      "major": 9,
+      "summary": "The deprecated CodePath#currentSegments property was removed.",
+      "howToFix": "Track current segments yourself using onCodePathSegmentStart/onCodePathSegmentEnd (and the loop events), as described in the ESLint blog post.",
+      "searchPatterns": [
+        "\\.currentSegments"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-31"
+    },
+    {
+      "title": "Code paths are precalculated",
+      "major": 9,
+      "summary": "Code path information is complete before rules traverse the AST, so array properties like childCodePaths and nextSegments are no longer filled in progressively.",
+      "howToFix": "Use relative comparisons (<, >, <=, >=) when checking array lengths. Review uses of nextSegments, prevSegments, allNextSegments, allPrevSegments and childCodePaths. To stay backwards compatible, consider moving that logic into onCodePathEnd.",
+      "searchPatterns": [
+        "childCodePaths",
+        "(all)?(Next|Prev)Segments",
+        "(next|prev)Segments"
+      ],
+      "needsImportOf": null,
+      "area": "code",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-32"
+    },
+    {
+      "title": "FlatESLint renamed to ESLint; old ESLint class is LegacyESLint",
+      "major": 9,
+      "summary": "The ESLint class now uses flat config, and not all old constructor options are supported. The v8 ESLint class was renamed to LegacyESLint.",
+      "howToFix": "Use the new ESLint class with flat config options and update constructor arguments. If you need v8 behavior, use `const { LegacyESLint } = require(\"eslint/use-at-your-own-risk\");`.",
+      "searchPatterns": [
+        "FlatESLint",
+        "new ESLint\\("
+      ],
+      "needsImportOf": "eslint",
+      "area": "code",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-33"
+    },
+    {
+      "title": "Linter expects flat config; defineRule/defineRules/defineParser/getRules removed",
+      "major": 9,
+      "summary": "Linter#verify() and Linter#verifyAndFix() now take flat config objects. defineRule, defineRules, defineParser and getRules are no longer available.",
+      "howToFix": "Pass flat config, e.g. `linter.verify(code, { languageOptions: { ecmaVersion: 6 } })`. Define rules through `plugins: { \"my-plugin\": { rules: { \"my-rule\": myRule } } }` and set the parser with `languageOptions.parser`. Use `new Linter({ configType: \"eslintrc\" })` to keep v8 behavior.",
+      "searchPatterns": [
+        "\\.defineRules?\\(",
+        "\\.defineParser\\(",
+        "linter\\.getRules\\(",
+        "new Linter\\("
+      ],
+      "needsImportOf": "eslint",
+      "area": "code",
+      "sourceUrl": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "id": "BC-34"
+    }
+  ],
+  "plan": [
+    {
+      "bc": "BC-2",
+      "action": "change",
+      "reason": ".eslintrc.json (root: true, env node/es2022) is the only ESLint config and ESLint 9 will no longer load it.",
+      "approach": "Create eslint.config.js that exports a flat config array. Drop `root`, and replace `env: { node: true, es2022: true }` with `languageOptions: { ecmaVersion: 2022, globals: { ...globals.node, ...globals.es2021 } }` from the `globals` package. Delete .eslintrc.json, bump eslint to ^9.39.5 and add `globals` to devDependencies in package.json.",
+      "files": [
+        "eslint.config.js",
+        ".eslintrc.json",
+        "package.json"
+      ]
+    },
+    {
+      "bc": "BC-5",
+      "action": "change",
+      "reason": ".eslintrc.json:5 extends the \"eslint:recommended\" string, which flat config rejects.",
+      "approach": "Add @eslint/js to devDependencies. In eslint.config.js, `import js from \"@eslint/js\"` and put `js.configs.recommended` as the first array entry, before the project's own config object.",
+      "files": [
+        "eslint.config.js",
+        "package.json"
+      ]
+    },
+    {
+      "bc": "BC-1",
+      "action": "not-affected",
+      "reason": "The search found no Node version constraints (engines, .nvmrc, CI node-version) in the project.",
+      "approach": "No code change. Make sure the CI and local Node runtime is at least 18.18.",
+      "files": []
+    },
+    {
+      "bc": "BC-3",
+      "action": "not-affected",
+      "reason": "The search found no /* eslint-env */ comments.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-4",
+      "action": "not-affected",
+      "reason": "The only hit is the extends line in .eslintrc.json:5, which BC-5 handles; there is no evidence of code violating the newly added recommended rules or relying on the removed ones.",
+      "approach": "Run eslint after migrating and fix any new reports if they appear.",
+      "files": []
+    },
+    {
+      "bc": "BC-6",
+      "action": "not-affected",
+      "reason": "The search found no .eslintignore file and no ignorePatterns.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-7",
+      "action": "not-affected",
+      "reason": "The search found no eslintConfig key in package.json.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-8",
+      "action": "not-affected",
+      "reason": "The search found no use of the removed CLI flags.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-9",
+      "action": "not-affected",
+      "reason": "The search found no hits for catch bindings or no-unused-vars configuration.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-10",
+      "action": "not-affected",
+      "reason": "The search found no use of the removed formatters.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-11",
+      "action": "not-affected",
+      "reason": "The search found no custom rules that use the removed context methods.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-12",
+      "action": "not-affected",
+      "reason": "The search found no --quiet usage.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-13",
+      "action": "not-affected",
+      "reason": "The only hit, package.json:10, is the eslint devDependency version, not a script that runs eslint without patterns.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-14",
+      "action": "not-affected",
+      "reason": "The search found no --output-file usage.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-15",
+      "action": "not-affected",
+      "reason": "The search found no require-jsdoc or valid-jsdoc rules in the config.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-16",
+      "action": "not-affected",
+      "reason": "The search found no severity-only /* eslint */ comments.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-17",
+      "action": "not-affected",
+      "reason": "The search found no duplicate /* eslint */ comments.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-18",
+      "action": "not-affected",
+      "reason": "The search found no /* exported */ comments.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-19",
+      "action": "not-affected",
+      "reason": "The search found no no-inner-declarations configuration.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-20",
+      "action": "not-affected",
+      "reason": "The search found no varsIgnorePattern configuration.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-21",
+      "action": "not-affected",
+      "reason": "The search found no no-useless-computed-key configuration or hits.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-22",
+      "action": "not-affected",
+      "reason": "The search found no no-implicit-coercion configuration or hits.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-23",
+      "action": "not-affected",
+      "reason": "The search found no no-restricted-imports configuration.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-24",
+      "action": "not-affected",
+      "reason": "The search found no options for no-constructor-return, no-sequences or camelcase.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-25",
+      "action": "not-affected",
+      "reason": "The search found no no-invalid-regexp configuration.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-26",
+      "action": "not-affected",
+      "reason": "The search found no RuleTester or FlatRuleTester usage.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-27",
+      "action": "not-affected",
+      "reason": "The search found no rule tests.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-28",
+      "action": "not-affected",
+      "reason": "The search found no function-style custom rules.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-29",
+      "action": "not-affected",
+      "reason": "The search found no custom rules with options.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-30",
+      "action": "not-affected",
+      "reason": "The search found no sourceCode.getComments() calls.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-31",
+      "action": "not-affected",
+      "reason": "The search found no CodePath#currentSegments usage.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-32",
+      "action": "not-affected",
+      "reason": "The search found no code path analysis usage.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-33",
+      "action": "not-affected",
+      "reason": "The search found no programmatic use of the ESLint or FlatESLint classes.",
+      "approach": "",
+      "files": []
+    },
+    {
+      "bc": "BC-34",
+      "action": "not-affected",
+      "reason": "The search found no Linter API usage.",
+      "approach": "",
+      "files": []
+    }
+  ],
+  "steps": [
+    {
+      "bc": "BC-2",
+      "title": "Flat config (eslint.config.js) is the new default; eslintrc no longer searched",
+      "status": "done",
+      "summary": "Replaced .eslintrc.json with a flat eslint.config.js: dropped `root`, swapped `env` for `globals.node`/`globals.es2021` and kept ecmaVersion 2022, sourceType module and the eqeqeq/prefer-const rules. Added `globals` to devDependencies. Reviewer note: ESLint 9 ignores .eslintignore (BC-6, not in the plan) and now prints a warning about it, so vendor/ and coverage/ are linted again. vendor/legacy-sdk.js passes now but will likely fail no-undef once step 2 adds `eslint:recommended`, so an `ignores: [\"vendor/\", \"coverage/\"]` entry is probably needed.",
+      "files": [
+        ".eslintrc.json",
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json"
+      ],
+      "commit": "637b25036fc222c39824d702992b3049245453cf",
+      "codemods": []
+    },
+    {
+      "bc": "BC-5",
+      "title": "\"eslint:recommended\"/\"eslint:all\" strings not accepted in flat config",
+      "status": "done",
+      "summary": "Added @eslint/js to devDependencies and put `js.configs.recommended` first in eslint.config.js instead of the \"eslint:recommended\" string. Lint now FAILS with 2 errors from other breaking changes not in the plan, and I left them for their own commits: (1) BC-6: .eslintignore is no longer read, so vendor/legacy-sdk.js gets linted and fails no-undef on `window`. Fix: add `{ ignores: [\"vendor/\", \"coverage/\"] }` to eslint.config.js and delete .eslintignore. (2) BC-9: no-unused-vars now reports unused catch bindings by default (caughtErrors \"all\"), so `err` at src/config.js:8 is flagged. Fix: use `catch {` or set `caughtErrors: \"none\"`.",
+      "files": [
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json"
+      ],
+      "commit": "96d0c32cff0a1bdbcea7b7adcf1bc7c0f1041925",
+      "codemods": []
+    }
+  ],
+  "fixes": [
+    {
+      "summary": "Fixed the two lint errors from breaking changes outside the plan: moved the .eslintignore patterns into an `ignores` entry in eslint.config.js and deleted .eslintignore (BC-6), and changed `catch (err)` to `catch` in src/config.js, which drops the unused variable without changing behaviour (BC-9).",
+      "commit": "d044c10673072e1fcd68212a08de1315c34978cf"
+    }
+  ],
+  "checks": [
+    {
+      "name": "install",
+      "before": "pass",
+      "after": "pass"
+    },
+    {
+      "name": "lint",
+      "before": "pass",
+      "after": "pass"
+    },
+    {
+      "name": "test",
+      "before": "pass",
+      "after": "pass",
+      "passedBefore": 5,
+      "passedAfter": 5
+    }
+  ],
+  "preExistingFailures": [],
+  "typeErrorTrend": [],
+  "sources": [
+    {
+      "title": "eslint 9 migration guide",
+      "url": "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+      "kind": "guide"
+    },
+    {
+      "title": "eslint 9 migration guide",
+      "url": "https://eslint.org/docs/latest/use/configure/migration-guide",
+      "kind": "guide"
+    },
+    {
+      "title": "eslint 9.0.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.0.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.39.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.39.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.38.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.38.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.37.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.37.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.36.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.36.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.35.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.35.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.34.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.34.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.33.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.33.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.32.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.32.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.31.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.31.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.30.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.30.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.29.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.29.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.28.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.28.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.27.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.27.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.26.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.26.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.25.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.25.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.24.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.24.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.23.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.23.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.22.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.22.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.21.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.21.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.20.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.20.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.19.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.19.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.18.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.18.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.17.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.17.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.16.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.16.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.15.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.15.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.14.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.14.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.13.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.13.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.12.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.12.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.11.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.11.0",
+      "kind": "release"
+    },
+    {
+      "title": "eslint 9.10.0 release notes",
+      "url": "https://github.com/eslint/eslint/releases/tag/v9.10.0",
+      "kind": "release"
+    }
+  ],
+  "missingGuides": [],
+  "costUsd": 1.2128829999999997,
+  "turns": 15,
+  "checkRuns": 16,
+  "ms": 172991,
+  "draft": false,
+  "events": [
+    {
+      "t": 477,
+      "kind": "cmd",
+      "text": "$ npx landbump upgrade eslint@9"
+    },
+    {
+      "t": 478,
+      "kind": "dim",
+      "text": ""
+    },
+    {
+      "t": 478,
+      "kind": "head",
+      "text": "◆ landbump 0.1.0 · eslint 8.57.1 → 9.39.5 · budget $4.38"
+    },
+    {
+      "t": 3170,
+      "kind": "ok",
+      "text": "✓ Collected 31 release notes, 2 migration guides, 1 codemod    2.7s"
+    },
+    {
+      "t": 116514,
+      "kind": "ok",
+      "text": "✓ 34 breaking changes · 2 apply here · 3 call sites            113.3s"
+    },
+    {
+      "t": 116514,
+      "kind": "dim",
+      "text": ""
+    },
+    {
+      "t": 116514,
+      "kind": "head",
+      "text": "● Plan"
+    },
+    {
+      "t": 116514,
+      "kind": "plan",
+      "text": "  1  BC-2     Flat config (eslint.config.js) is the… 3 files"
+    },
+    {
+      "t": 116514,
+      "kind": "plan",
+      "text": "  2  BC-5     \"eslint:recommended\"/\"eslint:all\" str… 2 files"
+    },
+    {
+      "t": 116515,
+      "kind": "dim",
+      "text": ""
+    },
+    {
+      "t": 117880,
+      "kind": "dim",
+      "text": "  baseline on main: ✓ install  ✓ lint  ✓ test"
+    },
+    {
+      "t": 119670,
+      "kind": "dim",
+      "text": "    set eslint@^9.39.5 → ok"
+    },
+    {
+      "t": 133113,
+      "kind": "dim",
+      "text": "    set globals@^16.5.0 → ok"
+    },
+    {
+      "t": 137750,
+      "kind": "dim",
+      "text": "    run_check lint → pass"
+    },
+    {
+      "t": 138115,
+      "kind": "dim",
+      "text": "    run_check test → pass"
+    },
+    {
+      "t": 142194,
+      "kind": "step",
+      "text": "▸ 1/2 BC-2 .......................................... ✓ done"
+    },
+    {
+      "t": 147126,
+      "kind": "dim",
+      "text": "    set @eslint/js@^9.39.5 → ok"
+    },
+    {
+      "t": 150135,
+      "kind": "dim",
+      "text": "    run_check lint → fail"
+    },
+    {
+      "t": 160498,
+      "kind": "step",
+      "text": "▸ 2/2 BC-5 .......................................... ✓ done"
+    },
+    {
+      "t": 161789,
+      "kind": "step",
+      "text": "        fixing lint (round 1) …"
+    },
+    {
+      "t": 168541,
+      "kind": "dim",
+      "text": "    run_check lint → pass"
+    },
+    {
+      "t": 168898,
+      "kind": "dim",
+      "text": "    run_check test → pass"
+    },
+    {
+      "t": 172782,
+      "kind": "dim",
+      "text": ""
+    },
+    {
+      "t": 172782,
+      "kind": "ok",
+      "text": "✓ install  ✓ lint  ✓ test  5 passed"
+    },
+    {
+      "t": 172955,
+      "kind": "ok",
+      "text": "✓ test guard  0 removed · 0 skipped · 0 assertions loosened"
+    },
+    {
+      "t": 172991,
+      "kind": "land",
+      "text": "✓ Local run: PR text in .landbump/runs/2026-12-06T01-59-36-717e3b/PR.md · branch landbump/eslint-9.39.5"
+    },
+    {
+      "t": 172991,
+      "kind": "dim",
+      "text": "  $1.21 · 15 turns · 2m 53s"
+    }
+  ],
+  "guard": {
+    "ok": true,
+    "failures": [],
+    "notices": [],
+    "before": {
+      "tests": 0,
+      "skipped": 0,
+      "only": 0,
+      "assertions": 0,
+      "strongMatchers": 0,
+      "weakMatchers": 0
+    },
+    "after": {
+      "tests": 0,
+      "skipped": 0,
+      "only": 0,
+      "assertions": 0,
+      "strongMatchers": 0,
+      "weakMatchers": 0
+    },
+    "testFilesChanged": 0,
+    "passedBefore": 5,
+    "passedAfter": 5
+  }
+}

@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { assertPushable, PushRefused } from '../src/git/push.ts';
-import { confine, makeGuards, PathRefused } from '../src/tools/files.ts';
+import { confine, makeGuards, PathRefused, assertPackageJsonEdit } from '../src/tools/files.ts';
+import { mkdtempSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { checkEnv, withoutNetwork } from '../src/sandbox/env.ts';
 import { addCommand, removeCommand } from '../src/config.ts';
 import { BudgetMeter, BudgetExceeded, costOf } from '../src/budget.ts';
@@ -39,7 +41,7 @@ describe('I-1 never push the default branch, never force, never merge', () => {
 describe('I-2 the model never writes a command', () => {
   it('runs shell commands only from the check runner, the dependency tools and codemods', () => {
     const users = sources().filter((s) => /execShell\(/.test(s.text) && !s.file.endsWith('util.ts')).map((s) => s.file).sort();
-    expect(users).toEqual(['src/tools/deps.ts', 'src/tools/index.ts', 'src/tools/run-check.ts']);
+    expect(users).toEqual(['src/sandbox/env.ts']);
   });
   it('builds package-manager commands only from validated specs', () => {
     expect(addCommand('npm', 'react@^19', false)).toBe('npm install --no-audit --no-fund react@^19');
@@ -71,9 +73,32 @@ describe('I-5 checks never see secrets', () => {
 describe('file access', () => {
   const g = makeGuards();
   it('stays inside the repository', () => {
-    expect(() => confine('/repo', '../etc/passwd')).toThrow(PathRefused);
-    expect(() => confine('/repo', '/etc/passwd')).toThrow(PathRefused);
-    expect(confine('/repo', 'src/a.ts').rel).toBe('src/a.ts');
+    const repo = mkdtempSync(join(tmpdir(), 'landbump-confine-'));
+    expect(() => confine(repo, '../etc/passwd')).toThrow(PathRefused);
+    expect(() => confine(repo, '/etc/passwd')).toThrow(PathRefused);
+    expect(() => confine(repo, 'D:/x/secret.txt')).toThrow(PathRefused);
+    expect(() => confine(repo, 'C:secret.txt')).toThrow(PathRefused);
+    expect(confine(repo, 'src/a.ts').rel).toBe('src/a.ts');
+  });
+  it('does not follow a link out of the repository', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'landbump-confine-'));
+    const outside = mkdtempSync(join(tmpdir(), 'landbump-outside-'));
+    try {
+      symlinkSync(outside, join(repo, 'out'), 'junction');
+    } catch {
+      return; // no permission to make links here
+    }
+    expect(() => confine(repo, 'out/secret.txt')).toThrow(/link/);
+  });
+  it('matches protected paths whatever their case', () => {
+    for (const p of ['.GIT/hooks/pre-commit', '.Git/config', '.ENV', '.GitHub/workflows/x.yml']) expect(() => g.assertWritable(p), p).toThrow();
+    expect(() => g.assertReadable('.Git/config')).toThrow();
+  });
+  it('refuses package.json edits that change what runs', () => {
+    const before = JSON.stringify({ scripts: { test: 'vitest run' }, dependencies: { a: '1' } });
+    expect(() => assertPackageJsonEdit(before, JSON.stringify({ scripts: { test: 'vitest run', postinstall: 'curl x' }, dependencies: { a: '1' } }))).toThrow(/scripts/);
+    expect(() => assertPackageJsonEdit(before, JSON.stringify({ scripts: { test: 'vitest run' }, jest: { testPathIgnorePatterns: ['.'] } }))).toThrow(/jest/);
+    expect(() => assertPackageJsonEdit(before, JSON.stringify({ scripts: { test: 'vitest run' }, dependencies: { a: '2' } }))).not.toThrow();
   });
   it('cannot read secrets or write CI, lockfiles or its own config', () => {
     expect(() => g.assertReadable('.env')).toThrow();
