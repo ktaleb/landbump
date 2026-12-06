@@ -1,0 +1,90 @@
+name: landbump
+description: Takes a dependency upgrade all the way to a green, explained pull request.
+author: Karim Taleb
+branding:
+  icon: arrow-up-circle
+  color: blue
+inputs:
+  anthropic-api-key:
+    description: Anthropic API key (store it as a repository secret).
+    required: true
+  github-token:
+    description: Token used to push the branch and open the PR. Pushes made with the default GITHUB_TOKEN do not start CI on the PR, so pass a fine-grained PAT or a GitHub App token to get checks on it.
+    required: false
+    default: ${{ github.token }}
+  mode:
+    description: "upgrade (needs package), takeover (needs pr-url), or next (pick the upgrade most worth doing)."
+    required: false
+    default: next
+  package:
+    description: Package to upgrade, e.g. react@19.
+    required: false
+  pr-url:
+    description: Dependabot or Renovate PR to finish, for mode takeover.
+    required: false
+  advisory:
+    description: A GHSA id; with mode upgrade, upgrade to the smallest version that fixes it.
+    required: false
+  ci-workflow:
+    description: "Workflow file (e.g. ci.yml) to start on the branch after pushing, so the PR gets checks even with the default GITHUB_TOKEN. Needs actions: write and a workflow_dispatch trigger."
+    required: false
+  max-cost-usd:
+    description: Stop the run at this spend.
+    required: false
+    default: '5'
+  model:
+    description: Claude model.
+    required: false
+    default: claude-opus-5-5
+outputs:
+  pr-url:
+    description: The pull request landbump opened or finished.
+    value: ${{ steps.run.outputs.pr-url }}
+  green:
+    description: "true when every check passed and the test guard held."
+    value: ${{ steps.run.outputs.green }}
+runs:
+  using: composite
+  steps:
+    - name: Use the given token for git
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.github-token }}
+      run: |
+        git config --local --unset-all http.https://github.com/.extraheader || true
+        git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+    - name: Run landbump
+      id: run
+      shell: bash
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        MODE: ${{ inputs.mode }}
+        PACKAGE: ${{ inputs.package }}
+        PR_URL: ${{ inputs.pr-url }}
+        MAX_COST: ${{ inputs.max-cost-usd }}
+        MODEL: ${{ inputs.model }}
+        ADVISORY: ${{ inputs.advisory }}
+        CI_WORKFLOW: ${{ inputs.ci-workflow }}
+      run: |
+        set +e
+        LB="node $GITHUB_ACTION_PATH/dist/landbump.js"
+        EXTRA=()
+        [ -n "$CI_WORKFLOW" ] && EXTRA+=(--ci-workflow "$CI_WORKFLOW")
+        [ -n "$ADVISORY" ] && EXTRA+=(--fix-advisory "$ADVISORY")
+        case "$MODE" in
+          upgrade)  $LB upgrade $PACKAGE "${EXTRA[@]}" --max-cost "$MAX_COST" --model "$MODEL" ;;
+          takeover) $LB takeover "$PR_URL" "${EXTRA[@]}" --max-cost "$MAX_COST" --model "$MODEL" ;;
+          next)     $LB next --run "${EXTRA[@]}" --max-cost "$MAX_COST" --model "$MODEL" ;;
+          *) echo "Unknown mode: $MODE"; exit 1 ;;
+        esac
+        code=$?
+        run=$(ls -td .landbump/runs/*/ 2>/dev/null | head -1)
+        if [ -n "$run" ] && [ -f "$run/run.json" ]; then
+          echo "pr-url=$(node -e "console.log(require('./$run/run.json').prUrl ?? '')")" >> "$GITHUB_OUTPUT"
+          echo "green=$(node -e "console.log(require('./$run/run.json').green)")" >> "$GITHUB_OUTPUT"
+          [ -f "$run/PR.md" ] && cat "$run/PR.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        # 2 = a draft PR was opened (not green). That is a result, not a failure of the job.
+        if [ $code -eq 2 ]; then exit 0; fi
+        exit $code

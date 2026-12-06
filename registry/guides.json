@@ -1,0 +1,56 @@
+{
+  "$comment": "Hand-written. A guide URL is read as a source; a companion is bumped with the package; a codemod is a command a person wrote and checked, offered to the agent by id. Hosts listed here join the fetch allowlist.",
+  "packages": {
+    "react": {
+      "19": {
+        "guides": ["https://react.dev/blog/2024/04/25/react-19-upgrade-guide"],
+        "companions": { "react-dom": "^19", "@types/react": "^19", "@types/react-dom": "^19" },
+        "codemods": []
+      },
+      "18": {
+        "guides": ["https://react.dev/blog/2022/03/08/react-18-upgrade-guide"],
+        "companions": { "react-dom": "^18", "@types/react": "^18", "@types/react-dom": "^18" },
+        "codemods": []
+      }
+    },
+    "eslint": {
+      "9": {
+        "guides": ["https://eslint.org/docs/latest/use/migrate-to-9.0.0", "https://eslint.org/docs/latest/use/configure/migration-guide"],
+        "companions": { "@eslint/js": "^9" },
+        "codemods": [
+          { "id": "eslint-migrate-config", "description": "Convert .eslintrc.json to eslint.config.mjs (flat config).", "command": "npx --yes @eslint/migrate-config@1 .eslintrc.json", "needsFile": ".eslintrc.json" }
+        ]
+      }
+    },
+    "express": {
+      "5": {
+        "guides": ["https://expressjs.com/en/guide/migrating-5.html"],
+        "companions": { "@types/express": "^5" },
+        "codemods": []
+      }
+    },
+    "next": {
+      "15": {
+        "guides": ["https://nextjs.org/docs/app/guides/upgrading/version-15"],
+        "companions": { "react": "^19", "react-dom": "^19", "eslint-config-next": "^15", "@types/react": "^19", "@types/react-dom": "^19" },
+        "codemods": []
+      }
+    },
+    "tailwindcss": {
+      "4": {
+        "guides": ["https://tailwindcss.com/docs/upgrade-guide"],
+        "companions": { "@tailwindcss/postcss": "^4" },
+        "codemods": []
+      }
+    },
+    "typescript": {
+      "5": { "guides": [], "companions": {}, "codemods": [] }
+    },
+    "vitest": {
+      "3": { "guides": ["https://vitest.dev/guide/migration.html"], "companions": { "@vitest/coverage-v8": "^3" }, "codemods": [] }
+    },
+    "jest": {
+      "30": { "guides": ["https://jestjs.io/docs/upgrading-to-jest30"], "companions": { "@types/jest": "^30" }, "codemods": [] }
+    }
+  }
+}

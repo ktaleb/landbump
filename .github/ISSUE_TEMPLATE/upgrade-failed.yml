@@ -1,0 +1,28 @@
+name: An upgrade did not land
+description: landbump opened a draft, or did the wrong thing.
+labels: [upgrade-report]
+body:
+  - type: input
+    id: upgrade
+    attributes:
+      label: Upgrade
+      placeholder: react 18.3.1 → 19.1.0
+    validations:
+      required: true
+  - type: input
+    id: pr
+    attributes:
+      label: Link to the PR landbump opened (if public)
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong
+      description: The "Could not do" section of the PR is usually the best start.
+    validations:
+      required: true
+  - type: textarea
+    id: run
+    attributes:
+      label: run.json
+      description: From .landbump/runs/<id>/run.json. Check it for anything private before pasting.
+      render: json

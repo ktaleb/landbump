@@ -1,0 +1,1 @@
+{ "spec": "react@19", "title": "React 18 → 19", "notes": "ReactDOM.render, unmountComponentAtNode, string refs, defaultProps on a function component, useRef() without an argument, the global JSX namespace." }

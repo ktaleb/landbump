@@ -1,0 +1,1 @@
+{ "spec": "eslint@9", "title": "ESLint 8 → 9", "notes": "Flat config replaces .eslintrc.json and .eslintignore; no-unused-vars now reports unused caught errors; env globals move to languageOptions." }

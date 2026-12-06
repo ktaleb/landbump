@@ -1,0 +1,1 @@
+{ "spec": "express@5", "title": "Express 4 → 5", "notes": "app.del, req.param(), res.send(status, body), res.json(obj, status), optional and wildcard route syntax (path-to-regexp 8)." }

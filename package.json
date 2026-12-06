@@ -1,0 +1,55 @@
+{
+  "name": "landbump",
+  "version": "0.1.0",
+  "description": "Dependabot bumps the version. landbump lands it: an upgrade agent that takes a dependency upgrade all the way to a green, explained pull request.",
+  "license": "MIT",
+  "author": "Karim Taleb",
+  "type": "module",
+  "bin": {
+    "landbump": "dist/landbump.js"
+  },
+  "files": [
+    "dist",
+    "registry",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ktaleb/landbump.git"
+  },
+  "homepage": "https://ktaleb.github.io/landbump/",
+  "keywords": [
+    "dependabot",
+    "renovate",
+    "upgrade",
+    "migration",
+    "codemod",
+    "agent",
+    "claude"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "bench": "node --experimental-strip-types bench/run.ts",
+    "bench:render": "node --experimental-strip-types bench/render.ts",
+    "figures": "node scripts/figures.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "picomatch": "^4.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/picomatch": "^4.0.0",
+    "esbuild": "^0.28.0",
+    "gifenc": "^1.0.3",
+    "playwright-core": "^1.55.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

@@ -1,0 +1,21 @@
+name: Add a migration guide or codemod
+description: Teach landbump about an upgrade it does not know well.
+labels: [registry]
+body:
+  - type: input
+    id: pkg
+    attributes:
+      label: Package and major
+      placeholder: vue 3
+    validations:
+      required: true
+  - type: textarea
+    id: guides
+    attributes:
+      label: Migration guide URLs
+    validations:
+      required: true
+  - type: textarea
+    id: codemods
+    attributes:
+      label: Codemods (non-interactive commands only)
