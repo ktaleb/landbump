@@ -37388,7 +37388,7 @@ Make this change only. Then call step_done.`;
       const left = `\u25B8 ${i + 1}/${change.length} ${p.bc}`;
       if (!out.done) {
         await discardChanges(root);
-        log.bad(dotted(left, `\u2717 ${trim(out.reason, 40)}`));
+        log.bad(dotted(left, `not done: ${trim(out.reason, 40)}`));
         result.steps.push({ bc: p.bc, title: bc.title, status: "failed", summary: out.reason, files: [] });
         continue;
       }
@@ -37403,9 +37403,12 @@ landbump ${VERSION3}`);
       if (errs !== void 0) result.typeErrorTrend.push(errs);
       const step = { bc: p.bc, title: bc.title, status: "done", summary: out.summary, files, commit: sha, typeErrorsAfter: errs, codemods: [...ctx.codemodsRun] };
       result.steps.push(step);
+      const prev = result.typeErrorTrend.at(-2);
+      const errsLeft = (n) => `${n} error${n === 1 ? "" : "s"} left`;
       if (errs === void 0) log.step(dotted(left, "\u2713 done"));
       else if (errs === 0) log.step(dotted(left, "\u2713 typecheck"));
-      else log.bad(dotted(left, `\u2717 typecheck  ${errs} error${errs === 1 ? "" : "s"}`));
+      else if (prev !== void 0 && errs < prev) log.step(dotted(left, `\u2713 typecheck  ${prev} \u2192 ${errsLeft(errs)}`));
+      else log.step(dotted(left, `\xB7 typecheck  ${errsLeft(errs)}`));
     }
     let final = await runAll(checks, root, config, meter);
     for (let round = 1; round <= 3 && regressions(final, baseline).length; round++) {

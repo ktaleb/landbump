@@ -7,6 +7,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, appendFileSync, writeFile
 import { join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
+import { nextRunBudget, record, spent, TOTAL_CAP } from './spend.ts';
 
 const { values } = parseArgs({ options: { case: { type: 'string', multiple: true }, runs: { type: 'string', default: '1' }, 'max-cost': { type: 'string', default: '5' } } });
 const root = resolve(import.meta.dirname, '..');
@@ -28,9 +29,15 @@ for (const name of cases) {
     sh(work, 'git', ['add', '-A']);
     sh(work, 'git', ['-c', 'user.name=bench', '-c', 'user.email=bench@localhost', 'commit', '-qm', 'case']);
     sh(work, 'npm', ['ci', '--no-audit', '--no-fund']);
-    console.log(`\n── ${name} run ${i}/${runs} ──`);
+    const budget = nextRunBudget();
+    if (budget === null) {
+      console.log(`Stopped: $${spent().toFixed(2)} of the $${TOTAL_CAP} total cap is spent.`);
+      process.exit(0);
+    }
+    const maxCost = Math.min(budget, Number(values['max-cost']));
+    console.log(`\n── ${name} run ${i}/${runs} · budget $${maxCost.toFixed(2)} · spent so far $${spent().toFixed(2)} of $${TOTAL_CAP} ──`);
     const started = Date.now();
-    const r = spawnSync(process.execPath, [cli, 'upgrade', spec.spec, '--local', '--max-cost', values['max-cost']!], { cwd: work, stdio: 'inherit', env: { ...process.env, FORCE_COLOR: '1' } });
+    const r = spawnSync(process.execPath, [cli, 'upgrade', spec.spec, '--local', '--max-cost', String(maxCost)], { cwd: work, stdio: 'inherit', env: { ...process.env, FORCE_COLOR: '1' } });
     let runDir: string | undefined;
     try {
       runDir = readdirSync(join(work, '.landbump/runs')).sort().at(-1);
@@ -68,6 +75,8 @@ for (const name of cases) {
       cpSync(join(work, '.landbump/runs', runDir, 'PR.md'), join(root, line.log!.replace(/\.json$/, '.PR.md')));
       writeFileSync(join(root, line.log!.replace(/\.json$/, '.diff')), sh(work, 'git', ['diff', 'main...HEAD']));
     }
+    // A cost we cannot read (a crash before run.json) is booked at the whole budget it was given.
+    record(`bench ${name}`, line.costUsd ?? maxCost);
     appendFileSync(join(root, 'bench/results/runs.jsonl'), JSON.stringify(line) + '\n');
     console.log(`→ ${line.green ? 'PASS' : 'FAIL'}  $${line.costUsd?.toFixed(2)}  ${Math.round(line.ms / 1000)}s`);
   }

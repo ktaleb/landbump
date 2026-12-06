@@ -216,7 +216,7 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
       const left = `▸ ${i + 1}/${change.length} ${p.bc}`;
       if (!out.done) {
         await discardChanges(root);
-        log.bad(dotted(left, `✗ ${trim(out.reason, 40)}`));
+        log.bad(dotted(left, `not done: ${trim(out.reason, 40)}`));
         result.steps.push({ bc: p.bc, title: bc.title, status: 'failed', summary: out.reason, files: [] });
         continue;
       }
@@ -226,9 +226,13 @@ export async function upgrade(opts: RunOptions): Promise<RunResult> {
       if (errs !== undefined) result.typeErrorTrend.push(errs);
       const step: StepRecord = { bc: p.bc, title: bc.title, status: 'done', summary: out.summary, files, commit: sha, typeErrorsAfter: errs, codemods: [...ctx.codemodsRun] };
       result.steps.push(step);
+      // Mid-upgrade, errors from steps not yet taken are expected: show the count falling.
+      const prev = result.typeErrorTrend.at(-2);
+      const errsLeft = (n: number) => `${n} error${n === 1 ? '' : 's'} left`;
       if (errs === undefined) log.step(dotted(left, '✓ done'));
       else if (errs === 0) log.step(dotted(left, '✓ typecheck'));
-      else log.bad(dotted(left, `✗ typecheck  ${errs} error${errs === 1 ? '' : 's'}`));
+      else if (prev !== undefined && errs < prev) log.step(dotted(left, `✓ typecheck  ${prev} → ${errsLeft(errs)}`));
+      else log.step(dotted(left, `· typecheck  ${errsLeft(errs)}`));
     }
 
     // ── Check, and fix until green or out of budget ────────────────────────
