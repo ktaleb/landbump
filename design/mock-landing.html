@@ -3,281 +3,332 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>landbump — finish every upgrade</title>
+<title>landbump</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#070b16; --bg2:#0b1222; --panel:#0f1729; --line:#1c2742; --ink:#e8eefc; --muted:#8b98b8; --dim:#5b6888;
-    --green:#4ade80; --green2:#16a34a; --red:#f87171; --blue:#93c5fd; --note:#ea580c;
-    --term-bg:#060a14; --term-fg:#d6e2ff; --term-dim:#5b6888; --term-ok:#4ade80; --term-bad:#f87171; --term-head:#93c5fd; --term-land:#86efac;
+    --paper:#f6f4ee; --ink:#15140f; --ink2:#3a382f; --muted:#7a766a; --rule:#d9d4c6; --hair:#e6e2d6;
+    --pass:#1f6f43; --fail:#b3261e; --accent:#1f3fd1; --note:#c026d3;
+    --serif:"Newsreader",Georgia,serif; --sans:"Geist",system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,monospace;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  a{color:inherit}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+  .page{max-width:1240px;margin:0 auto;padding:0 40px}
+  .grid{display:grid;grid-template-columns:180px 1fr;column-gap:48px}
+  .mono{font-family:var(--mono)}
   .n{position:relative}
-  .n::before{content:attr(data-n);position:absolute;left:-14px;top:-14px;min-width:28px;padding:0 6px;height:28px;border-radius:14px;background:var(--note);color:#fff;
-    font:700 13px/28px Inter;text-align:center;box-shadow:0 0 0 3px var(--bg);z-index:5}
+  .n::after{content:attr(data-n);position:absolute;right:100%;margin-right:8px;top:2px;font:600 11px/20px var(--mono);color:#fff;background:var(--note);padding:0 6px;border-radius:3px}
 
-  /* L1 nav */
-  nav{display:flex;align-items:center;gap:28px;padding:22px 0}
-  .brand{display:flex;align-items:center;gap:10px;font:800 22px/1 Inter;letter-spacing:-.04em;text-decoration:none}
-  .brand i{font-style:normal;color:var(--green)}
-  nav .links{display:flex;gap:24px;margin-left:auto;font-size:14.5px;color:var(--muted)}
-  nav .links a{text-decoration:none}
-  .gh{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:14px;text-decoration:none;background:var(--panel)}
-  .gh b{color:var(--muted);font-weight:500;border-left:1px solid var(--line);padding-left:8px}
+  header{display:flex;align-items:center;gap:20px;padding:26px 0;border-bottom:1px solid var(--ink)}
+  .mark{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 17px var(--mono);letter-spacing:-.02em}
+  header nav{display:flex;gap:28px;margin-left:auto;font:14px var(--sans);color:var(--ink2)}
+  header nav a{text-decoration:none}
+  .ver{font:12px var(--mono);color:var(--muted);border:1px solid var(--rule);padding:3px 8px;border-radius:3px}
 
-  /* L2 hero */
-  .hero{position:relative;padding:64px 0 40px;display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center}
-  .glow{position:absolute;inset:-120px -200px auto auto;width:720px;height:520px;background:radial-gradient(closest-side,rgba(74,222,128,.16),transparent);pointer-events:none}
-  .eyebrow{display:inline-flex;gap:8px;align-items:center;font:600 13px Inter;color:var(--green);background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.25);border-radius:999px;padding:5px 12px}
-  h1{font:900 52px/1.04 Inter;letter-spacing:-.045em;margin:22px 0 20px}
-  h1 .strike{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:4px}
-  h1 em{font-style:normal;background:linear-gradient(90deg,#4ade80,#a7f3d0);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lede{font-size:19px;color:var(--muted);max-width:520px;margin:0 0 30px}
-  .install{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 18px;max-width:520px;font:500 15px "JetBrains Mono",monospace}
-  .install .p{color:var(--green)}
-  .install button{margin-left:auto;background:var(--green);color:#052e16;border:0;border-radius:8px;padding:10px 16px;font:700 14px Inter;cursor:pointer}
-  .cta-row{display:flex;gap:18px;margin-top:18px;font-size:14px;color:var(--muted)}
-  .cta-row span::before{content:"✓ ";color:var(--green)}
+  .hero{padding:72px 0 56px;border-bottom:1px solid var(--rule)}
+  .margin{font:12px/1.6 var(--mono);color:var(--muted);padding-top:14px}
+  .margin b{display:block;color:var(--ink);font-weight:600;margin-bottom:6px}
+  h1{font:400 76px/1.0 var(--serif);letter-spacing:-.025em;margin:0 0 28px}
+  h1 i{color:var(--ink2)}
+  h1 s{text-decoration-thickness:2px;text-decoration-color:var(--fail);color:var(--muted)}
+  .lede{font:400 22px/1.5 var(--serif);color:var(--ink2);max-width:660px;margin:0 0 34px}
+  .cmd{display:inline-flex;align-items:stretch;border:1px solid var(--ink);font:500 15px var(--mono);background:#fbfaf6}
+  .cmd span{padding:12px 18px}
+  .cmd .p{color:var(--muted);padding-right:0}
+  .cmd button{border:0;border-left:1px solid var(--ink);background:var(--ink);color:var(--paper);font:500 13px var(--mono);padding:0 18px;cursor:pointer}
+  .facts{display:flex;margin-top:44px;border-top:1px solid var(--rule)}
+  .fact{flex:1;padding:16px 20px 0 0;margin-right:20px;border-right:1px solid var(--hair)}
+  .fact:last-child{border-right:0;margin-right:0}
+  .fact .k{font:11.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .fact .v{font:400 32px/1.2 var(--serif);margin-top:4px}
+  .fact .v small{font:13px var(--sans);color:var(--muted);margin-left:6px}
 
-  .term{background:var(--term-bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(74,222,128,.06)}
-  .term-bar{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#0c1426;border-bottom:1px solid var(--line)}
-  .dot{width:11px;height:11px;border-radius:50%}
-  .term-bar .t{flex:1;text-align:center;color:var(--dim);font:12px Inter;margin-right:52px}
-  .term-body{padding:16px 18px 20px;font:12.4px/1.62 "JetBrains Mono",monospace;color:var(--term-fg);min-height:512px;white-space:pre}
-  .tl-cmd{color:#fff}.tl-dim{color:var(--term-dim)}.tl-head{color:var(--term-head);font-weight:700}
-  .tl-ok{color:var(--term-ok)}.tl-bad{color:var(--term-bad)}.tl-plan{color:#c7d2fe}
-  .tl-land{color:#052e16;background:var(--term-land);display:inline-block;padding:0 6px;border-radius:3px;font-weight:700}
+  section{padding:72px 0;border-bottom:1px solid var(--rule)}
+  .sec{font:500 12px/1.5 var(--mono);color:var(--muted);padding-top:12px}
+  .sec b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px;font-weight:600}
+  h2{font:400 44px/1.1 var(--serif);letter-spacing:-.02em;margin:0 0 18px;max-width:820px}
+  h2 i{color:var(--muted)}
+  .body{font:400 19px/1.55 var(--serif);color:var(--ink2);max-width:680px;margin:0 0 36px}
+  figure{margin:0}
+  figcaption{font:12.5px/1.6 var(--mono);color:var(--muted);margin-top:14px;max-width:780px}
+  figcaption b{color:var(--ink);font-weight:600}
 
-  /* L3 logos / works with */
-  .works{display:flex;align-items:center;gap:7px;justify-content:center;color:var(--dim);font:600 14px Inter;padding:28px 0 8px;border-top:1px solid var(--line);margin-top:24px}
-  .works b{color:var(--muted);font-weight:600}
+  .run{background:#fbfaf6;border:1px solid var(--rule);display:grid;grid-template-columns:1fr 300px}
+  .run .term-body{padding:20px 22px;font:12.5px/1.75 var(--mono);color:var(--ink2);white-space:pre;min-height:600px;counter-reset:ln;border-right:1px solid var(--hair)}
+  .tl{position:relative;padding-left:36px}
+  .tl::before{counter-increment:ln;content:counter(ln);position:absolute;left:0;width:22px;text-align:right;color:#bdb8aa}
+  .tl-cmd,.tl-head{color:var(--ink);font-weight:600}
+  .tl-ok,.tl-land{color:var(--pass)}.tl-land{font-weight:600}.tl-bad{color:var(--fail)}.tl-dim{color:var(--muted)}
+  .side{padding:20px 22px;color:var(--ink2)}
+  .side h4{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .side dl{margin:0 0 24px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+  .side dt{color:var(--muted);font:12px var(--mono)}
+  .side dd{margin:0;font:12.5px var(--mono);color:var(--ink)}
+  .spark{display:flex;gap:3px;align-items:flex-end;height:48px;margin:6px 0 6px;border-bottom:1px solid var(--rule)}
+  .spark i{flex:1;background:var(--ink2)}
+  .spark i:last-child{background:var(--pass);height:2px!important}
 
-  section{padding:96px 0 0}
-  .kicker{font:700 12.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
-  h2{font:800 42px/1.1 Inter;letter-spacing:-.035em;margin:12px 0 16px}
-  .sec-lede{color:var(--muted);font-size:18px;max-width:640px;margin:0 0 40px}
+  .timeline{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+  .row{display:grid;grid-template-columns:150px 1fr 230px;gap:24px;padding:16px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+  .row:last-child{border-bottom:0}
+  .row .t{font:12.5px var(--mono);color:var(--muted)}
+  .row .e{font:400 18px/1.4 var(--serif)}
+  .row .s{font:12.5px var(--mono);text-align:right}
+  .row.gap{background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(21,20,15,.035) 7px 8px)}
+  .fail{color:var(--fail)}.pass{color:var(--pass)}
 
-  /* L4 before / after */
-  .ba{display:grid;grid-template-columns:1fr 80px 1fr;align-items:stretch}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
-  .card.bad{background:linear-gradient(180deg,rgba(248,113,113,.06),transparent 60%),var(--panel)}
-  .card.good{background:linear-gradient(180deg,rgba(74,222,128,.08),transparent 60%),var(--panel);border-color:rgba(74,222,128,.3)}
-  .card .lab{font:700 11.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
-  .pr-title{font:700 18px/1.35 Inter;margin:0 0 6px}
-  .meta{color:var(--muted);font-size:13.5px}
-  .checks{margin:16px 0 0;display:grid;gap:8px;font-size:14px}
-  .checks div{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
-  .x{color:var(--red);font-weight:800}.v{color:var(--green);font-weight:800}
-  .age{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
-  .pill{font:600 12px Inter;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--muted)}
-  .pill.red{color:#fecaca;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08)}
-  .pill.green{color:#bbf7d0;border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.08)}
-  .mid{display:flex;align-items:center;justify-content:center}
+  .pipe svg{width:100%;height:auto;display:block}
+  .stages{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--rule);margin-top:8px}
+  .stage{padding:14px 16px 0 0;font:13.5px/1.45 var(--sans);color:var(--ink2)}
+  .stage b{display:block;font:600 12px var(--mono);color:var(--ink);margin-bottom:4px}
+  .stage em{font-style:normal;font:11px/1.5 var(--mono);color:var(--muted);display:block;margin-top:6px}
 
-  /* L5 how it works */
-  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-  .step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
-  .step .num{font:800 13px "JetBrains Mono";color:var(--green)}
-  .step h3{font:700 18px Inter;margin:10px 0 8px;letter-spacing:-.01em}
-  .step p{margin:0;color:var(--muted);font-size:14.5px}
+  table.bt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .bt thead th{font:500 12px var(--mono);color:var(--muted);text-align:left;padding:12px 12px 10px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+  .bt td{padding:13px 12px 13px 0;border-bottom:1px solid var(--hair);font:15px var(--sans)}
+  .bt tbody tr:last-child td{border-bottom:2px solid var(--ink)}
+  .bt .r{text-align:right}
+  .bt td.m{font:13.5px var(--mono)}
+  .ci{display:inline-block;position:relative;width:160px;height:12px;vertical-align:middle}
+  .ci::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:var(--rule)}
+  .ci .w{position:absolute;top:2px;height:9px;border-left:1px solid var(--ink2);border-right:1px solid var(--ink2)}
+  .ci .w::after{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:var(--ink2)}
+  .ci .p{position:absolute;top:2.5px;width:7px;height:7px;margin-left:-3.5px;background:var(--ink);border-radius:50%}
+  .dimrow td{color:var(--muted)}
+  .stamp{display:inline-block;font:600 11px var(--mono);color:var(--note);border:1px solid var(--note);padding:3px 8px;letter-spacing:.04em}
 
-  /* L6 benchmark */
-  .bench{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-  .bench table{width:100%;border-collapse:collapse;font-size:15px}
-  .bench th{text-align:left;font:600 12.5px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:14px 22px;border-bottom:1px solid var(--line)}
-  .bench td{padding:14px 22px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-  .bench tr:last-child td{border-bottom:0}
-  .meter{display:inline-block;width:120px;height:8px;background:#1c2742;border-radius:4px;vertical-align:middle;margin-right:10px;overflow:hidden}
-  .meter i{display:block;height:100%;background:var(--green);border-radius:4px}
-  .muted{color:var(--dim)}
-  .mocknote{font:600 12.5px Inter;color:#fdba74;border:1px dashed #9a3412;border-radius:8px;padding:6px 10px;display:inline-block;margin-bottom:14px}
+  .inv{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+  .invr{display:grid;grid-template-columns:52px 1fr 1.1fr 250px;gap:24px;padding:18px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+  .invr:last-child{border-bottom:0}
+  .invr .i{font:500 13px var(--mono);color:var(--muted)}
+  .invr h3{font:400 20px/1.3 var(--serif);margin:0}
+  .invr p{margin:0;font-size:14.5px;color:var(--ink2)}
+  .invr code{font:12.5px var(--mono)}
+  .invr .where{font:12px/1.5 var(--mono);color:var(--accent)}
 
-  /* L7 safety */
-  .safety{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .rule{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
-  .rule .ico{width:38px;height:38px;border-radius:10px;background:rgba(74,222,128,.1);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px}
-  .rule h3{font:700 17px Inter;margin:0 0 6px}
-  .rule p{margin:0;color:var(--muted);font-size:14.5px}
+  .prgrid{display:grid;grid-template-columns:1fr 330px;gap:48px;margin-top:30px}
+  .prdoc{background:#fff;border:1px solid var(--rule);font:14px/1.55 -apple-system,"Segoe UI",sans-serif;color:#1f2328}
+  .prdoc .h{padding:14px 20px;border-bottom:1px solid #d1d9e0;font-weight:600;font-size:15px}
+  .prdoc .h span{color:#59636e;font-weight:400}
+  .prdoc .b{padding:18px 20px}
+  .prdoc .res{font:12.5px var(--mono);border:1px solid #d1d9e0;background:#f6f8fa;padding:8px 12px;display:flex;gap:16px;flex-wrap:wrap}
+  .prdoc .res b{color:var(--pass)}
+  .prdoc h4{font-size:14px;margin:18px 0 8px}
+  .prdoc table{width:100%;border-collapse:collapse;font-size:13px}
+  .prdoc th,.prdoc td{border:1px solid #d1d9e0;padding:6px 10px;text-align:left;vertical-align:top}
+  .prdoc th{background:#f6f8fa;font-weight:600}
+  .prdoc code{font:12px var(--mono);background:rgba(129,139,152,.14);padding:.1em .35em;border-radius:4px}
+  .bc{font:600 11.5px var(--mono);color:var(--accent)}
+  .q{border-left:3px solid #d4a72c;background:#fff8c5;padding:8px 12px;font-size:13px}
+  .annot{font:400 17px/1.5 var(--serif);color:var(--ink2)}
+  .annot ol{padding:0;margin:0;list-style:none;counter-reset:a}
+  .annot li{counter-increment:a;padding:0 0 24px 40px;position:relative}
+  .annot li::before{content:counter(a,lower-alpha);position:absolute;left:0;top:2px;font:500 12px/22px var(--mono);width:24px;height:24px;border:1px solid var(--ink);border-radius:50%;text-align:center}
+  .annot b{font:500 15px var(--sans);color:var(--ink);display:block;margin-bottom:2px}
 
-  /* L8 PR example */
-  .prx{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start}
-  .doc{background:#fff;color:#1f2328;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.8);font:14px/1.5 -apple-system,"Segoe UI",sans-serif}
-  .doc-h{background:#f6f8fa;border-bottom:1px solid #d1d9e0;padding:12px 18px;font-weight:600}
-  .doc-b{padding:16px 18px}
-  .doc .result{display:flex;gap:12px;flex-wrap:wrap;font:600 12.5px Inter;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:7px 10px;color:#14532d}
-  .doc h4{margin:14px 0 8px;font-size:13.5px}
-  .doc table{width:100%;border-collapse:collapse;font-size:12.5px}
-  .doc td,.doc th{border:1px solid #d1d9e0;padding:5px 8px;text-align:left;vertical-align:top}
-  .doc code{font:11.5px "JetBrains Mono";background:rgba(129,139,152,.12);padding:.1em .35em;border-radius:4px}
-  .tag{font:600 10.5px "JetBrains Mono";background:#ddf4ff;color:#0550ae;border-radius:4px;padding:1px 5px}
-  .warn{background:#fff8c5;border:1px solid #eac54f;border-radius:6px;padding:7px 10px;font-size:12.5px}
-  .points{list-style:none;padding:0;margin:0;display:grid;gap:18px}
-  .points li{display:flex;gap:14px}
-  .points b{display:block;font-size:16.5px;margin-bottom:2px}
-  .points span{color:var(--muted);font-size:15px}
-  .points .k{flex:none;width:30px;height:30px;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--green);font:700 13px "JetBrains Mono";display:flex;align-items:center;justify-content:center}
-
-  /* L9 final CTA + footer */
-  .final{margin:110px 0 0;padding:64px;border-radius:24px;text-align:center;background:radial-gradient(600px 240px at 50% 0,rgba(74,222,128,.18),transparent),var(--panel);border:1px solid var(--line)}
-  .final h2{font-size:46px;margin:0 0 12px}
-  .final .install{margin:26px auto 0}
-  footer{display:flex;gap:24px;color:var(--dim);font-size:14px;padding:40px 0 60px}
-  footer .r{margin-left:auto}
-  .legend{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:24px 0 60px}
-  .legend span{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--note);color:#fff;text-align:center;font:700 11px/20px Inter;margin:0 6px 0 14px}
+  .closing{padding:88px 0 56px}
+  .closing h2{font-size:54px;max-width:920px;margin-bottom:30px}
+  footer{display:grid;grid-template-columns:180px 1fr 1fr 1fr;column-gap:48px;padding:28px 0 56px;border-top:1px solid var(--ink);font:13px/1.9 var(--mono);color:var(--muted)}
+  footer b{color:var(--ink);font-weight:500}
+  .legend{font:12px/1.9 var(--mono);color:var(--muted);padding:0 0 60px}
+  .legend span{background:var(--note);color:#fff;padding:0 5px;border-radius:3px;margin:0 6px 0 12px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="page">
 
-  <!-- L1 -->
-  <nav class="n" data-n="L1">
-    <a class="brand" href="#">
-      <svg width="34" height="34" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0f1729" stroke="#1c2742" stroke-width="2"/><path d="M14 44h36" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 6"/><path d="M16 18c10 0 18 6 22 16" stroke="#4ade80" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M31 36l8 1.5 2-8" stroke="#4ade80" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="44" r="4" fill="#4ade80"/></svg><span>land<i>bump</i></span>
-    </a>
-    <div class="links"><a href="#how">How it works</a><a href="#bench">Benchmark</a><a href="#safety">Safety</a><a href="#">Docs</a></div>
-    <a class="gh" href="#"><svg width="16" height="16" viewBox="0 0 16 16" fill="#e8eefc"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Star<b>on GitHub</b></a>
-  </nav>
+<header class="n" data-n="L1">
+  <a class="mark" href="#">
+    <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 3 C 10 3, 15 8, 18 17" stroke="#15140f" stroke-width="1.6" fill="none"/><path d="M1 19.5 H29" stroke="#15140f" stroke-width="1.6"/><circle cx="18.6" cy="17.6" r="2.4" fill="#1f6f43"/></svg>
+    landbump
+  </a>
+  <span class="ver">v0.1 · MIT</span>
+  <nav><a href="#">Method</a><a href="#">Benchmark</a><a href="#">Invariants</a><a href="#">Docs</a><a href="#">GitHub ↗</a></nav>
+</header>
 
-  <!-- L2 -->
-  <div class="hero n" data-n="L2">
-    <div class="glow"></div>
-    <div>
-      <span class="eyebrow">● Open source · MIT · your own API key</span>
-      <h1>Dependabot <span class="strike">bumps</span><br>the version.<br><em>landbump lands it.</em></h1>
-      <p class="lede">An upgrade agent that reads the changelogs, fixes your code, runs your tests until they pass, and opens one pull request that explains every change.</p>
-      <div class="install"><span><span class="p">$</span> npx landbump upgrade react@19</span><button>Copy</button></div>
-      <div class="cta-row"><span>PRs only</span><span>tests never weakened</span><span>hard cost cap</span></div>
+<div class="hero grid n" data-n="L2">
+  <div class="margin"><b>An upgrade agent</b>Open source.<br>Runs in your CI,<br>with your own<br>Anthropic key.</div>
+  <div>
+    <h1>Dependabot <s>bumps</s> the version.<br><i>landbump lands it.</i></h1>
+    <p class="lede">It reads every changelog and migration guide between two versions, maps each breaking change to the lines it touches in your code, fixes them in small verified steps, and opens one pull request that cites its reasons.</p>
+    <div class="cmd"><span class="p">$</span><span>npx landbump upgrade react@19 --dry-run</span><button>copy</button></div>
+    <div class="facts">
+      <div class="fact"><div class="k">React 18→19, median</div><div class="v">6m 12s<small>to green</small></div></div>
+      <div class="fact"><div class="k">Median cost</div><div class="v">$1.84<small>per upgrade</small></div></div>
+      <div class="fact"><div class="k">Tests weakened</div><div class="v">0<small>enforced, not promised</small></div></div>
+      <div class="fact"><div class="k">Benchmark</div><div class="v">43/50<small>runs green</small></div></div>
     </div>
-    <div class="term" data-terminal>
-      <div class="term-bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="t">~/acme-dashboard</span></div>
+    <div class="stamp" style="margin-top:16px">MOCK · FIGURES ARE EXAMPLES UNTIL MEASURED</div>
+  </div>
+</div>
+
+<section class="grid">
+  <div class="sec"><b>§1</b>A run</div>
+  <figure class="n" data-n="L3">
+    <div class="run" data-terminal>
       <div class="term-body"></div>
+      <div class="side">
+        <h4>This run</h4>
+        <dl><dt>repo</dt><dd>bench/react-19</dd><dt>from → to</dt><dd>18.3.1 → 19.0.0</dd><dt>model</dt><dd>claude-opus-5-5</dd><dt>turns</dt><dd>31 / 60</dd><dt>checks</dt><dd>9 / 25</dd><dt>cost</dt><dd>$1.84 / $5.00</dd></dl>
+        <h4>Type errors, per check</h4>
+        <div class="spark"><i style="height:100%"></i><i style="height:92%"></i><i style="height:40%"></i><i style="height:44%"></i><i style="height:18%"></i><i style="height:22%"></i><i style="height:8%"></i><i style="height:4%"></i><i></i></div>
+        <div class="mono" style="font-size:11px;color:var(--muted)">27 → 0 across 9 typechecks</div>
+        <h4 style="margin-top:24px">Sources read</h4>
+        <div class="mono" style="font-size:12px;line-height:1.75">react.dev · React 19 upgrade guide<br>facebook/react releases × 6<br>types-react-codemod · preset-19</div>
+      </div>
     </div>
+    <figcaption><b>Fig. 1</b> — A complete run on the pinned sample repo <u>bench/react-19</u>. Step 3 fails typecheck and is repaired in place; no step is left red before the next begins.</figcaption>
+  </figure>
+</section>
+
+<section class="grid">
+  <div class="sec"><b>§2</b>The problem</div>
+  <div>
+    <h2>The bump is the easy part. <i>Everything after it is where upgrades stall.</i></h2>
+    <p class="body">Bots change the lockfile. When the version is a major, CI goes red and the pull request is rebased every week until someone has a free afternoon. The six ways this fails are in the <a href="#">spec</a>; this is the most common.</p>
+    <figure class="n" data-n="L4">
+      <div class="timeline">
+        <div class="row"><span class="t">day 0</span><span class="e">dependabot opens #311 — <span class="mono" style="font-size:15px">react 18.3.1 → 19.0.0</span></span><span class="s fail">✕ 27 type errors · 41 tests</span></div>
+        <div class="row gap"><span class="t">day 1 – 124</span><span class="e" style="color:var(--muted)">rebased 14 times · looked at by 3 people · owned by nobody</span><span class="s fail">✕ still red</span></div>
+        <div class="row"><span class="t">day 124 · 09:02</span><span class="e"><span class="mono" style="font-size:15px">landbump takeover #311</span></span><span class="s" style="color:var(--muted)">4 of 9 breaking changes apply</span></div>
+        <div class="row"><span class="t">day 124 · 09:08</span><span class="e">#311 green: four commits, each explained against its cause</span><span class="s pass">✓ 312 tests · guard ✓</span></div>
+      </div>
+      <figcaption><b>Fig. 2</b> — The life of a major-version bump. The bot's branch is finished in place; its commit is kept.</figcaption>
+    </figure>
   </div>
+</section>
 
-  <div class="works n" data-n="L3">Finishes the PRs from <b>Dependabot</b> · <b>Renovate</b> · runs as a <b>CLI</b> or a <b>GitHub Action</b> · npm · pnpm · yarn</div>
-
-  <!-- L4 -->
-  <section>
-    <div class="kicker">The problem</div>
-    <h2>The bump is the easy part.</h2>
-    <p class="sec-lede">Bots notice new versions and change the lockfile. When it is a major, CI goes red and the pull request sits there, rebased every week, until somebody has a free afternoon.</p>
-    <div class="ba n" data-n="L4">
-      <div class="card bad">
-        <div class="lab">Today</div>
-        <div class="pr-title">Bump react from 18.3.1 to 19.0.0</div>
-        <div class="meta">#311 · opened by dependabot · rebased 14 times</div>
-        <div class="checks"><div><span class="x">✕</span> typecheck — 27 errors</div><div><span class="x">✕</span> test — 41 failed</div><div><span class="v">✓</span> lint</div></div>
-        <div class="age"><span class="pill red">open 4 months</span><span class="pill">package.json only</span></div>
+<section class="grid">
+  <div class="sec"><b>§3</b>Method</div>
+  <div>
+    <h2>Read, locate, plan, edit, verify. <i>The model decides; it does not execute.</i></h2>
+    <p class="body">Locating call sites is deterministic. The model reads, plans and edits; every command it can cause is one a person named in the config.</p>
+    <figure class="pipe n" data-n="L5">
+      <svg viewBox="0 0 1000 150" aria-label="Pipeline">
+        <g font-family="Geist Mono, monospace" font-size="12" fill="#15140f">
+          <g stroke="#15140f" stroke-width="1" fill="none">
+            <rect x="0.5" y="40" width="118" height="44"/><rect x="140" y="40" width="118" height="44"/><rect x="280" y="40" width="118" height="44" stroke-dasharray="3 3"/>
+            <rect x="420" y="40" width="118" height="44"/><rect x="560" y="40" width="118" height="44" stroke-width="2"/><rect x="700" y="40" width="118" height="44" stroke-width="2"/><rect x="860" y="40" width="138" height="44"/>
+            <path d="M118 62H140M258 62H280M398 62H420M538 62H560M678 62H700M818 62H860"/>
+            <path d="M759 84 V118 H619 V90"/><path d="M613 96 L619 86 L625 96"/>
+          </g>
+          <text x="59" y="66" text-anchor="middle">detect</text><text x="199" y="66" text-anchor="middle">collect</text><text x="339" y="66" text-anchor="middle">locate</text>
+          <text x="479" y="66" text-anchor="middle">plan</text><text x="619" y="66" text-anchor="middle" font-weight="600">edit</text><text x="759" y="66" text-anchor="middle" font-weight="600">check</text><text x="929" y="66" text-anchor="middle">one PR</text>
+          <text x="689" y="138" text-anchor="middle" fill="#7a766a" font-size="11">loop on failure, within budget</text>
+          <text x="339" y="28" text-anchor="middle" fill="#7a766a" font-size="11">no model</text>
+          <text x="199" y="28" text-anchor="middle" fill="#7a766a" font-size="11">cached</text>
+          <text x="689" y="28" text-anchor="middle" fill="#7a766a" font-size="11">one commit per breaking change</text>
+        </g>
+      </svg>
+      <div class="stages">
+        <div class="stage"><b>1 detect</b>From a version, an advisory, a red bot PR, or a schedule.</div>
+        <div class="stage"><b>2 collect</b>Release notes, changelogs, migration guides, codemods.<em>registry.npmjs.org · api.github.com</em></div>
+        <div class="stage"><b>3 locate</b>Each breaking change → <span class="mono">file:line</span>, confirmed by the TS compiler.</div>
+        <div class="stage"><b>4 plan</b>Codemod, then config, source, tests. <span class="mono">--dry-run</span> stops here.</div>
+        <div class="stage"><b>5 edit</b>One step, one commit, named after its cause.</div>
+        <div class="stage"><b>6 check</b>install · typecheck · lint · test, until green.</div>
+        <div class="stage"><b>7 PR</b>Changes, gaps, what did not apply, cost.</div>
       </div>
-      <div class="mid"><svg width="48" height="28" viewBox="0 0 48 28"><path d="M3 14h38m-10-10 10 10-10 10" stroke="#4ade80" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <div class="card good">
-        <div class="lab">With landbump</div>
-        <div class="pr-title">Bump react from 18.3.1 to 19.0.0</div>
-        <div class="meta">#311 · finished by landbump · 6m 12s · $1.84</div>
-        <div class="checks"><div><span class="v">✓</span> typecheck</div><div><span class="v">✓</span> test — 312 passed</div><div><span class="v">✓</span> lint · test guard</div></div>
-        <div class="age"><span class="pill green">ready to review</span><span class="pill">4 commits · each one explained</span></div>
-      </div>
-    </div>
-  </section>
+      <figcaption><b>Fig. 3</b> — The pipeline. Dashed: no model involved. Bold: the loop, bounded by cost, turns, check runs and time.</figcaption>
+    </figure>
+  </div>
+</section>
 
-  <!-- L5 -->
-  <section id="how">
-    <div class="kicker">How it works</div>
-    <h2>Read, plan, fix, prove.</h2>
-    <p class="sec-lede">It does what a careful engineer does, in the same order, and shows its work.</p>
-    <div class="steps n" data-n="L5">
-      <div class="step"><div class="num">01 · READ</div><h3>Collect what changed</h3><p>Release notes, changelogs and migration guides between your version and the new one.</p></div>
-      <div class="step"><div class="num">02 · FIND</div><h3>Match it to your code</h3><p>Each breaking change mapped to the exact lines it touches. The rest is marked "does not apply".</p></div>
-      <div class="step"><div class="num">03 · FIX</div><h3>Edit in small steps</h3><p>Official codemod first, then one commit per breaking change, typechecked as it goes.</p></div>
-      <div class="step"><div class="num">04 · PROVE</div><h3>Green, or it says why</h3><p>Install, typecheck, lint and tests until green. Otherwise a draft PR naming what is left.</p></div>
-    </div>
-  </section>
-
-  <!-- L6 -->
-  <section id="bench">
-    <div class="kicker">Benchmark</div>
-    <h2>Measured, never claimed.</h2>
-    <p class="sec-lede">Every upgrade runs on a pinned sample repo with a real test suite. A run passes only if everything is green, the test guard passes, and no test was lost. Re-run it with <code style="font-family:JetBrains Mono">npm run bench</code>.</p>
-    <div class="mocknote">MOCK — example values. Generated from measured runs in Phase 2.</div>
-    <div class="bench n" data-n="L6">
-      <table>
-        <tr><th>Upgrade</th><th>Passed</th><th>Median cost</th><th>Median time</th></tr>
-        <tr><td>React 18 → 19</td><td><span class="meter"><i style="width:90%"></i></span>9 / 10</td><td>$1.84</td><td>6m 12s</td></tr>
-        <tr><td>Next 14 → 15</td><td><span class="meter"><i style="width:70%"></i></span>7 / 10</td><td>$3.10</td><td>11m 40s</td></tr>
-        <tr><td>ESLint 8 → 9 flat config</td><td><span class="meter"><i style="width:100%"></i></span>10 / 10</td><td>$0.62</td><td>2m 05s</td></tr>
-        <tr><td>Jest → Vitest</td><td><span class="meter"><i style="width:80%"></i></span>8 / 10</td><td>$2.25</td><td>8m 30s</td></tr>
-        <tr><td>Express 4 → 5</td><td><span class="meter"><i style="width:90%"></i></span>9 / 10</td><td>$0.91</td><td>3m 18s</td></tr>
-        <tr><td class="muted">TypeScript 5.4 → 5.9</td><td class="muted"><span class="meter"></span>not yet measured</td><td class="muted">—</td><td class="muted">—</td></tr>
-        <tr><td class="muted">Tailwind 3 → 4</td><td class="muted"><span class="meter"></span>not yet measured</td><td class="muted">—</td><td class="muted">—</td></tr>
+<section class="grid">
+  <div class="sec"><b>§4</b>Benchmark</div>
+  <div>
+    <h2>Measured, <i>never claimed.</i></h2>
+    <p class="body">Each upgrade runs ten times on a pinned sample repo with a real test suite. A run passes only if install, typecheck, lint and tests are green, the test guard passes, and the test count did not drop. Bars are 95% Wilson intervals.</p>
+    <div class="stamp" style="margin-bottom:16px">MOCK · EXAMPLE VALUES · REPLACED BY MEASURED RUNS</div>
+    <figure class="n" data-n="L6">
+      <table class="bt">
+        <thead><tr><th>Upgrade</th><th>Sample repo</th><th>Pass rate, 95% CI</th><th class="r">Passed</th><th class="r">Median cost</th><th class="r">Median time</th></tr></thead>
+        <tbody>
+          <tr><td>React 18 → 19</td><td class="m">bench/react-19</td><td><span class="ci"><span class="w" style="left:60%;right:1%"></span><span class="p" style="left:90%"></span></span></td><td class="r m">9/10</td><td class="r m">$1.84</td><td class="r m">6m 12s</td></tr>
+          <tr><td>Next 14 → 15</td><td class="m">bench/next-15</td><td><span class="ci"><span class="w" style="left:40%;right:11%"></span><span class="p" style="left:70%"></span></span></td><td class="r m">7/10</td><td class="r m">$3.10</td><td class="r m">11m 40s</td></tr>
+          <tr><td>ESLint 8 → 9, flat config</td><td class="m">bench/eslint-9</td><td><span class="ci"><span class="w" style="left:72%;right:0"></span><span class="p" style="left:100%"></span></span></td><td class="r m">10/10</td><td class="r m">$0.62</td><td class="r m">2m 05s</td></tr>
+          <tr><td>Jest → Vitest</td><td class="m">bench/vitest</td><td><span class="ci"><span class="w" style="left:49%;right:5%"></span><span class="p" style="left:80%"></span></span></td><td class="r m">8/10</td><td class="r m">$2.25</td><td class="r m">8m 30s</td></tr>
+          <tr><td>Express 4 → 5</td><td class="m">bench/express-5</td><td><span class="ci"><span class="w" style="left:60%;right:1%"></span><span class="p" style="left:90%"></span></span></td><td class="r m">9/10</td><td class="r m">$0.91</td><td class="r m">3m 18s</td></tr>
+          <tr class="dimrow"><td>TypeScript 5.4 → 5.9</td><td class="m">bench/ts-5</td><td class="m">not yet measured</td><td class="r m">—</td><td class="r m">—</td><td class="r m">—</td></tr>
+          <tr class="dimrow"><td>Tailwind 3 → 4</td><td class="m">bench/tailwind-4</td><td class="m">not yet measured</td><td class="r m">—</td><td class="r m">—</td><td class="r m">—</td></tr>
+        </tbody>
       </table>
-    </div>
-  </section>
-
-  <!-- L7 -->
-  <section id="safety">
-    <div class="kicker">Safety</div>
-    <h2>Built so you can let it run.</h2>
-    <p class="sec-lede">These rules are enforced in code, not asked of the model.</p>
-    <div class="safety n" data-n="L7">
-      <div class="rule"><div class="ico">🔒</div><h3>Pull requests only</h3><p>Never pushes to your default branch. Never force-pushes. Never merges.</p></div>
-      <div class="rule"><div class="ico">🧰</div><h3>No shell</h3><p>It can read, search, edit, and run one named check. You wrote the command each name runs.</p></div>
-      <div class="rule"><div class="ico">🧪</div><h3>Tests never weakened</h3><p>A separate deterministic guard fails the run on a deleted test, a skip, or a loosened assertion.</p></div>
-      <div class="rule"><div class="ico">💸</div><h3>Hard budgets</h3><p>Cost, turns, check runs and time. At the limit: a draft PR with what it got done.</p></div>
-      <div class="rule"><div class="ico">🌐</div><h3>Limited network</h3><p>Checks run without your secrets, and in CI without network beyond the npm registry.</p></div>
-      <div class="rule"><div class="ico">👀</div><h3>Dry run</h3><p>See the breaking changes, the call sites and the plan before anything is touched.</p></div>
-    </div>
-  </section>
-
-  <!-- L8 -->
-  <section>
-    <div class="prx n" data-n="L8">
-      <div>
-        <div class="kicker">The pull request</div>
-        <h2>A PR you can review in five minutes.</h2>
-        <ul class="points">
-          <li><span class="k">1</span><div><b>Each change, against its cause</b><span>Every edit names the breaking change that forced it, with a link to the source.</span></div></li>
-          <li><span class="k">2</span><div><b>What it could not do</b><span>Behaviour choices are left to you, marked, never guessed.</span></div></li>
-          <li><span class="k">3</span><div><b>What did not apply</b><span>So you know it checked, not that it forgot.</span></div></li>
-          <li><span class="k">4</span><div><b>What it cost</b><span>Dollars, turns and minutes, on every PR.</span></div></li>
-        </ul>
-      </div>
-      <div class="doc">
-        <div class="doc-h">Upgrade react 18.3.1 → 19.0.0 <span style="color:#59636e;font-weight:400">#482</span></div>
-        <div class="doc-b">
-          <div class="result"><span>✓ install</span><span>✓ typecheck</span><span>✓ lint</span><span>✓ 312 tests</span><span>✓ test guard</span></div>
-          <h4>What changed, and why</h4>
-          <table>
-            <tr><th>Breaking change</th><th>Done</th><th>Files</th></tr>
-            <tr><td><span class="tag">BC-2</span> <code>ReactDOM.render</code> removed</td><td><code>createRoot().render()</code></td><td>3</td></tr>
-            <tr><td><span class="tag">BC-5</span> <code>ref</code> is a prop</td><td>Dropped <code>forwardRef</code></td><td>7</td></tr>
-            <tr><td><span class="tag">BC-7</span> <code>act</code> moved to <code>react</code></td><td>New import in test helpers</td><td>5</td></tr>
-            <tr><td><span class="tag">codemod</span> preset-19</td><td>31 type changes</td><td>12</td></tr>
-          </table>
-          <h4>What it could not do</h4>
-          <div class="warn">⚠ <span class="tag">BC-9</span> <code>useActionState</code> in <code>CheckoutForm.tsx</code> changes when the button disables. Left a TODO; did not guess.</div>
-          <h4>Checked, did not apply</h4>
-          <div style="font-size:12.5px;color:#59636e">BC-1 · BC-3 · BC-4 · BC-6 · BC-8</div>
-          <div style="font-size:12px;color:#59636e;margin-top:10px">$1.84 · 31 turns · 6m 12s · claude-opus-5-5</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- L9 -->
-  <div class="final n" data-n="L9">
-    <h2>Land the upgrade you have been putting off.</h2>
-    <p class="sec-lede" style="margin:0 auto">Dry run first. Nothing is touched until you say so.</p>
-    <div class="install"><span><span class="p">$</span> npx landbump upgrade &lt;pkg&gt; --dry-run</span><button>Copy</button></div>
+      <figcaption><b>Table 1</b> — claude-opus-5-5, 10 runs per case. Generated from <u>bench/results/</u>; reproduce with <span class="mono">npm run bench</span>. A number you cannot re-run is not on this page.</figcaption>
+    </figure>
   </div>
-  <footer><span>landbump · MIT</span><a href="#">GitHub</a><a href="#">Docs</a><a href="#">Benchmark data</a><span class="r">Uses your own Anthropic API key</span></footer>
+</section>
 
-  <div class="legend">Mock legend:<span>L1</span>Nav<span>L2</span>Hero + install + live terminal<span>L3</span>Works with<span>L4</span>Before → after<span>L5</span>How it works<span>L6</span>Benchmark (example values)<span>L7</span>Safety<span>L8</span>Example PR<span>L9</span>Final call to action + footer</div>
+<section class="grid">
+  <div class="sec"><b>§5</b>Invariants</div>
+  <div>
+    <h2>What it will never do, <i>and the code that makes sure.</i></h2>
+    <p class="body">An instruction to a model is a hope. Each of these is enforced outside the model, and each has a test.</p>
+    <div class="inv n" data-n="L7">
+      <div class="invr"><span class="i">I-1</span><h3>Push to your default branch.</h3><p>Branches and pull requests only. Never a force-push to a branch it did not create. Never a merge.</p><span class="where">src/git/push.ts<br>refuses before git runs</span></div>
+      <div class="invr"><span class="i">I-2</span><h3>Run a command you did not write.</h3><p>The model has no shell. It asks for a check by name; the name maps to your config.</p><span class="where">src/tools/run-check.ts</span></div>
+      <div class="invr"><span class="i">I-3</span><h3>Weaken a test to pass.</h3><p>A deleted test, <code>.skip</code>, <code>.only</code>, a loosened matcher, a lower test count: the run fails.</p><span class="where">src/guard/test-guard.ts<br>runs as its own CI step</span></div>
+      <div class="invr"><span class="i">I-4</span><h3>Spend past its budget.</h3><p>Cost, turns, check runs, minutes. At the limit it stops and opens a draft.</p><span class="where">src/budget.ts<br>stops before the call</span></div>
+      <div class="invr"><span class="i">I-5</span><h3>Hand your secrets to a check.</h3><p>Checks run with a stripped environment; in CI, with no network beyond the registry.</p><span class="where">src/sandbox/env.ts</span></div>
+      <div class="invr"><span class="i">I-6</span><h3>Call a red run green.</h3><p>A run that did not pass opens as a draft titled <i>needs a person</i>, failures first.</p><span class="where">src/pr/open.ts</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="sec"><b>§6</b>The output</div>
+  <div>
+    <h2>A pull request you can review <i>in five minutes.</i></h2>
+    <div class="prgrid n" data-n="L8">
+      <figure>
+        <div class="prdoc">
+          <div class="h">Upgrade react 18.3.1 → 19.0.0 <span>#482</span></div>
+          <div class="b">
+            <div class="res"><span><b>✓</b> install</span><span><b>✓</b> typecheck</span><span><b>✓</b> lint</span><span><b>✓</b> test 312</span><span><b>✓</b> guard</span></div>
+            <h4>Changes, against their cause</h4>
+            <table>
+              <tr><th>Cause</th><th>Change</th><th>Files</th></tr>
+              <tr><td><span class="bc">BC-2</span> <code>ReactDOM.render</code> removed <sup>1</sup></td><td><code>createRoot(el).render()</code></td><td>3 · a1c9e0f</td></tr>
+              <tr><td><span class="bc">BC-5</span> <code>ref</code> is a prop <sup>2</sup></td><td>Removed <code>forwardRef</code> in 7 components</td><td>7 · 5d02b7a</td></tr>
+              <tr><td><span class="bc">BC-7</span> <code>act</code> moved <sup>2</sup></td><td>Imported from <code>react</code> in test helpers</td><td>5 · e7731c2</td></tr>
+              <tr><td><span class="bc">codemod</span> preset-19 <sup>3</sup></td><td>31 type changes, unedited</td><td>12 · 0b4f1d9</td></tr>
+            </table>
+            <h4>Not done — needs a decision</h4>
+            <div class="q"><span class="bc">BC-9</span> <code>useActionState</code> in <code>CheckoutForm.tsx</code> changes when the submit button disables. A behaviour choice: marked, not guessed.</div>
+            <h4>Checked, did not apply</h4>
+            <div style="font:12.5px var(--mono);color:#59636e">BC-1 · BC-3 · BC-4 · BC-6 · BC-8</div>
+            <div style="font:12px/1.7 var(--mono);color:#59636e;margin-top:14px;border-top:1px solid #d1d9e0;padding-top:10px">1 React 19 upgrade guide · 2 v19.0.0 release notes · 3 types-react-codemod<br>$1.84 · 31 turns · 6m 12s · claude-opus-5-5</div>
+          </div>
+        </div>
+        <figcaption><b>Fig. 4</b> — The pull request from Fig. 1, as opened.</figcaption>
+      </figure>
+      <div class="annot">
+        <ol>
+          <li><b>Every edit has a cause</b>Each change names the breaking change behind it and cites the source.</li>
+          <li><b>Gaps are stated</b>Behaviour choices are left to you, marked in the code, never guessed.</li>
+          <li><b>Negative results are kept</b>What it checked and found not to apply, so silence never means "forgot".</li>
+          <li><b>Cost is on the page</b>Dollars, turns and minutes, on every pull request.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="closing grid n" data-n="L9">
+  <div class="sec"><b>§7</b>Start</div>
+  <div>
+    <h2>Begin with a dry run. <i>Nothing is touched until you say so.</i></h2>
+    <div class="cmd"><span class="p">$</span><span>npx landbump upgrade &lt;package&gt; --dry-run</span><button>copy</button></div>
+  </div>
+</div>
+<footer>
+  <span><b>landbump</b></span>
+  <span><b>Use</b><br>CLI<br>GitHub Action<br>Take over bot PRs</span>
+  <span><b>Read</b><br>Spec<br>Benchmark data<br>Invariants</span>
+  <span><b>Project</b><br>GitHub ↗<br>MIT licence<br>Your key, your CI</span>
+</footer>
+<div class="legend">Mock legend:<span>L1</span>masthead<span>L2</span>hero, command, four facts<span>L3</span>Fig. 1 a run (animated)<span>L4</span>Fig. 2 before → after<span>L5</span>Fig. 3 method<span>L6</span>Table 1 benchmark<span>L7</span>invariants<span>L8</span>Fig. 4 the PR<span>L9</span>close + footer</div>
 </div>
 <script>if (location.search.includes('static')) document.querySelectorAll('[data-terminal]').forEach(e=>e.setAttribute('data-static',''));</script>
 <script src="shared.js"></script>
